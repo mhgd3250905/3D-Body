@@ -2121,7 +2121,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          phase.source.toString().padLeft(2, '0'),
+          (catalog.phases.indexOf(phase) + 1).toString().padLeft(2, '0'),
           style: TextStyle(
             color: FlareColors.accentInk,
             fontSize: 13,

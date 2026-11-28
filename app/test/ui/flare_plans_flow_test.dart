@@ -778,7 +778,7 @@ void main() {
     expect(slider.hasAction(ui.SemanticsAction.increase), isTrue);
     expect(slider.hasAction(ui.SemanticsAction.decrease), isTrue);
     final phase = catalog.phaseBySource(11)!;
-    expect(find.text('11 · ${phase.detail}'), findsOneWidget);
+    expect(find.text('03 · ${phase.detail}'), findsOneWidget);
     expect(find.text(strings.hubPhase11Caption), findsOneWidget);
     expect(find.text(strings.hubPrimaryMuscles), findsOneWidget);
     final primaryMuscle = catalog.groupById(phase.primary.first.id)!;
