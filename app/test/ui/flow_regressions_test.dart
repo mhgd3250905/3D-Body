@@ -454,7 +454,7 @@ void main() {
             )
             .dx;
         final startX = bounds.left + bounds.width * .25;
-        final midpointX = (tickX('14') + tickX('15')) / 2;
+        final midpointX = (tickX('06') + tickX('07')) / 2;
         scene.play();
         await tester.pump();
         await tester.dragFrom(
@@ -471,12 +471,12 @@ void main() {
           closeTo(between14And15, 0.0001),
         );
 
-        // The printed source tick is a pose landmark, not a uniform time label.
+        // The numbered tick is a pose landmark, not a uniform time label.
         // Clicking its actual position must select that exact catalog pose time.
         scene.play();
         await tester.pump();
         await tester.tap(
-          find.descendant(of: timeline, matching: find.text('11')),
+          find.descendant(of: timeline, matching: find.text('03')),
         );
         await tester.pumpAndSettle();
         expect(scene.time, closeTo(catalog.phaseTime(11), 0.0001));

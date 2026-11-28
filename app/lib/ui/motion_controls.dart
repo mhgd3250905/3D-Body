@@ -309,10 +309,7 @@ class _MotionTimelineState extends State<MotionTimeline> {
                                       if (i != 0) const SizedBox(width: gap),
                                       Expanded(
                                         child: Text(
-                                          phase.source.toString().padLeft(
-                                            2,
-                                            '0',
-                                          ),
+                                          (i + 1).toString().padLeft(2, '0'),
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                             fontSize: 9.5,

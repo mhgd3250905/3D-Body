@@ -524,7 +524,7 @@ class FlareTrainingHubPageState extends State<FlareTrainingHubPage> {
                   children: [
                     FlarePlanKicker(
                       label:
-                          '${phase.source.toString().padLeft(2, '0')} · ${phase.detail}',
+                          '${(catalog.phases.indexOf(phase) + 1).toString().padLeft(2, '0')} · ${phase.detail}',
                     ),
                     const SizedBox(height: 6),
                     Text(
