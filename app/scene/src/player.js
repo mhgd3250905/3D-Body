@@ -10,6 +10,8 @@ import { loadFlareV5 } from './v5/renderer.js';
 import { createV5TeachingMotion } from './v5/teaching-motion.js';
 import { legacyLoopBounds, legacyPoseBounds } from './v5/legacy-framing.js';
 
+export const DEFAULT_PLAYBACK_SPEED = 0.25;
+
 export const CAMERA_PRESETS = {
   standard: new THREE.Vector3(0.18, 0.38, 1), front: new THREE.Vector3(0, 0.15, 1),
   side: new THREE.Vector3(1, 0.2, 0), back: new THREE.Vector3(0, 0.15, -1),
@@ -25,7 +27,7 @@ export class FlarePlayer {
     // a camera move, never a WebView resize.
     this.viewTop = 0; this.viewInset = 0; this.viewInsetTarget = 0;
     this.stageHandoffFrames = 0;
-    this.time = 0; this.period = 9; this.playing = false; this.speed = 0.5; this.loopRange = null;
+    this.time = 0; this.period = 9; this.playing = false; this.speed = DEFAULT_PLAYBACK_SPEED; this.loopRange = null;
     this.visible = true; this.disposed = false; this.contextLost = false; this.sceneDirty = false; this.dirty = true;
     this.framingMode = 'main';
     this.loopBounds = new THREE.Box3(); this.stageProps = [];

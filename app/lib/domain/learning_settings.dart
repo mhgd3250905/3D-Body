@@ -1,7 +1,7 @@
 class LearningSettings {
   const LearningSettings({
     this.tier = 'A',
-    this.speed = 0.5,
+    this.speed = defaultSpeed,
     this.cues = true,
     this.sound = true,
     this.haptics = true,
@@ -12,6 +12,7 @@ class LearningSettings {
     this.cooldownTier = 1,
   });
 
+  static const defaultSpeed = 0.25;
   static const cooldownTiers = [1, 2, 3];
   static const themeModes = ['system', 'dark', 'light'];
   static const actorBodies = [
@@ -109,7 +110,7 @@ class LearningSettings {
   factory LearningSettings.fromJson(Map<String, dynamic> json) =>
       LearningSettings(
         tier: json['tier'] as String,
-        speed: (json['speed'] as num).toDouble(),
+        speed: (json['speed'] as num?)?.toDouble() ?? defaultSpeed,
         cues: json['cues'] as bool,
         sound: json['sound'] as bool,
         haptics: json['haptics'] as bool,

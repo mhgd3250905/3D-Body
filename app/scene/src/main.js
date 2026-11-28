@@ -1,5 +1,5 @@
 import './style.css';
-import { FlarePlayer, CAMERA_PRESETS } from './player.js';
+import { FlarePlayer, CAMERA_PRESETS, DEFAULT_PLAYBACK_SPEED } from './player.js';
 import { phaseAt, phaseTicks, GROUPS } from './phase.js';
 import { createHotspotCallouts } from './hotspot-callouts.js';
 import { createHubFlight } from './training-hub-flight.js';
@@ -103,7 +103,7 @@ function post(event) {
 }
 function state() {
   return { type: 'state', clockRevision, time: player?.time ?? 0, period: player?.period ?? 9, playing: player?.playing ?? false,
-    speed: player?.speed ?? 0.5, phase: phaseAt(player?.time ?? 0).source,
+    speed: player?.speed ?? DEFAULT_PLAYBACK_SPEED, phase: phaseAt(player?.time ?? 0).source,
     loop: player?.loopRange ? { start: player.loopRange[0], end: player.loopRange[1] } : null,
     quality: player?.quality ?? 'medium', fx: v5 ? v5Fx : fx?.enabled ?? false,
     character: v5 ? 'flare-v5' : character.id, ready, presented, errorCode };
