@@ -333,6 +333,75 @@ void main() {
       original.items.last,
     );
   });
+
+  test('warm-up resumes only the section and exercises available at start', () {
+    final snapshot = _snapshot({
+      'id': 'general-warmup',
+      'kind': 'warmup',
+      'estimatedMinutes': 4,
+      'items': [
+        for (final id in [
+          'forearms-A',
+          'w-dead-bug',
+          'deltoids-A',
+          'h-catcow-quad',
+        ])
+          {
+            'drill': id,
+            'seconds': 20,
+            'sets': 1,
+            'restSeconds': 0,
+            if (id != 'forearms-A') 'section': 'activation',
+          },
+      ],
+    });
+    final warmup = Catalog.readSupplementalPlans(
+      snapshot,
+    ).singleWhere((plan) => plan.kind == FlarePlanKind.warmup);
+    final section = warmup.warmupSections(
+      hasDrill: (id) => id != 'deltoids-A',
+    )[FlareWarmupSection.activation]!;
+    uc.TrainingPlan build(FlarePlan plan) => trainingPlanFromFlarePlan(
+      plan: plan,
+      title: 'Warm-up',
+      sceneTier: 'A',
+      catalog: catalog,
+      sourceCatalog: source,
+      rhythms: rhythms,
+    );
+    final original = build(section);
+    expect(original.templateId, warmup.id);
+    expect(original.id, isNot(warmup.id));
+    final recorded = FlarePlanResume.recordAuthored(
+      original,
+      sceneTier: 'A',
+      snapshotId: snapshot.id,
+    );
+    final first = _result(recorded, completed: {(0, 0)});
+    final resume = resolve(sessions: [first], snapshot: snapshot)!;
+    final restored = resume.authoredPlan!;
+    expect(restored.selectedSection, FlareWarmupSection.activation);
+    expect(restored.items.map((item) => item.drill), [
+      'w-dead-bug',
+      'h-catcow-quad',
+    ]);
+    expect(restored.items.map((item) => item.voiceKey), [
+      'supplemental.general-warmup.2',
+      'supplemental.general-warmup.4',
+    ]);
+    final continued = resume.continueFrom(build(restored), rhythms: rhythms)!;
+    expect(continued.items.single.exerciseId, 'h-catcow-quad');
+    expect(
+      resolve(
+        sessions: [
+          first,
+          _result(continued, attempt: 1, completed: {(0, 0)}),
+        ],
+        snapshot: snapshot,
+      )!.canContinue,
+      isFalse,
+    );
+  });
 }
 
 PoseHubPlanSnapshot _snapshot(Map<String, dynamic> row) {

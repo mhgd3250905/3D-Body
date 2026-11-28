@@ -342,13 +342,25 @@ _Target? _resolveTarget({
   required String preferredSceneTier,
   required PoseHubPlanSnapshot? pinnedSnapshot,
 }) {
-  final authored = pinnedSnapshot == null
-      ? catalog.bundledSupplementalPlanById(identity.sourceId) ??
+  final sourceId = identity.sourceId;
+  final section = FlareWarmupSection.values
+      .where((section) => sourceId.endsWith('#${section.name}'))
+      .firstOrNull;
+  final packPlanId = section == null
+      ? sourceId
+      : sourceId.substring(0, sourceId.lastIndexOf('#'));
+  final packPlan = pinnedSnapshot == null
+      ? catalog.bundledSupplementalPlanById(packPlanId) ??
             [
               ...catalog.flarePlanAngles.expand(catalog.plansForAngle),
               ...catalog.flarePlanMuscles.expand(catalog.plansForMuscle),
-            ].where((plan) => plan.id == identity.sourceId).firstOrNull
-      : _planInSnapshot(pinnedSnapshot, identity.sourceId);
+            ].where((plan) => plan.id == packPlanId).firstOrNull
+      : _planInSnapshot(pinnedSnapshot, packPlanId);
+  final authored = section == null
+      ? packPlan
+      : packPlan?.recordedWarmupSection(section, {
+          for (final item in origin.items) item.exerciseId,
+        });
   if (authored != null) {
     final scenes = authored.isSupplemental
         ? const ['A']

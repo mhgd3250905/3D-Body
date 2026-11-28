@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flare/data/catalog.dart';
 import 'package:flare/data/flare_public_catalog.dart';
 import 'package:flare/data/flare_public_media.dart';
 import 'package:flare/data/posehub_catalog_updates.dart';
@@ -9,8 +10,79 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ugk_coach/ugk_coach.dart' as coach;
 import 'package:ugk_trainer_runtime/ugk_trainer_runtime.dart' as sdk;
 
+import '../fixtures/warmup_sections_preview.dart' show warmupSectionsSnapshot;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'dev checks activate new warm-up sections without reinstalling',
+    () async {
+      const config = sdk.PoseHubCatalogUpdateConfig(
+        channel: sdk.PoseHubCatalogChannel.dev,
+      );
+      final http = CatalogTestHttp(config.pointerUri);
+      final store = sdk.MemoryPoseHubCatalogStore();
+      final pack = await loadFlareBundledPublicCatalog();
+      final known = flareCoachCatalogFromPublic(pack);
+      final updates = (await PoseHubCatalogUpdates.start(
+        config: config,
+        store: store,
+        http: http,
+        loadLocal: () async => pack,
+      ))!;
+      addTearDown(updates.dispose);
+      final events = <String>[];
+      final subscription = updates.updater.planChanges.listen(
+        (plan) => events.add(plan.id),
+      );
+      addTearDown(subscription.cancel);
+      const version = PoseHubCatalogUpdates.bundledPackVersion;
+      final contents = await File(flarePublicCatalogAsset).readAsBytes();
+      final semantics = await File(flarePublicSemanticsAsset).readAsBytes();
+      final voice = await File(
+        'assets/data/flare-plan-voice-manifest.json',
+      ).readAsBytes();
+      final catalog = await Catalog.load();
+      Future<Map<FlareWarmupSection, FlarePlan>> activeSections() async {
+        final snapshot = await updates.planSnapshotFor(version);
+        return catalog
+            .withPlanSnapshot(snapshot)
+            .flareWarmupPlan!
+            .warmupSections(hasDrill: (id) => known[id] != null);
+      }
+
+      // Both pointer revisions are local fixtures. r4 uses the same unsectioned
+      // 21 warm-up rows as bundled r3; the future pack adds seven activations.
+      final initial = (await loadFlareBundledPlanSnapshot(warmupR3: true))!;
+      final next = await warmupSectionsSnapshot(
+        await File('test/fixtures/warmup_sections.json').readAsString(),
+      );
+      void publish(sdk.PoseHubPlanSnapshot snapshot) {
+        http.files[snapshot.planPack.voiceManifest.uri] = () async => voice;
+        http.publish(version, contents, pack, semantics, plans: snapshot);
+      }
+
+      publish(initial);
+      await updates.onAppReady();
+      final before = await activeSections();
+      expect(before.keys, [FlareWarmupSection.stretch]);
+      expect(before.values.single.items, hasLength(21));
+      publish(next);
+      expect(
+        await updates.maybeCheck(),
+        sdk.PoseHubCatalogUpdateOutcome.throttled,
+      );
+      // checkNow reads the updated pointer on the same running app, even when
+      // the action pack is unchanged. Cold launches use that same SDK check.
+      await updates.checkNow();
+      final after = await activeSections();
+      expect(after[FlareWarmupSection.stretch]!.items, hasLength(18));
+      expect(after[FlareWarmupSection.activation]!.items, hasLength(3));
+      expect(events, [initial.id, next.id]);
+      expect((await updates.restorePlanSnapshot(initial.id))?.id, initial.id);
+    },
+  );
 
   test(
     'old pack upgrades atomically with display files only and reopens offline',
@@ -226,16 +298,21 @@ class CatalogTestHttp implements sdk.PoseHubCatalogHttpClient {
   final Uri pointer;
   final files = <Uri, Future<List<int>> Function()>{};
   final requests = <Uri>[];
-  late String _pack;
+  late String _etag;
 
   void publish(
     String pack,
     List<int> bytes,
     coach.PoseHubAppTestCatalog catalog,
-    List<int> semanticBytes,
-  ) {
-    _pack = pack;
+    List<int> semanticBytes, {
+    sdk.PoseHubPlanSnapshot? plans,
+  }) {
+    _etag = plans?.id ?? pack;
     final uri = pointer.resolve('../$pack/catalog.json');
+    final planUri = pointer.resolve('../plans/${plans?.version}.json');
+    if (plans != null) {
+      files[planUri] = () async => plans.planPack.jsonBytes;
+    }
     files[pointer] = () async => utf8.encode(
       jsonEncode({
         'schema': 1,
@@ -245,6 +322,14 @@ class CatalogTestHttp implements sdk.PoseHubCatalogHttpClient {
         'catalog_sha256': coach.sha256Hex(bytes),
         'min_sdk': '0.8.0',
         'published_at': '2026-11-18T11:35:15+08:00',
+        if (plans != null)
+          'plans': {
+            'url': planUri.toString(),
+            'version': plans.version,
+            'min_sdk': plans.minSdk,
+            'sha256': plans.id,
+            'bytes': plans.planPack.byteLength,
+          },
       }),
     );
     files[uri] = () async => bytes;
@@ -259,7 +344,7 @@ class CatalogTestHttp implements sdk.PoseHubCatalogHttpClient {
     int maxBytes = 64 * 1024 * 1024,
   }) async {
     requests.add(uri);
-    if (uri == pointer && headers['If-None-Match'] == _pack) {
+    if (uri == pointer && headers['If-None-Match'] == _etag) {
       return sdk.PoseHubCatalogHttpResponse(304, Uint8List(0));
     }
     final read = files[uri];
@@ -269,7 +354,7 @@ class CatalogTestHttp implements sdk.PoseHubCatalogHttpClient {
     return sdk.PoseHubCatalogHttpResponse(
       200,
       Uint8List.fromList(bytes),
-      etag: uri == pointer ? _pack : null,
+      etag: uri == pointer ? _etag : null,
     );
   }
 }

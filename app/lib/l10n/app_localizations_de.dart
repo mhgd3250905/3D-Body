@@ -1607,6 +1607,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get preWorkoutWarmup => 'Aufwärmen';
 
   @override
+  String get warmupStretch => 'Dehnen vor dem Training';
+
+  @override
+  String get warmupActivation => 'Muskelaktivierung';
+
+  @override
+  String get noWarmupDrills => 'Derzeit sind keine Aufwärmübungen verfügbar';
+
+  @override
   String get postWorkoutStretch => 'Nach dem Training';
 
   @override

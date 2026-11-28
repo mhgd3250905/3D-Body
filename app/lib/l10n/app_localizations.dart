@@ -2893,6 +2893,24 @@ abstract class AppLocalizations {
   /// **'练前热身'**
   String get preWorkoutWarmup;
 
+  /// No description provided for @warmupStretch.
+  ///
+  /// In zh, this message translates to:
+  /// **'练前拉伸'**
+  String get warmupStretch;
+
+  /// No description provided for @warmupActivation.
+  ///
+  /// In zh, this message translates to:
+  /// **'肌群激活'**
+  String get warmupActivation;
+
+  /// No description provided for @noWarmupDrills.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无可用的热身动作'**
+  String get noWarmupDrills;
+
   /// No description provided for @postWorkoutStretch.
   ///
   /// In zh, this message translates to:

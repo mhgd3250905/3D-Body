@@ -1599,6 +1599,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preWorkoutWarmup => 'الإحماء قبل التمرين';
 
   @override
+  String get warmupStretch => 'الإطالة قبل التمرين';
+
+  @override
+  String get warmupActivation => 'تنشيط العضلات';
+
+  @override
+  String get noWarmupDrills => 'لا تتوفر تمارين إحماء حاليًا';
+
+  @override
   String get postWorkoutStretch => 'بعد التمرين';
 
   @override

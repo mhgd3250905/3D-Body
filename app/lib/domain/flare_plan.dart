@@ -1,5 +1,7 @@
 enum FlarePlanKind { angle, muscle, warmup, cooldown }
 
+enum FlareWarmupSection { stretch, activation }
+
 enum FlareStretchPosture { standing, kneeling, seated, supine }
 
 /// A curated plan with authored exercises and doses.
@@ -11,6 +13,7 @@ class FlarePlan {
     required List<int> mirrors,
     required this.tier,
     this.estimatedMinutes,
+    this.selectedSection,
     required List<FlarePlanItem> items,
     required List<FlarePlanItem> strengtheningItems,
     required this.strengtheningRounds,
@@ -30,6 +33,12 @@ class FlarePlan {
   final List<int> mirrors;
   final int tier;
   final int? estimatedMinutes;
+  final FlareWarmupSection? selectedSection;
+
+  /// The pack and its voice manifest keep using [id]. Record the section
+  /// separately in the SDK plan ID so an unfinished session stays in its tab.
+  String get executionId =>
+      selectedSection == null ? id : '$id#${selectedSection!.name}';
   bool get isSupplemental =>
       kind == FlarePlanKind.warmup || kind == FlarePlanKind.cooldown;
   final List<FlarePlanItem> items;
@@ -42,6 +51,61 @@ class FlarePlan {
   Iterable<FlarePlanItem> get allItems sync* {
     yield* strengtheningItems;
     yield* items;
+  }
+
+  Map<FlareWarmupSection, FlarePlan> warmupSections({
+    required bool Function(String) hasDrill,
+  }) {
+    final available = items.where(
+      (item) => item.trainingMediaIdsForScene('A').values.every(hasDrill),
+    );
+    return {
+      for (final section in FlareWarmupSection.values)
+        section: ?_warmupSection(section, available),
+    };
+  }
+
+  /// Use the exercises actually scheduled at start, even if a newer catalog
+  /// has since added more of this snapshot's demonstrations.
+  FlarePlan? recordedWarmupSection(
+    FlareWarmupSection section,
+    Set<String> recordedIds,
+  ) => _warmupSection(
+    section,
+    items.where(
+      (item) => recordedIds.contains(item.trainingDrillForScene('A')),
+    ),
+  );
+
+  FlarePlan? _warmupSection(
+    FlareWarmupSection section,
+    Iterable<FlarePlanItem> available,
+  ) {
+    if (kind != FlarePlanKind.warmup) return null;
+    final selected = available
+        .where((item) => item.section == section)
+        .toList();
+    if (selected.isEmpty) return null;
+    if (selected.length == items.length &&
+        section == FlareWarmupSection.stretch) {
+      return this;
+    }
+    final minutes = (estimatedMinutes! * selected.length / items.length)
+        .round();
+    return FlarePlan._(
+      id: id,
+      kind: kind,
+      target: target,
+      mirrors: mirrors,
+      tier: tier,
+      estimatedMinutes: minutes < 1 ? 1 : minutes,
+      selectedSection: section,
+      items: selected,
+      strengtheningItems: strengtheningItems,
+      strengtheningRounds: strengtheningRounds,
+      strengtheningRestSeconds: strengtheningRestSeconds,
+      strengtheningRoundRestSeconds: strengtheningRoundRestSeconds,
+    );
   }
 
   /// Use the SDK item ID so reposition times also work after resuming a
@@ -111,8 +175,14 @@ class FlarePlan {
       tier: tier,
       estimatedMinutes: estimatedMinutes as int?,
       items: [
-        for (final item in items)
-          FlarePlanItem.fromJson(Map<String, dynamic>.from(item as Map)),
+        for (final (index, item) in items.indexed)
+          FlarePlanItem.fromJson(
+            Map<String, dynamic>.from(item as Map),
+            // Older warm-ups locate their voice clips by original position.
+            fallbackVoiceKey: kind == FlarePlanKind.warmup
+                ? 'supplemental.$id.${index + 1}'
+                : null,
+          ),
       ],
       strengtheningItems: [
         for (final item in strengtheningItems)
@@ -130,6 +200,7 @@ class FlarePlanItem {
   const FlarePlanItem._({
     required this.drill,
     required this.dose,
+    required this.section,
     this.trainingDrill,
     this.secondaryStretchDrill,
     this.posture,
@@ -147,6 +218,7 @@ class FlarePlanItem {
 
   final String drill;
   final FlarePlanDose dose;
+  final FlareWarmupSection section;
 
   /// Optional training identity when two movements share one demonstration.
   final String? trainingDrill;
@@ -207,7 +279,10 @@ class FlarePlanItem {
     _ => dose,
   };
 
-  factory FlarePlanItem.fromJson(Map<String, dynamic> json) {
+  factory FlarePlanItem.fromJson(
+    Map<String, dynamic> json, {
+    String? fallbackVoiceKey,
+  }) {
     final drill = json['drill'];
     if (drill is! String || drill.isEmpty) {
       throw FormatException('Invalid Flare plan item: $drill');
@@ -261,6 +336,9 @@ class FlarePlanItem {
     return FlarePlanItem._(
       drill: drill,
       dose: dose,
+      section: json['section'] == 'activation'
+          ? FlareWarmupSection.activation
+          : FlareWarmupSection.stretch,
       trainingDrill: optionalText('trainingDrill'),
       secondaryStretchDrill: secondary,
       posture: posture,
@@ -269,7 +347,7 @@ class FlarePlanItem {
       home: optionalText('home'),
       homeDose: override('homeDose'),
       voiceCue: optionalText('voiceCue'),
-      voiceKey: optionalText('voiceKey'),
+      voiceKey: optionalText('voiceKey') ?? fallbackVoiceKey,
       safetyNote: optionalText('safetyNote'),
       displayName: displayName,
       displayNameEn: displayNameEn,

@@ -1,0 +1,12 @@
+{
+  "id": "general-warmup",
+  "items": [
+    {"drill": "t-seated-straddle-lift-1leg", "section": "activation"},
+    {"drill": "t-seated-straddle-lifts", "section": "activation"},
+    {"drill": "adductors-A", "section": "activation"},
+    {"drill": "t-wall-leg-arc-swing", "section": "activation", "sets": 1, "reps": 1, "restSeconds": 0},
+    {"drill": "t-high-plank-back-kick", "section": "activation", "sets": 1, "reps": 1, "restSeconds": 0},
+    {"drill": "t-prone-straight-leg-raise", "section": "activation", "sets": 1, "reps": 1, "restSeconds": 0},
+    {"drill": "glute-max-A-straight-line", "section": "activation", "sets": 1, "reps": 1, "restSeconds": 0}
+  ]
+}

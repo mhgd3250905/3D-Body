@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flare/control/flare_membership.dart';
 import 'package:flare/control/learning_store.dart';
 import 'package:flare/data/catalog.dart';
+import 'package:flare/data/flare_public_media.dart';
 import 'package:flare/data/flare_shared_library.dart';
 import 'package:flare/data/posehub_catalog_updates.dart';
 import 'package:flare/l10n/app_localizations.dart';
@@ -25,6 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ugk_coach/ugk_coach.dart' as uc;
 import 'package:ugk_trainer_runtime/ugk_trainer.dart' as sdk;
 
+import '../fixtures/warmup_sections_preview.dart' as sections;
 import 'flow_regressions_test.dart' as helpers;
 
 Finder _key(String value) => find.byKey(ValueKey(value));
@@ -379,6 +382,113 @@ void main() {
     expect(subscribe, findsNothing);
   }
 
+  testWidgets('warmup sections filter visible rows and the real start route', (
+    tester,
+  ) async {
+    const existingActivation = [
+      't-seated-straddle-lift-1leg',
+      't-seated-straddle-lifts',
+      'adductors-A',
+    ];
+    final snapshot = await sections.warmupSectionsSnapshot(
+      File('test/fixtures/warmup_sections.json').readAsStringSync(),
+    );
+    final preview = catalog.withPlanSnapshot(snapshot);
+    final plan = preview.flareWarmupPlan!;
+    final all = plan.warmupSections(hasDrill: (_) => true);
+    expect(plan.items, hasLength(25));
+    expect(
+      all[FlareWarmupSection.activation]!.items.map((item) => item.drill),
+      [
+        ...existingActivation,
+        't-wall-leg-arc-swing',
+        't-high-plank-back-kick',
+        't-prone-straight-leg-raise',
+        'glute-max-A-straight-line',
+      ],
+    );
+    final stretches = all[FlareWarmupSection.stretch]!.items
+        .map((item) => item.drill)
+        .toList();
+    expect(stretches, hasLength(18));
+    expect(
+      plan.items.skip(14).take(3).map((item) => item.drill),
+      existingActivation,
+    );
+
+    final previousMedia = FlarePublicMedia.current;
+    final cacheParent = Directory('../output/public-library-flow-tests')
+      ..createSync(recursive: true);
+    final temporaryCache = cacheParent.createTempSync('warmup-sections-');
+    final media = (await tester.runAsync(
+      () => FlarePublicMedia.load(
+        activeCatalog: FlareShared.current!.pack,
+        rootDirectory: temporaryCache.path,
+      ),
+    ))!;
+    FlarePublicMedia.current = media;
+    addTearDown(() async {
+      FlarePublicMedia.current = previousMedia;
+      media.repository.dispose();
+      await temporaryCache.delete(recursive: true);
+    });
+    await mountShell(tester, testCatalog: preview);
+    await helpers.openPlansFromHome(tester);
+    await tester.tap(_key('plan-general-warmup'));
+    await tester.pumpAndSettle();
+    final selector = _key('flare-warmup-section');
+    final start = _key('flare-plan-start');
+    final strings = AppLocalizations.of(tester.element(selector));
+
+    Future<void> checkSection(List<String> ids) async {
+      expect(find.text(strings.planDrillCount(ids.length)), findsWidgets);
+      expect(_key('flare-plan-item-0-${ids.first}'), findsOneWidget);
+      // Decode the actual launch poster on the real IO clock before advancing
+      // the widget test's fake clock through the SDK's short entry deadline.
+      final context = tester.element(start);
+      expect(
+        await tester.runAsync(
+          () => sdk.TrainingPosterImages.prepareAsset(
+            context,
+            media.posterAssetFor(ids.first)!,
+            timeout: const Duration(seconds: 5),
+          ),
+        ),
+        isTrue,
+      );
+      await tester.tap(start);
+      await helpers.waitForTrainingRoute(tester);
+      final route = tester.widget<helpers.TrainingRouteProbe>(
+        find.byType(helpers.TrainingRouteProbe),
+      );
+      expect(route.plan.items.map((item) => item.exerciseId), ids);
+      await tester.tap(_key('training-probe-close'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: start,
+          matching: find.text(strings.minutesShort(route.plan.targetMinutes)),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    await checkSection(stretches);
+    await tester.tap(
+      find.descendant(of: selector, matching: find.text('肌群激活')),
+    );
+    await tester.pumpAndSettle();
+    expect(_key('flare-plan-item-0-${stretches.first}'), findsNothing);
+    await checkSection(existingActivation);
+    await tester.tap(
+      find.descendant(of: selector, matching: find.text('练前拉伸')),
+    );
+    await tester.pumpAndSettle();
+    expect(_key('flare-plan-item-0-${stretches.first}'), findsOneWidget);
+    helpers.assertNoFlutterError(tester);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('supplemental plans use the training membership preview', (
     tester,
   ) async {
@@ -422,6 +532,7 @@ void main() {
       }
 
       await openSupplemental('general-warmup');
+      expect(_key('flare-warmup-section'), findsNothing);
       await expectLockedTraining(
         tester,
         start,

@@ -1,5 +1,9 @@
 # Flare 版本管理台账
 
+## 热身分段真机测试包（2026-11-28）
+
+手机最终安装 Flare 1.0.15 / vc2113 线上 dev 渠道测试包，使用正式入口。APK 位于 `output/warmup-sections-vc2113/Flare-1.0.15-vc2113-online-dev.apk`，SHA-256 为 `66f340fb7c7ea9ad462e1dc4cfdeafa5ea0849b0863d553274e42f349de96df3`。此前两张分段截图使用同目录的 `Flare-1.0.15-vc2113-warmup-sections-dev.apk` 本地夹具包，SHA-256 为 `baa8b66c5c34d57060555a99cdfe2166b3821c940a216905d58182b0ee4ad438`。全量检查、两段时长与真机预览见[验证记录](verification.md#vc2113-练前热身分段2026-11-28)。
+
 ## 当前开发检查点（2026-11-19）
 
 | 项目 | 已核对的状态 |

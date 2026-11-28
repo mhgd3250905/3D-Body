@@ -1538,6 +1538,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get preWorkoutWarmup => 'ウォームアップ';
 
   @override
+  String get warmupStretch => '運動前のストレッチ';
+
+  @override
+  String get warmupActivation => '筋肉の活性化';
+
+  @override
+  String get noWarmupDrills => '利用できるウォームアップ種目はまだありません';
+
+  @override
   String get postWorkoutStretch => 'トレーニング後';
 
   @override
