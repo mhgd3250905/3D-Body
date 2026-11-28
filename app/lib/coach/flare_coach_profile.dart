@@ -102,21 +102,22 @@ CoachChatVisuals flareCoachChatVisuals(FlareShared shared) => CoachChatVisuals(
         action == null) {
       return null;
     }
-    final poster = FlarePublicMedia.current?.posterAssetFor(id);
+    // The coach's fixed scope has a bundled poster for every allowed action.
+    final poster =
+        FlarePublicMedia.current?.posterAssetFor(id) ??
+        FlarePublicMedia.fallbackCoverAssetFor(id);
     final p = brightness == Brightness.dark
         ? FlarePalette.dark
         : FlarePalette.light;
     return CoachExercise(
       id: id,
       name: drill.name.of('zh'),
-      poster: poster ?? '${FlarePublicMedia.posterRoot}$id.webp',
+      poster: poster,
       artworkBuilder: (context, {required bool thumbnail}) =>
           FlareActionArtwork(
             actionId: id,
             thumbnail: thumbnail,
-            fallback: poster == null
-                ? const SizedBox.expand()
-                : trainer.TrainerPoster(asset: poster),
+            fallback: trainer.TrainerPoster(asset: poster),
           ),
       categoryLabel: trainer.PoseHubActionFacets.type(action),
       levelLabel: coach.levelZh(drill.level),
@@ -129,8 +130,10 @@ CoachChatVisuals flareCoachChatVisuals(FlareShared shared) => CoachChatVisuals(
     );
   },
   preloadPoster: (context, id) async {
-    final poster = FlarePublicMedia.of(context)?.posterAssetFor(id);
-    if (poster != null) {
+    if (shared.allowedActionIds.contains(id)) {
+      final poster =
+          FlarePublicMedia.of(context)?.posterAssetFor(id) ??
+          FlarePublicMedia.fallbackCoverAssetFor(id);
       await trainer.TrainingPosterImages.prepareAsset(context, poster);
     }
   },

@@ -198,11 +198,7 @@ class _DrillMediaCardState extends State<DrillMediaCard>
   ) {
     if (!identical(source, _sourcePolicy)) {
       _sourcePolicy = source;
-      _decoderPolicy = trainer.TrainingMediaPolicy(
-        repository: DrillDecoderRepository(source.repository),
-        posterAssetRoot: source.posterAssetRoot,
-        prefetchBeforeTraining: source.prefetchBeforeTraining,
-      );
+      _decoderPolicy = _InlineMediaPolicy(source);
     }
     return _decoderPolicy!;
   }
@@ -270,12 +266,20 @@ class _DrillMediaCardState extends State<DrillMediaCard>
           FlarePublicMedia.thumbnailAssetFor(widget.drillId),
           fit: BoxFit.contain,
           excludeFromSemantics: true,
-          errorBuilder: (_, _, _) => Image.asset(
-            '${FlarePublicMedia.posterRoot}${widget.drillId}.webp',
-            fit: BoxFit.contain,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) => const SizedBox.expand(),
-          ),
+          errorBuilder: (_, _, _) {
+            final fallback = FlarePublicMedia.fallbackThumbnailAssetFor(
+              widget.drillId,
+            );
+            return fallback ==
+                    FlarePublicMedia.thumbnailAssetFor(widget.drillId)
+                ? const SizedBox.expand()
+                : Image.asset(
+                    fallback,
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, _, _) => const SizedBox.expand(),
+                  );
+          },
         ),
       );
     }
@@ -283,13 +287,12 @@ class _DrillMediaCardState extends State<DrillMediaCard>
     final s = AppLocalizations.of(context);
     final shared = FlareShared.current;
     final policy = FlarePublicMedia.of(context);
-    final poster = '${FlarePublicMedia.posterRoot}${widget.drillId}.webp';
     final Widget art = isV5
         ? _v5Art(context)
         : shared != null && policy != null
         ? _art(context, shared, policy)
         : Image.asset(
-            poster,
+            FlarePublicMedia.fallbackCoverAssetFor(widget.drillId),
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) => const SizedBox.expand(),
           );
@@ -306,4 +309,19 @@ class _DrillMediaCardState extends State<DrillMediaCard>
       ),
     );
   }
+}
+
+/// Limit inline decoders while keeping the active catalog's poster lookup.
+class _InlineMediaPolicy extends trainer.TrainingMediaPolicy {
+  _InlineMediaPolicy(this.source)
+    : super(
+        repository: DrillDecoderRepository(source.repository),
+        posterAssetRoot: source.posterAssetRoot,
+        prefetchBeforeTraining: source.prefetchBeforeTraining,
+      );
+
+  final trainer.TrainingMediaPolicy source;
+
+  @override
+  String? posterAssetFor(String id) => source.posterAssetFor(id);
 }

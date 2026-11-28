@@ -25,6 +25,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ugk_coach/ugk_coach.dart' as coach;
+import 'package:ugk_coach_ui/ugk_coach_ui.dart' as coach_ui;
 import 'package:ugk_trainer_runtime/ugk_trainer_runtime.dart' as sdk;
 
 import '../domain/fixtures.dart';
@@ -76,6 +77,13 @@ const _newR2V1Actions = <String>{
 };
 
 Finder _key(String value) => find.byKey(ValueKey(value));
+
+class _NoPosterPolicy extends sdk.TrainingMediaPolicy {
+  _NoPosterPolicy({required super.repository});
+
+  @override
+  String? posterAssetFor(String id) => null;
+}
 
 class _CaptureCoverBundle extends CachingAssetBundle {
   _CaptureCoverBundle(this.key, File cover)
@@ -452,6 +460,53 @@ void main() {
         poseHubCatalogRevisionOf(pack),
         PoseHubCatalogUpdates.bundledCatalogSha256,
       );
+    },
+  );
+
+  testWidgets(
+    'AI recommendation card decodes bundled exercise artwork offline',
+    (tester) async {
+      const id = 'abs-B';
+      // The SDK can resolve the action even when the active poster is absent.
+      // Build that card, then render it with only the offline host artwork.
+      FlarePublicMedia.current = _NoPosterPolicy(repository: policy.repository);
+      final exercise = flareCoachChatVisuals(shared).exerciseFor!(
+        id,
+        Brightness.light,
+      )!;
+      expect(exercise.poster, '${FlarePublicMedia.coverRoot}$id.webp');
+      FlarePublicMedia.current = null;
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: coach_ui.CoachRecommendCard(
+              actionIds: [id],
+              note: '',
+              library: coach_ui.CoachExerciseLibrary([exercise]),
+              onOpenAction: (_) {},
+            ),
+          ),
+        ),
+      );
+      final card = find.byType(coach_ui.CoachRecommendCard);
+      final fallback = tester.widget<sdk.TrainerPoster>(
+        find.descendant(of: card, matching: find.byType(sdk.TrainerPoster)),
+      );
+      expect(fallback.asset, exercise.poster);
+      final pixels = find.descendant(
+        of: card,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is RawImage && widget.image != null,
+        ),
+      );
+      for (var i = 0; i < 100 && pixels.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(pixels, findsWidgets, reason: exercise.poster);
+      expect(tester.takeException(), isNull);
     },
   );
 
