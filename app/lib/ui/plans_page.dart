@@ -25,13 +25,20 @@ bool _routineHasItem(TrainingRoutine routine, String drillId) =>
     routine.sdkPlan?.items.any((item) => item.exerciseId == drillId) ??
     routine.drillIds.contains(drillId);
 
-/// Bundled poster for a plan row or card. Every drill — Flare's own catalog
-/// and the SDK shared scope — has one under `assets/public_posters/`; the old
-/// `assets/drill_media/<id>.jpg` stills were removed with the SDK media move.
-String drillPosterAsset(Drill drill) =>
-    drill.thumbnailAsset.startsWith(FlarePublicMedia.posterRoot)
-    ? drill.thumbnailAsset
-    : '${FlarePublicMedia.posterRoot}${drill.id}.webp';
+/// Preserve an explicitly chosen public image. Older rows may name a flat
+/// poster (sometimes for a different drill), or an obsolete local JPEG.
+String drillPosterAsset(Drill drill) {
+  final asset = drill.thumbnailAsset;
+  const root = FlarePublicMedia.posterRoot;
+  if (asset.startsWith(root)) {
+    final name = asset.substring(root.length);
+    if (name.contains('/') || !name.endsWith('.webp')) return asset;
+    return FlarePublicMedia.fallbackThumbnailAssetFor(
+      name.substring(0, name.length - '.webp'.length),
+    );
+  }
+  return FlarePublicMedia.fallbackThumbnailAssetFor(drill.id);
+}
 
 /// Still poster of a drill's video. Never plays: plan surfaces are for
 /// choosing, and the drill page owns playback.

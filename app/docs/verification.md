@@ -1,5 +1,54 @@
 # App 验证记录
 
+## iOS 包体精简与默认 0.25×（2026-11-29）
+
+在原 iOS 对齐分支合入安卓 `4f431900`（含 `ad7e312a`）。唯一冲突在本文件的新增段落，保留双方记录。原生工程、SDK 锁定和 iOS 集成测试沿用原 iOS 基线。
+
+Flutter 3.44.7 下静态分析无问题。按 dev 内测配置全量测试通过 528 项、跳过 1 项。场景 `npm run build` 和 `npm run verify` 通过，重建 JS、CSS 和 HTML 与合入产物逐字节一致。
+
+## iOS 分相编号与热身分段（2026-11-29）
+
+从 `ios/main` 的 `41e14246` 合入指定安卓提交 `dc13d167`，包含分相编号从 01 开始的 `3ae00284`。合并无冲突，iOS 原生工程与集成测试沿用 `ios/main`。
+
+Flutter 3.44.7 下，`flutter analyze --no-pub` 无问题。使用 `POSEHUB_CATALOG_CHANNEL=dev` 和 `FLARE_BUNDLED_WARMUP_R3=true` 的全量 Flutter 测试通过 524 项、跳过 1 项。验证覆盖热身分段、实际跟练动作、续练恢复以及在线计划切换。
+
+本次核对线上 dev 指针为 `r2-v32` / `flare-plans-r5`。目录和计划的字节数与 SHA-256 均与指针一致。练前热身为 18 项拉伸和 7 项激活，25 个动作 ID 均可在该目录中找到。线上数据为核对时点的结果，iPhone 真机待验证。
+
+## vc2115 动作封面精简（2026-11-29）
+
+以 vc2114 的 ARM64 dev APK 为基准，逐一核对 249 张同名旧图、r2-v29 封面及目录登记的视频第 0 帧。58 项的姿势、支撑和方向足够一致，计划缩略图和离线封面可以改用已有的版本图。保留 134 张阶段或肢体位置有差异的原图，以及 57 张侧别、支撑或细微姿势无法确认的原图。另有 6 张本地专用图或无同名替代的图片继续随包。原始图片均留在仓库。
+
+先在完整资产清单上验证计划页、SDK 的 AI 推荐卡片和离线媒体首帧确实解码出图片，再排除这 58 项并复测。对照用例包括换图的 `abs-B`、保留旧图的 `abs-A` 和缺少同名新版封面的 `scapular-C`。V5 切换到公共动作的跟练播放器验证通过。全量静态分析无问题，Flutter 测试 527 项通过、1 项跳过。设备未连接，验证覆盖 Flutter 组件和构建产物。
+
+同一 dev 渠道、ARM64、release 配置下，APK 实测从 87,271,177 字节降至 85,998,674 字节，净省 1,272,503 字节（1.46%）。58 张旧图在原包中占 1,260,120 字节。回读新 APK，确认其余 1,803 项 App 资产逐字节相同，249 对新版封面和缩略图均可解码。验签与 16 KiB 对齐检查通过。[逐图核对](../../output/size-vc2115/逐图核对.csv) · [包体实测](../../output/size-vc2115/apk-comparison.json)
+
+## vc2114 随包 3D 模型精简（2026-11-28）
+
+对比同一正式入口、同一 dev 渠道的 ARM64 release APK，vc2113 为 117,994,964 字节，vc2114 为 87,271,177 字节，减少 30,723,787 字节（26.04%）。13 份历史人物模型在旧 APK 中占 30,720,492 字节，制作与回归文件仍在仓库。R17 的两份兼容模型由 `pubspec.yaml` 单独列入。逐字节核对 1,858 项保留资产，包括 V5、R17、肌群人台、动作图和语音。本包同时包含 0.25× 默认播放速度，场景 JS 和入口 HTML 随之更新。
+
+Chrome 直接加载新 APK 内的资源，禁止外部网络，验证 V5 首页、V5 动作展示及 R17 两种人物均以 0.25× 播放并可暂停。三个教学入口均载入肌群图，四个入口无缺失资源或页面异常。35 项资产路由、服务、控制器和设置测试通过，包含防止历史模型重新随包的清单检查。相关 Dart 静态分析、APK 签名及 16 KiB 对齐检查通过。此包与 vc2113 测试包签名一致；本次没有连接 Android 真机。详见[包内逐项对比](../../output/size-vc2114/size-comparison.json)和[离线播放实测](../../output/size-vc2114/offline-scene-check.json)。
+
+## 托马斯动画默认 0.25×（2026-11-28）
+
+首次启动和缺少速度字段的设置使用 0.25×，已有速度按保存值恢复。设置存取、场景控制和页面交互的 31 项 Flutter 测试通过，相关 Dart 文件静态分析通过。场景重新构建后通过 `npm run verify`。Chrome 加载 App 随包 V5 场景，读到就绪及播放中的速度均为 0.25×，切换到 0.5× 后读回 0.5×。
+
+## vc2113 练前热身分段（2026-11-28）
+
+Flutter 3.44.6 下，分段页面测试通过，`flutter analyze --no-pub` 无问题，全量 `flutter test --no-pub` 通过 523 项、跳过 1 项。页面测试覆盖分段顺序、动作数、跟练实际收到的动作和按钮时长。续练测试覆盖恢复原分段及开始时可用的动作。离线 dev 渠道回归通过生产更新入口验证旧计划在同一进程切换到新分段，且原快照可恢复。
+
+SDK 1.0.2 和本 App 固定的 SDK 提交 `bc1055e8` 均在计划快照中保留 item 的原始字段。App 从原始 item 读取 `section`，缺省为 `stretch`。两段的时长来自跟练适配器，按实际动作剂量和过渡时间求和，向上取整到分钟。完整旧计划沿用原时长。
+
+真机夹具使用 [分组数据](../test/fixtures/warmup_sections.json) 和 [独立测试入口](../test/fixtures/warmup_sections_preview.dart)。它在内存中给随包 r3 的 21 个动作叠加分组，并追加 4 个使用测试剂量的待上线动作。构建 arm64 dev 测试包时，从 `app/` 执行：
+
+```powershell
+$fixture = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'test/fixtures/warmup_sections.json')))
+flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=1.0.15 --build-number=113 --target=test/fixtures/warmup_sections_preview.dart --dart-define=POSEHUB_CATALOG_CHANNEL=dev "--dart-define=FLARE_TEST_WARMUP_ITEMS=$fixture"
+```
+
+真机以 `adb install -r` 从 vc2112 更新到 vc2113，签名相同，系统回读首次安装时间仍为 2026-11-11 10:50:55。r2-v29 下练前拉伸显示 18 个动作、22 分钟，肌群激活显示 3 个动作、3 分钟。两段进入会员跟练预览后，分别显示正确的首个动作和 1/18、1/3。真机验证到预览入口。两张分段截图已交付飞书。
+
+截图验收后，按要求使用正式入口 `lib/main.dart` 和 `POSEHUB_CATALOG_CHANNEL=dev` 重建同版本并再次覆盖安装。手机端 APK 的 SHA-256 与线上 dev 渠道测试包一致。冷启动日志显示动作目录 `r2-v30`、计划 `flare-plans-r4`，已校验缓存的计划 SHA-256 与 dev 指针一致。页面实测为 21 个动作、25 分钟，未出现分段器。完全退出再启动会重新检查 dev 指针；同一进程回到前台的自动检查间隔为 24 小时。核对时 dev 动作目录还缺 4 个新动作；线上 7 项激活需等待兼容的分段计划与动作目录均发布到 dev。
+
 ## vc2111 练前热身手指朝外变体（2026-11-26）
 
 fetch 后核对 `codex/flare-warmup-r2-v26-dev` 的 HEAD 与远端均为 `8cd832ba962c614445bccd9e4edd3b2f2541911d`，在 vc2110 本地改动上继续。四个 SDK 包锁到 Draft PR #39 的 `bc1055e8ef179110f014113dacee63657f9e0bc6`。内置 r2-v29 目录包含 295 项，6,193,373 B，SHA-256 `a35c13e2b22ad7251c75b4c0f8491615c8d396dbdc5ecaec30388db7af86cd9b`。包内封面、缩略图和起始帧图各 295 张，逐文件核对哈希。

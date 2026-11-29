@@ -1623,6 +1623,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get preWorkoutWarmup => 'Разминка';
 
   @override
+  String get warmupStretch => 'Растяжка перед тренировкой';
+
+  @override
+  String get warmupActivation => 'Активация мышц';
+
+  @override
+  String get noWarmupDrills => 'Упражнения для разминки пока недоступны';
+
+  @override
   String get postWorkoutStretch => 'После тренировки';
 
   @override

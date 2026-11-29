@@ -704,8 +704,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
               (flareSupplementalActionIds.contains(id) ||
                       id == flareWarmupPushupId
                   ? FlarePublicMedia.coverAssetFor(id)
-                  : null) ??
-              '${FlarePublicMedia.posterRoot}$id.webp';
+                  : FlarePublicMedia.fallbackCoverAssetFor(id));
     final cooldown = supplementalPlan == null
         ? trainingCatalog.flareCooldownPlan
         : null;
@@ -2121,7 +2120,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          phase.source.toString().padLeft(2, '0'),
+          (catalog.phases.indexOf(phase) + 1).toString().padLeft(2, '0'),
           style: TextStyle(
             color: FlareColors.accentInk,
             fontSize: 13,

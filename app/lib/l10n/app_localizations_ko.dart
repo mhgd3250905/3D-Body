@@ -1541,6 +1541,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get preWorkoutWarmup => '운동 전 워밍업';
 
   @override
+  String get warmupStretch => '운동 전 스트레칭';
+
+  @override
+  String get warmupActivation => '근육 활성화';
+
+  @override
+  String get noWarmupDrills => '아직 이용할 수 있는 워밍업 동작이 없습니다';
+
+  @override
   String get postWorkoutStretch => '운동 후';
 
   @override

@@ -24,12 +24,6 @@ Drill? sharedDisplayDrill(uc.Catalog? shared, String id) {
       flareAuthorizedActionIds.contains(id) ||
       id == flareWarmupPushupId ||
       flareSupplementalActionIds.contains(id);
-  final coverRoot = hasVersionedArtwork
-      ? FlarePublicMedia.coverRoot
-      : FlarePublicMedia.posterRoot;
-  final thumbnailRoot = hasVersionedArtwork
-      ? FlarePublicMedia.thumbnailRoot
-      : FlarePublicMedia.posterRoot;
   return Drill(
     id: id,
     groupId: d.category,
@@ -44,8 +38,12 @@ Drill? sharedDisplayDrill(uc.Catalog? shared, String id) {
     why: d.purpose,
     difficulty: d.level,
     safety: d.cautions.isEmpty ? null : d.cautions.join('；'),
-    imageAsset: '$coverRoot$id.webp',
-    thumbnailAsset: '$thumbnailRoot$id.webp',
+    imageAsset: hasVersionedArtwork
+        ? FlarePublicMedia.coverAssetFor(id)
+        : FlarePublicMedia.fallbackCoverAssetFor(id),
+    thumbnailAsset: hasVersionedArtwork
+        ? FlarePublicMedia.thumbnailAssetFor(id)
+        : FlarePublicMedia.fallbackThumbnailAssetFor(id),
     dose: amount > 0
         ? Dose(
             sets: dd.sets < 1 ? 1 : dd.sets,

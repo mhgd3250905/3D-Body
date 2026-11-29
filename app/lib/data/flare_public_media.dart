@@ -5,6 +5,7 @@ import 'package:ugk_coach/ugk_coach.dart' as coach;
 import 'package:ugk_trainer_runtime/ugk_trainer_runtime.dart' as trainer;
 
 import 'flare_public_catalog.dart';
+import 'flare_retained_posters.dart';
 import 'flare_v5_drill.dart';
 import 'posehub_catalog_updates.dart';
 
@@ -26,6 +27,19 @@ abstract final class FlarePublicMedia {
 
   static String thumbnailAssetFor(String id) =>
       id == flareV5DrillId ? flareV5PosterAsset : '$thumbnailRoot$id.webp';
+
+  /// Preserve the original first frame when the catalog offers a different
+  /// pose or omits a local drill. The SDK's verified catalog files always use
+  /// [coverAssetFor] and [thumbnailAssetFor] to match their published hashes.
+  static String fallbackCoverAssetFor(String id) =>
+      flareRetainedPosterIds.contains(id)
+      ? '$posterRoot$id.webp'
+      : coverAssetFor(id);
+
+  static String fallbackThumbnailAssetFor(String id) =>
+      flareRetainedPosterIds.contains(id)
+      ? '$posterRoot$id.webp'
+      : thumbnailAssetFor(id);
 
   static Future<trainer.TrainingMediaPolicy> load({
     coach.PoseHubAppTestCatalog? activeCatalog,

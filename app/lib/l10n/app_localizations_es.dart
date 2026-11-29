@@ -1606,6 +1606,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get preWorkoutWarmup => 'Calentamiento previo';
 
   @override
+  String get warmupStretch => 'Estiramientos previos';
+
+  @override
+  String get warmupActivation => 'Activación muscular';
+
+  @override
+  String get noWarmupDrills =>
+      'Aún no hay ejercicios de calentamiento disponibles';
+
+  @override
   String get postWorkoutStretch => 'Después de entrenar';
 
   @override

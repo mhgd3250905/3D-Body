@@ -121,8 +121,9 @@ void main() {
       );
       await Future.wait([store.initialize(), store.initialize()]);
       expect(store.safetyAccepted, isFalse);
+      expect(store.settings.speed, 0.25);
       await store.acknowledgeSafety();
-      await store.updateSettings(tier: 'B', speed: 0.25, weeklyGoal: 4);
+      await store.updateSettings(tier: 'B', speed: 0.5, weeklyGoal: 4);
       expect(store.settings.cooldownTier, 1);
       expect(await store.updateSettings(cooldownTier: 3), isTrue);
       await store.setLastTime(2.15);
@@ -141,7 +142,7 @@ void main() {
       expect(restored.safetyAccepted, isTrue);
       expect(restored.settings.tier, 'B');
       expect(restored.settings.cooldownTier, 3);
-      expect(restored.settings.speed, 0.25);
+      expect(restored.settings.speed, 0.5);
       expect(restored.settings.weeklyGoal, 4);
       expect(restored.lastTime, 2.15);
       expect(restored.todayIds, store.todayIds);

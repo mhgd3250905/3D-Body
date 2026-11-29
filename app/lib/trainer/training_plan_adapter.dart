@@ -265,7 +265,7 @@ uc.TrainingPlan trainingPlanFromFlarePlan({
       : plan.strengtheningItems.length;
   final isCooldown = plan.kind == FlarePlanKind.cooldown;
   final result = uc.TrainingPlan(
-    id: plan.id,
+    id: plan.executionId,
     source: 'template',
     templateId: plan.id,
     title: title,

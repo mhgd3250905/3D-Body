@@ -1572,6 +1572,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get preWorkoutWarmup => 'कसरत से पहले वार्म-अप';
 
   @override
+  String get warmupStretch => 'कसरत से पहले स्ट्रेचिंग';
+
+  @override
+  String get warmupActivation => 'मांसपेशियों की सक्रियता';
+
+  @override
+  String get noWarmupDrills => 'अभी कोई वार्म-अप व्यायाम उपलब्ध नहीं है';
+
+  @override
   String get postWorkoutStretch => 'कसरत के बाद';
 
   @override

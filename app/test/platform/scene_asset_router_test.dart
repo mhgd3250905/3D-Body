@@ -1,9 +1,30 @@
 import 'dart:typed_data';
 
 import 'package:flare/platform/scene/scene_asset_router.dart';
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'only the two playable R17 models ship from the coach archive',
+    () async {
+      const archive = 'assets/scene/coach/';
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final models = manifest.listAssets().where(
+        (asset) => asset.startsWith(archive) && asset.endsWith('.glb.gz'),
+      );
+      expect(
+        models,
+        unorderedEquals([
+          '${archive}flare-coach-v42-r17-animated.meshopt.glb.gz',
+          '${archive}flare-coach-v42-r17-training-human.meshopt.glb.gz',
+        ]),
+      );
+    },
+  );
+
   late List<String> loaded;
   late SceneAssetRouter router;
   setUp(() {
