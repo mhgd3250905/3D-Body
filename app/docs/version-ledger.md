@@ -1,5 +1,13 @@
 # Flare 版本管理台账
 
+## 动作图片精简测试包（2026-11-29）
+
+Flare 1.0.15 / vc2115，ARM64 release，正式入口、线上 dev 渠道。APK 为 85,998,674 字节，比 vc2114 减少 1,272,503 字节。文件为 `output/size-vc2115/Flare-1.0.15-vc2115-online-dev.apk`，SHA-256 为 `7963413d5ffeb0398fd7469aa3f9d711699921eed7c5a6bc71fee3e40eb1c3fc`。与 vc2114 测试包签名一致。[验证记录](verification.md#vc2115-动作封面精简2026-11-29)
+
+## 模型精简测试包（2026-11-28）
+
+Flare 1.0.15 / vc2114，ARM64 release，使用正式入口和线上 dev 渠道。APK 为 87,271,177 字节，比同渠道 vc2113 小 26.04%。本地文件为 `output/size-vc2114/Flare-1.0.15-vc2114-online-dev.apk`，SHA-256 为 `a4437e2bb0f9ca0b8e83847a917d62feb9e6f0e87f6aa9daffa108fb8894946d`。保留两种 R17 兼容人物并纳入 0.25× 默认速度。[验证记录](verification.md#vc2114-随包-3d-模型精简2026-11-28)
+
 ## 热身分段真机测试包（2026-11-28）
 
 手机最终安装 Flare 1.0.15 / vc2113 线上 dev 渠道测试包，使用正式入口。APK 位于 `output/warmup-sections-vc2113/Flare-1.0.15-vc2113-online-dev.apk`，SHA-256 为 `66f340fb7c7ea9ad462e1dc4cfdeafa5ea0849b0863d553274e42f349de96df3`。此前两张分段截图使用同目录的 `Flare-1.0.15-vc2113-warmup-sections-dev.apk` 本地夹具包，SHA-256 为 `baa8b66c5c34d57060555a99cdfe2166b3821c940a216905d58182b0ee4ad438`。全量检查、两段时长与真机预览见[验证记录](verification.md#vc2113-练前热身分段2026-11-28)。

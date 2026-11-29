@@ -704,8 +704,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
               (flareSupplementalActionIds.contains(id) ||
                       id == flareWarmupPushupId
                   ? FlarePublicMedia.coverAssetFor(id)
-                  : null) ??
-              '${FlarePublicMedia.posterRoot}$id.webp';
+                  : FlarePublicMedia.fallbackCoverAssetFor(id));
     final cooldown = supplementalPlan == null
         ? trainingCatalog.flareCooldownPlan
         : null;

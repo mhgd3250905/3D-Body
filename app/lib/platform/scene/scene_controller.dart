@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../domain/learning_settings.dart';
 import 'scene_hub_camera.dart';
 
 typedef SceneCommandSink =
@@ -46,7 +47,7 @@ class SceneController extends ChangeNotifier {
   final _playhead = ValueNotifier<double>(0);
   int _clockRevision = 0;
   double _period = 9;
-  double _speed = 0.5;
+  double _speed = LearningSettings.defaultSpeed;
   bool _playing = false;
   bool _ready = false;
   bool _presented = false;
