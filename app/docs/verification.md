@@ -1,5 +1,22 @@
 # App 验证记录
 
+## vc2113 练前热身分段（2026-11-28）
+
+Flutter 3.44.6 下，分段页面测试通过，`flutter analyze --no-pub` 无问题，全量 `flutter test --no-pub` 通过 523 项、跳过 1 项。页面测试覆盖分段顺序、动作数、跟练实际收到的动作和按钮时长。续练测试覆盖恢复原分段及开始时可用的动作。离线 dev 渠道回归通过生产更新入口验证旧计划在同一进程切换到新分段，且原快照可恢复。
+
+SDK 1.0.2 和本 App 固定的 SDK 提交 `bc1055e8` 均在计划快照中保留 item 的原始字段。App 从原始 item 读取 `section`，缺省为 `stretch`。两段的时长来自跟练适配器，按实际动作剂量和过渡时间求和，向上取整到分钟。完整旧计划沿用原时长。
+
+真机夹具使用 [分组数据](../test/fixtures/warmup_sections.json) 和 [独立测试入口](../test/fixtures/warmup_sections_preview.dart)。它在内存中给随包 r3 的 21 个动作叠加分组，并追加 4 个使用测试剂量的待上线动作。构建 arm64 dev 测试包时，从 `app/` 执行：
+
+```powershell
+$fixture = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'test/fixtures/warmup_sections.json')))
+flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=1.0.15 --build-number=113 --target=test/fixtures/warmup_sections_preview.dart --dart-define=POSEHUB_CATALOG_CHANNEL=dev "--dart-define=FLARE_TEST_WARMUP_ITEMS=$fixture"
+```
+
+真机以 `adb install -r` 从 vc2112 更新到 vc2113，签名相同，系统回读首次安装时间仍为 2026-11-11 10:50:55。r2-v29 下练前拉伸显示 18 个动作、22 分钟，肌群激活显示 3 个动作、3 分钟。两段进入会员跟练预览后，分别显示正确的首个动作和 1/18、1/3。真机验证到预览入口。两张分段截图已交付飞书。
+
+截图验收后，按要求使用正式入口 `lib/main.dart` 和 `POSEHUB_CATALOG_CHANNEL=dev` 重建同版本并再次覆盖安装。手机端 APK 的 SHA-256 与线上 dev 渠道测试包一致。冷启动日志显示动作目录 `r2-v30`、计划 `flare-plans-r4`，已校验缓存的计划 SHA-256 与 dev 指针一致。页面实测为 21 个动作、25 分钟，未出现分段器。完全退出再启动会重新检查 dev 指针；同一进程回到前台的自动检查间隔为 24 小时。核对时 dev 动作目录还缺 4 个新动作；线上 7 项激活需等待兼容的分段计划与动作目录均发布到 dev。
+
 ## vc2111 练前热身手指朝外变体（2026-11-26）
 
 fetch 后核对 `codex/flare-warmup-r2-v26-dev` 的 HEAD 与远端均为 `8cd832ba962c614445bccd9e4edd3b2f2541911d`，在 vc2110 本地改动上继续。四个 SDK 包锁到 Draft PR #39 的 `bc1055e8ef179110f014113dacee63657f9e0bc6`。内置 r2-v29 目录包含 295 项，6,193,373 B，SHA-256 `a35c13e2b22ad7251c75b4c0f8491615c8d396dbdc5ecaec30388db7af86cd9b`。包内封面、缩略图和起始帧图各 295 张，逐文件核对哈希。

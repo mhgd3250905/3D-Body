@@ -33,10 +33,14 @@ import 'ui/theme_fade.dart';
 
 SemanticsHandle? _webSemantics;
 
-Future<void> main() async {
+Future<void> main() => runFlareApp(PoseHubCatalogUpdates.start);
+
+Future<void> runFlareApp(
+  Future<PoseHubCatalogUpdates?> Function() openCatalogUpdates,
+) async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeFlareGlass();
-  final catalogUpdates = await PoseHubCatalogUpdates.start();
+  final catalogUpdates = await openCatalogUpdates();
   LicenseRegistry.addLicense(() async* {
     for (final entry in [
       ('Snow Rig', 'Snow-ATTRIBUTION.md'),

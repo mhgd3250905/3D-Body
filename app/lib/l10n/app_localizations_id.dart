@@ -1583,6 +1583,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get preWorkoutWarmup => 'Pemanasan';
 
   @override
+  String get warmupStretch => 'Peregangan sebelum latihan';
+
+  @override
+  String get warmupActivation => 'Aktivasi otot';
+
+  @override
+  String get noWarmupDrills => 'Belum ada gerakan pemanasan yang tersedia';
+
+  @override
   String get postWorkoutStretch => 'Setelah latihan';
 
   @override

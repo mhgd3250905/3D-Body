@@ -61,13 +61,15 @@ class FlareShared {
   trainer.TrainingLibraryConfig libraryFor(
     BuildContext context, {
     String? planActionId,
+    bool fromWarmup = false,
   }) {
     final locale = Localizations.localeOf(context);
     // Authored routines can inspect their extra actions outside the general
     // library and Coach action allowlist.
     final detailScope =
         planActionId != null &&
-            (planActionId == flareWarmupPushupId ||
+            (fromWarmup ||
+                planActionId == flareWarmupPushupId ||
                 flareSupplementalActionIds.contains(planActionId)) &&
             catalog[planActionId] != null
         ? coach.CoachActionScopeManifest.fromCatalogBytes(
@@ -242,7 +244,11 @@ class FlareShared {
     if (shared == null || policy == null) return;
     final resolvedTheme = theme(context);
     final detailTheme = resolvedTheme.copyWith(mediaStage: Colors.transparent);
-    final config = shared.libraryFor(context, planActionId: id);
+    final config = shared.libraryFor(
+      context,
+      planActionId: id,
+      fromWarmup: autoPlay,
+    );
     if (autoPlay) {
       final action = config
           .actions(policy.catalog)

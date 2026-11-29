@@ -72,6 +72,7 @@ class FlarePlanDetailPage extends StatefulWidget {
 
 class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
   final _scroll = ScrollController();
+  var _warmupSection = FlareWarmupSection.stretch;
 
   @override
   void dispose() {
@@ -87,10 +88,23 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
     if (plans.isEmpty) return _emptyPlan(context);
     final catalog = widget.catalog;
     final phase = widget.phase;
-    final plan = plans.firstWhere(
+    final selectedPlan = plans.firstWhere(
       (plan) => plan.tier == widget.selectedTier,
       orElse: () => plans.first,
     );
+    final shared = FlareShared.current;
+    final sections = selectedPlan.kind == FlarePlanKind.warmup
+        ? selectedPlan.warmupSections(
+            hasDrill: (id) => shared == null || shared.catalog[id] != null,
+          )
+        : null;
+    if (sections != null && sections.isEmpty) {
+      return _emptyPlan(context, message: s.noWarmupDrills);
+    }
+    final section = sections?.containsKey(_warmupSection) == true
+        ? _warmupSection
+        : sections?.keys.first;
+    final plan = sections?[section] ?? selectedPlan;
     final isSupplemental = plan.isSupplemental;
     final isCooldown = plan.kind == FlarePlanKind.cooldown;
     final count = isCooldown
@@ -101,8 +115,7 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
         ? null
         : widget.onOpenWarmup;
     final scene = isSupplemental ? 'A' : widget.store.settings.tier;
-    final shared = FlareShared.current;
-    final minutes = isCooldown
+    final minutes = isCooldown || plan.selectedSection != null
         ? shared?.authoredPlanMinutes(plan, catalog, scene) ??
               plan.estimatedMinutes
         : plan.estimatedMinutes ??
@@ -168,6 +181,30 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                         safeTop: FlareGeometry.navSafeTop(context),
                         info: _PlanInfo(minutes: minutes, count: count),
                       ),
+                      if (sections != null && sections.length > 1)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            _gutter,
+                            12,
+                            _gutter,
+                            0,
+                          ),
+                          child: FlareSegmented<FlareWarmupSection>(
+                            key: const ValueKey('flare-warmup-section'),
+                            expand: true,
+                            height: 40,
+                            selected: section!,
+                            segments: [
+                              (FlareWarmupSection.stretch, s.warmupStretch),
+                              (
+                                FlareWarmupSection.activation,
+                                s.warmupActivation,
+                              ),
+                            ],
+                            onChanged: (value) =>
+                                setState(() => _warmupSection = value),
+                          ),
+                        ),
                       if (muscles.isNotEmpty)
                         _PlanMuscleStrip(
                           groups: muscles,
@@ -305,7 +342,7 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
     );
   }
 
-  Widget _emptyPlan(BuildContext context) {
+  Widget _emptyPlan(BuildContext context, {String? message}) {
     final p = FlareColors.palette;
     final target = widget.emptyTargetGroup;
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -331,7 +368,7 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                 groupId: target?.id,
                 safeTop: FlareGeometry.navSafeTop(context),
                 info: Text(
-                  context.strings.hubPlanComingSoon,
+                  message ?? context.strings.hubPlanComingSoon,
                   style: TextStyle(color: p.secondary),
                 ),
               ),

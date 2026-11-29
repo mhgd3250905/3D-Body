@@ -1527,6 +1527,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preWorkoutWarmup => '练前热身';
 
   @override
+  String get warmupStretch => '练前拉伸';
+
+  @override
+  String get warmupActivation => '肌群激活';
+
+  @override
+  String get noWarmupDrills => '暂无可用的热身动作';
+
+  @override
   String get postWorkoutStretch => '练后';
 
   @override
@@ -3133,6 +3142,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get preWorkoutWarmup => '練前熱身';
+
+  @override
+  String get warmupStretch => '練前伸展';
+
+  @override
+  String get warmupActivation => '肌群啟動';
+
+  @override
+  String get noWarmupDrills => '目前沒有可用的熱身動作';
 
   @override
   String get postWorkoutStretch => '練後';
