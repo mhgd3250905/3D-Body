@@ -397,16 +397,16 @@ void main() {
     final plan = preview.flareWarmupPlan!;
     final all = plan.warmupSections(hasDrill: (_) => true);
     expect(plan.items, hasLength(25));
-    expect(
-      all[FlareWarmupSection.activation]!.items.map((item) => item.drill),
-      [
-        ...existingActivation,
-        't-wall-leg-arc-swing',
-        't-high-plank-back-kick',
-        't-prone-straight-leg-raise',
-        'glute-max-A-straight-line',
-      ],
-    );
+    final activations = all[FlareWarmupSection.activation]!.items
+        .map((item) => item.drill)
+        .toList();
+    expect(activations, [
+      ...existingActivation,
+      't-wall-leg-arc-swing',
+      't-high-plank-back-kick',
+      't-prone-straight-leg-raise',
+      'glute-max-A-straight-line',
+    ]);
     final stretches = all[FlareWarmupSection.stretch]!.items
         .map((item) => item.drill)
         .toList();
@@ -479,7 +479,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(_key('flare-plan-item-0-${stretches.first}'), findsNothing);
-    await checkSection(existingActivation);
+    await checkSection(activations);
     await tester.tap(
       find.descendant(of: selector, matching: find.text('练前拉伸')),
     );

@@ -97,9 +97,9 @@ class PoseHubCatalogUpdates with WidgetsBindingObserver {
 
   final bool _previewWarmupR3;
 
-  static const bundledPackVersion = 'r2-v29';
+  static const bundledPackVersion = 'r2-v40';
   static const bundledCatalogSha256 =
-      'a35c13e2b22ad7251c75b4c0f8491615c8d396dbdc5ecaec30388db7af86cd9b';
+      '46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172';
 
   static const channelName = String.fromEnvironment(
     'POSEHUB_CATALOG_CHANNEL',

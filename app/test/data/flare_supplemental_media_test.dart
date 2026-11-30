@@ -13,7 +13,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'plan action details and video descriptors come from official r2-v29',
+    'plan action details and video descriptors use the official bundled pack',
     () async {
       final bundled = await loadFlareBundledPublicCatalog();
       final shared = await FlareShared.load(activeCatalog: bundled);
@@ -26,7 +26,10 @@ void main() {
         coach.sha256Hex(bytes),
         PoseHubCatalogUpdates.bundledCatalogSha256,
       );
-      expect(trainer.poseHubPackVersionOf(bundled), 'r2-v29');
+      expect(
+        trainer.poseHubPackVersionOf(bundled),
+        PoseHubCatalogUpdates.bundledPackVersion,
+      );
       expect(shared.pack, same(bundled));
       final needle = bundled.tryGet('h-kneeling-thread-needle')!;
       expect((needle.raw['rhythm'] as Map)['coverFrame'], isNull);

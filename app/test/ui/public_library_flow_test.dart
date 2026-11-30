@@ -359,53 +359,45 @@ void main() {
     return scene;
   }
 
-  test(
-    'the official r2-v29 catalog preserves the library and AI scope',
-    () async {
-      final bundled = await loadFlareBundledPublicCatalog();
-      final packIds = bundled.toAiCatalog().drills.map((d) => d.id).toSet();
-      final scopedIds = packIds.intersection(flareAuthorizedActionIds);
-      final aiIds = shared.catalog.drills.map((d) => d.id).toSet();
-      final libraryIds = shared.library
-          .actions(policy.catalog)
-          .map((a) => a.id)
-          .toSet();
-      final profile = flareCoachAppProfile(
-        shared: shared,
-        executionTiming: shared.sessionBuilder().executionTiming,
-      );
-      expect(packIds, hasLength(295));
-      expect(packIds, contains('n-thomas-test'));
-      expect(scopedIds, hasLength(258));
-      expect(aiIds, unorderedEquals(packIds));
-      expect(scopedIds, isNot(contains(flareWarmupPushupId)));
-      expect(scopedIds.intersection(flareSupplementalActionIds), isEmpty);
-      expect(
-        policy.actionFor(flareWarmupPushupId)?.availableForTraining,
-        isTrue,
-      );
-      expect(libraryIds, unorderedEquals(scopedIds));
-      expect(shared.allowedActionIds, unorderedEquals(scopedIds));
-      expect(
-        profile.scopeManifest.allowedActionIds,
-        unorderedEquals(libraryIds),
-      );
-      expect(flareAuthorizedActionIds.difference(scopedIds), isEmpty);
-      expect(
-        scopedIds,
-        containsAll([
-          't-quadruped-straight-leg-raise',
-          't-standing-straddle-hands-floor',
-          't-reverse-plank-hold',
-          't-reverse-plank-hold-fingers-out',
-          'h-tabletop-fingers-out',
-        ]),
-      );
-      expect(_newR2V1Actions, hasLength(40));
-      expect(packIds, containsAll(_newR2V1Actions));
-      expect(shared.scope.allowedActionIds, containsAll(_newR2V1Actions));
-    },
-  );
+  test('the bundled catalog preserves the library and AI scope', () async {
+    final bundled = await loadFlareBundledPublicCatalog();
+    final packIds = bundled.toAiCatalog().drills.map((d) => d.id).toSet();
+    final scopedIds = packIds.intersection(flareAuthorizedActionIds);
+    final aiIds = shared.catalog.drills.map((d) => d.id).toSet();
+    final libraryIds = shared.library
+        .actions(policy.catalog)
+        .map((a) => a.id)
+        .toSet();
+    final profile = flareCoachAppProfile(
+      shared: shared,
+      executionTiming: shared.sessionBuilder().executionTiming,
+    );
+    expect(bundled.allActions, hasLength(300));
+    expect(packIds, hasLength(299));
+    expect(packIds, contains('n-thomas-test'));
+    expect(scopedIds, hasLength(258));
+    expect(aiIds, unorderedEquals(packIds));
+    expect(scopedIds, isNot(contains(flareWarmupPushupId)));
+    expect(scopedIds.intersection(flareSupplementalActionIds), isEmpty);
+    expect(policy.actionFor(flareWarmupPushupId)?.availableForTraining, isTrue);
+    expect(libraryIds, unorderedEquals(scopedIds));
+    expect(shared.allowedActionIds, unorderedEquals(scopedIds));
+    expect(profile.scopeManifest.allowedActionIds, unorderedEquals(libraryIds));
+    expect(flareAuthorizedActionIds.difference(scopedIds), isEmpty);
+    expect(
+      scopedIds,
+      containsAll([
+        't-quadruped-straight-leg-raise',
+        't-standing-straddle-hands-floor',
+        't-reverse-plank-hold',
+        't-reverse-plank-hold-fingers-out',
+        'h-tabletop-fingers-out',
+      ]),
+    );
+    expect(_newR2V1Actions, hasLength(40));
+    expect(packIds, containsAll(_newR2V1Actions));
+    expect(shared.scope.allowedActionIds, containsAll(_newR2V1Actions));
+  });
 
   test(
     'every scoped action has both verified WebP files in the asset bundle',
@@ -430,38 +422,38 @@ void main() {
     },
   );
 
-  test(
-    'an older verified cache cannot shadow the bundled r2-v29 pack',
-    () async {
-      const olderPack = 'r2-v11';
-      final store = sdk.MemoryPoseHubCatalogStore();
-      final bundled = await loadFlareBundledPublicCatalog();
-      final olderBytes = utf8.encode(
-        jsonEncode({...bundled.raw, 'pack': olderPack}),
-      );
-      final semanticBytes = File(flarePublicSemanticsAsset).readAsBytesSync();
-      await store.writeAtomic('packs/$olderPack/catalog.json', olderBytes);
-      await store.writeAtomic('packs/$olderPack/semantic.json', semanticBytes);
-      await store.writeAtomic(
-        'current.json',
-        utf8.encode(
-          jsonEncode({
-            'pack': olderPack,
-            'catalog_bytes': olderBytes.length,
-            'catalog_sha256': coach.sha256Hex(olderBytes),
-          }),
-        ),
-      );
-      final cached = await sdk.readVerifiedPoseHubCatalog(store);
-      expect(sdk.poseHubPackVersionOf(cached!), olderPack);
-      final pack = await loadFlarePublicCatalog(verifiedCache: store);
-      expect(sdk.poseHubPackVersionOf(pack), 'r2-v29');
-      expect(
-        poseHubCatalogRevisionOf(pack),
-        PoseHubCatalogUpdates.bundledCatalogSha256,
-      );
-    },
-  );
+  test('an older verified cache cannot shadow the bundled pack', () async {
+    const olderPack = 'r2-v11';
+    final store = sdk.MemoryPoseHubCatalogStore();
+    final bundled = await loadFlareBundledPublicCatalog();
+    final olderBytes = utf8.encode(
+      jsonEncode({...bundled.raw, 'pack': olderPack}),
+    );
+    final semanticBytes = File(flarePublicSemanticsAsset).readAsBytesSync();
+    await store.writeAtomic('packs/$olderPack/catalog.json', olderBytes);
+    await store.writeAtomic('packs/$olderPack/semantic.json', semanticBytes);
+    await store.writeAtomic(
+      'current.json',
+      utf8.encode(
+        jsonEncode({
+          'pack': olderPack,
+          'catalog_bytes': olderBytes.length,
+          'catalog_sha256': coach.sha256Hex(olderBytes),
+        }),
+      ),
+    );
+    final cached = await sdk.readVerifiedPoseHubCatalog(store);
+    expect(sdk.poseHubPackVersionOf(cached!), olderPack);
+    final pack = await loadFlarePublicCatalog(verifiedCache: store);
+    expect(
+      sdk.poseHubPackVersionOf(pack),
+      PoseHubCatalogUpdates.bundledPackVersion,
+    );
+    expect(
+      poseHubCatalogRevisionOf(pack),
+      PoseHubCatalogUpdates.bundledCatalogSha256,
+    );
+  });
 
   testWidgets(
     'AI recommendation card decodes bundled exercise artwork offline',

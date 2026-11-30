@@ -2,13 +2,13 @@
  "format": "pose-hub-catalog",
  "formatVersion": 1,
  "version": "2.1.0",
- "generatedAt": "2026-11-26T20:23:21+08:00",
+ "generatedAt": "2026-11-29T03:50:22+08:00",
  "source": {
-  "pack": "r2-v29",
+  "pack": "r2-v32",
   "catalogSha256": "22b2a391e327bc9eee775988315cd96651e0f623c76dae10c00284686dfe804e",
   "text": "catalog/production/v3-text",
-  "commit": "61cf8ba6631d3dd587f46d0b329602170cfde9d5",
-  "previousPack": "r2-v28",
+  "commit": "c0234a50279ba6815e7342a9f808a47f66d722d2",
+  "previousPack": "r2-v31",
   "legacyFixText": "catalog/production/legacy-fix-r1/text"
  },
  "taxonomy": {
@@ -20592,6 +20592,291 @@
    ],
    "review": {
     "status": "draft-copied-from-t-reverse-plank-hold-needs-user-review"
+   }
+  },
+  {
+   "id": "t-wall-leg-arc-swing",
+   "name": {
+    "zh": "面墙画弧摆腿",
+    "en": "Wall Crescent Leg Arc"
+   },
+   "purpose": "面对墙双手扶墙，一条腿伸直从身体左前上方画一个大弧扫到右侧高处，唤醒大腿内侧和屁股外侧。",
+   "category": "mobility",
+   "muscles": [
+    "内收肌群",
+    "臀中肌 · 髋外展"
+   ],
+   "muscleGroups": [
+    "adductors",
+    "hip-abductors"
+   ],
+   "equipment": [
+    "wall"
+   ],
+   "position": "standing",
+   "unilateral": true,
+   "level": 1,
+   "scenes": [
+    "home",
+    "office",
+    "gym"
+   ],
+   "defaultDose": {
+    "mode": "reps",
+    "sets": 1,
+    "reps": 8,
+    "restSeconds": 10
+   },
+   "doseRange": {
+    "sets": [
+     1,
+     2
+    ],
+    "reps": [
+     6,
+     12
+    ],
+    "restSeconds": [
+     0,
+     60
+    ]
+   },
+   "cues": {
+    "zh": [
+     "腿伸直、脚背绷直，从左前上方画大弧到右侧高处",
+     "面对墙，双手扶墙、手臂几乎伸直，上身往墙那边前倾，肚子收紧；站得够远，腿从身前扫过时脚碰不到墙。",
+     "右腿伸直先抬到左腿前方、身体左前上方，尽量接近胯的高度，再画一条大弧经过身前扫到右侧高处，最后腿轻轻落到地上。",
+     "胯可以跟着腿自然转一点，上身和扶墙的手保持不动；站着的那条腿伸直踩稳，脚不挪。"
+    ]
+   },
+   "primaryCue": 0,
+   "cautions": [
+    "髋或大腿内侧有拉扯痛就把腿放低一点、弧画小一点，还不舒服就停"
+   ],
+   "contraindications": [
+    "髋",
+    "大腿内侧"
+   ],
+   "alternative": null,
+   "apps": [],
+   "tags": [
+    "thomas",
+    "flare2:warmup-r4"
+   ],
+   "review": {
+    "status": "draft-ai-needs-user-review"
+   }
+  },
+  {
+   "id": "t-high-plank-back-kick",
+   "name": {
+    "zh": "宽分腿平板直腿上抬",
+    "en": "Wide-Leg Plank Leg Lift"
+   },
+   "purpose": "俯卧撑顶端撑住，双腿大大张开，两条腿轮流在张开的位置上伸直往天花板方向抬起，唤醒屁股，同时让撑地的肩膀和手腕先热起来。",
+   "category": "mobility",
+   "muscles": [
+    "臀大肌"
+   ],
+   "muscleGroups": [
+    "glute-max"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "position": "prone",
+   "unilateral": false,
+   "level": 2,
+   "scenes": [
+    "home",
+    "gym"
+   ],
+   "defaultDose": {
+    "mode": "reps",
+    "sets": 1,
+    "reps": 8,
+    "restSeconds": 15
+   },
+   "doseRange": {
+    "sets": [
+     1,
+     2
+    ],
+    "reps": [
+     6,
+     10
+    ],
+    "restSeconds": [
+     0,
+     60
+    ]
+   },
+   "cues": {
+    "zh": [
+     "腿张开、伸直绷脚背，直接往天花板方向抬",
+     "撑在俯卧撑顶端：双臂伸直，手指张开推地，肩膀往下沉，上背微微拱起；双腿大大张开，双脚比肩宽很多，脚尖点地。",
+     "一条腿保持张开的方向，膝盖伸直、绷脚背，直直往上抬到比屁股稍高，停半秒，再稳稳放回，换另一条腿。",
+     "腰别塌也别撅屁股；双手一直撑住地，不做俯卧撑。"
+    ]
+   },
+   "primaryCue": 0,
+   "cautions": [
+    "手腕或肩膀不舒服就先停，可以改成前臂撑地"
+   ],
+   "contraindications": [
+    "手腕",
+    "肩"
+   ],
+   "alternative": null,
+   "apps": [],
+   "tags": [
+    "thomas",
+    "flare2:warmup-r4"
+   ],
+   "review": {
+    "status": "draft-ai-needs-user-review"
+   }
+  },
+  {
+   "id": "glute-max-A-straight-line",
+   "name": {
+    "zh": "单腿臀桥（顶点一直线）",
+    "en": "Single-Leg Bridge, Full"
+   },
+   "purpose": "仰卧，一条腿屈膝踩地、另一条腿伸直抬起，用踩地那只脚把胯顶到肩、胯、膝一条直线，练屁股。",
+   "category": "strength",
+   "muscles": [
+    "臀大肌"
+   ],
+   "muscleGroups": [
+    "glute-max"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "position": "supine",
+   "unilateral": true,
+   "level": 2,
+   "scenes": [
+    "home",
+    "gym"
+   ],
+   "defaultDose": {
+    "mode": "reps",
+    "sets": 1,
+    "reps": 8,
+    "restSeconds": 10
+   },
+   "doseRange": {
+    "sets": [
+     1,
+     3
+    ],
+    "reps": [
+     6,
+     12
+    ],
+    "restSeconds": [
+     0,
+     60
+    ]
+   },
+   "cues": {
+    "zh": [
+     "脚跟蹬地，把胯顶到肩到膝一条线",
+     "仰卧，左腿屈膝踩地、脚跟靠近屁股，右腿伸直抬起，和地面大约 45°，双手放在身体两侧。",
+     "左脚跟用力蹬地，把胯往上顶，顶到肩膀、胯、膝盖成一条直线，停 1 秒，再慢慢放回垫子。",
+     "两边胯骨一样高，别往一侧歪；抬起的腿一直伸直，别用腰往上拱。"
+    ]
+   },
+   "primaryCue": 0,
+   "cautions": [
+    "腰发紧就顶低一点；头和肩放在垫子上，别用脖子撑"
+   ],
+   "contraindications": [
+    "腰",
+    "肩",
+    "颈"
+   ],
+   "alternative": "w-feet-on-chair-bridge",
+   "apps": [],
+   "tags": [
+    "thomas",
+    "flare2:warmup-r4"
+   ],
+   "review": {
+    "status": "draft-ai-needs-user-review"
+   }
+  },
+  {
+   "id": "t-prone-straight-leg-raise",
+   "name": {
+    "zh": "分腿趴姿直腿后踢",
+    "en": "Split Prone Leg Raise"
+   },
+   "purpose": "趴在垫子上双腿大大张开，一条腿在张开的位置伸直往上抬十几厘米，顶点停一下再慢慢放下，唤醒屁股和大腿后侧。",
+   "category": "mobility",
+   "muscles": [
+    "臀大肌",
+    "腘绳肌"
+   ],
+   "muscleGroups": [
+    "glute-max",
+    "hamstrings"
+   ],
+   "equipment": [
+    "mat"
+   ],
+   "position": "prone",
+   "unilateral": true,
+   "level": 1,
+   "scenes": [
+    "home",
+    "gym"
+   ],
+   "defaultDose": {
+    "mode": "reps",
+    "sets": 1,
+    "reps": 8,
+    "restSeconds": 10
+   },
+   "doseRange": {
+    "sets": [
+     1,
+     2
+    ],
+    "reps": [
+     6,
+     12
+    ],
+    "restSeconds": [
+     0,
+     60
+    ]
+   },
+   "cues": {
+    "zh": [
+     "腿张开伸直往上抬，胯骨贴住垫子",
+     "趴在垫子上，双手叠放垫在额头下，双腿大大张开、伸直，脚背绷直。",
+     "屁股和大腿后侧用力，一条腿保持张开的方向伸直抬起来，抬到胯骨快要离地就停，在最高处停 1 秒，再慢慢放回垫子。",
+     "抬十几厘米就够了，别为了抬高把腰拱起来；膝盖伸直，但不要死死锁住。"
+    ]
+   },
+   "primaryCue": 0,
+   "cautions": [
+    "腰不舒服就抬低一点，还不舒服就停"
+   ],
+   "contraindications": [
+    "腰"
+   ],
+   "alternative": null,
+   "apps": [],
+   "tags": [
+    "thomas",
+    "flare2:warmup-r4"
+   ],
+   "review": {
+    "status": "draft-ai-needs-user-review"
    }
   }
  ]

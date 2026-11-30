@@ -52,8 +52,8 @@ void main() {
             .warmupSections(hasDrill: (id) => known[id] != null);
       }
 
-      // Both pointer revisions are local fixtures. r4 uses the same unsectioned
-      // 21 warm-up rows as bundled r3; the future pack adds seven activations.
+      // The fixture switches from the 21 unsectioned rows in bundled r3 to
+      // the split warm-up, including all seven activations supported by r2-v40.
       final initial = (await loadFlareBundledPlanSnapshot(warmupR3: true))!;
       final next = await warmupSectionsSnapshot(
         await File('test/fixtures/warmup_sections.json').readAsString(),
@@ -78,7 +78,7 @@ void main() {
       await updates.checkNow();
       final after = await activeSections();
       expect(after[FlareWarmupSection.stretch]!.items, hasLength(18));
-      expect(after[FlareWarmupSection.activation]!.items, hasLength(3));
+      expect(after[FlareWarmupSection.activation]!.items, hasLength(7));
       expect(events, [initial.id, next.id]);
       expect((await updates.restorePlanSnapshot(initial.id))?.id, initial.id);
     },
@@ -163,7 +163,7 @@ void main() {
         expect(progress.last.receivedBytes, progress.last.totalBytes);
         expect(http.requests, hasLength(distinctArtwork.length + 3));
         expect(http.requests, containsAll(distinctArtwork.values));
-        expect(artwork, hasLength(590));
+        expect(artwork, hasLength(600));
         expect(
           http.requests.where(
             (uri) => !uri.path.endsWith('.json') && !uri.path.endsWith('.webp'),
@@ -209,11 +209,11 @@ void main() {
 
         // A later catalogue adds one new display file. Invalid bytes must
         // keep the active pack intact and leave the new transfer retryable.
-        const failedPack = 'r2-v30';
+        const failedPack = 'r2-v41';
         final newArtwork = await artwork.values.first.readAsBytes();
         final bytes = Uint8List.fromList([...newArtwork, 0]);
         final descriptor = {
-          'path': 'media/flare-home/r2-v30/frame.webp',
+          'path': 'media/flare-home/$failedPack/frame.webp',
           'bytes': bytes.length,
           'sha256': coach.sha256Hex(bytes),
         };
