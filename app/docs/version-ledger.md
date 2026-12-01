@@ -1,5 +1,16 @@
 # Flare 版本管理台账
 
+## r2-v40 正式版送审（2026-12-01）
+
+Android 与 iOS 共用 Pose-Hub 内置基线 `r2-v40`，包含 300 个动作。以下状态以当日送审记录为准。
+
+| 平台与版本 | 送审与发布 | 源码与产物 | 待办 |
+| --- | --- | --- | --- |
+| Android **1.0.16 (2112)** | 09:28 提交 Google Play 正式版，提交 **#12**，回执显示「审核中」。覆盖 178 个国家和地区，发布比例 100%。送审时自管式发布已关闭。 | `master` 构建源码 `979a7197223e31354a241e4bfac8cae31492305d`。stable 签名 AAB 为 128,442,381 字节，SHA-256 `009be088bb22748a030277dd5d61161290cd51cd04ff68cc273f347a35331fdb`。Play 预览的新安装大小约 **72.6 MB**，比上一正式版少 **31.5 MB**。 | Play 账号的交易者身份声明由开哥在 2027 年 2 月前处理。 |
+| iOS **1.0.18 (57)** | 10:59 提交 App Store 审核，状态为「等待审核」。过审后由开哥手动发布，线上在售 **1.0.17**（Mac 回报）。 | 归档源码 `1df40f42`（Mac 回报），`master` 记录至 `af44907f`。商店截图使用 `store-screens/1.0.15/ios/` 的简体中文及英语各 7 张（Mac 回报）。[iOS 验证记录](verification.md#ios-1018-内置-r2-v402026-12-01) | App Store Connect 中国大陆分发相关的安全评估、AIGC 声明和备案由开哥在 2027-01-31 前处理（Mac 回报）。 |
+
+Android 提交截图和 AAB 校验回执归档于 `output/release-checkpoints/app-v1.0.16-build2112/`。若送审时的设置保持，Android 过审后由 Play 自动发布。[Google Play 自管式发布说明](https://support.google.com/googleplay/android-developer/answer/9859654)
+
 ## 动作图片精简测试包（2026-11-29）
 
 Flare 1.0.15 / vc2115，ARM64 release，正式入口、线上 dev 渠道。APK 为 85,998,674 字节，比 vc2114 减少 1,272,503 字节。文件为 `output/size-vc2115/Flare-1.0.15-vc2115-online-dev.apk`，SHA-256 为 `7963413d5ffeb0398fd7469aa3f9d711699921eed7c5a6bc71fee3e40eb1c3fc`。与 vc2114 测试包签名一致。[验证记录](verification.md#vc2115-动作封面精简2026-11-29)
