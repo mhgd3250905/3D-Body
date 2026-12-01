@@ -79,6 +79,7 @@ Path(D, 'robots.txt').write_text(
 )
 Path(D, 'sitemap.xml').write_text(render_sitemap(), encoding='utf-8')
 shutil.copy(Path(S, 'llms.txt'), Path(D, 'llms.txt'))
+shutil.copy(Path(S, 'indexnow-key.txt'), Path(D, 'indexnow-key.txt'))
 
 # bundle js
 esb = os.environ.get('ESBUILD')

@@ -9,3 +9,5 @@ FlareLab – Thomas Flare Trainer is for breakers and gymnasts learning the Thom
 - [App Store](https://apps.apple.com/app/id6821186142)
 - [Google Play](https://play.google.com/store/apps/details?id=dev.mhgd.flare)
 - [网页版 / Web app](https://flare-app.uuugk.win/)
+
+- Related apps: [Wrist Trainer](https://wrist.uuugk.win/) wrist & forearm rep counter for iOS/Android, useful as warm-up before flares.

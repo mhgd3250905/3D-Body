@@ -381,3 +381,7 @@ html[lang="en"] .step .ch{font-family:var(--disp);font-weight:400;font-size:clam
   .store-links{width:100%;grid-template-columns:minmax(0,1fr);justify-items:center}
   .store-badges{width:max-content;flex-wrap:nowrap}
 }
+
+#wrist-trainer{padding-block:0}
+#wrist-trainer h2{margin-top:0;font-size:clamp(24px,3.2vw,36px)}
+#wrist-trainer p{max-width:60ch;margin:12px 0 20px;color:var(--mute);line-height:1.6}
