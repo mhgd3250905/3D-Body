@@ -358,6 +358,10 @@ class _SupplementalPlanScript extends SessionScript {
       return _transition(p, planSeconds, bySkip);
     }
     final base = super.cues(p, planSeconds: planSeconds, bySkip: bySkip);
+    if (p.kind == PhaseKind.switchSide &&
+        p.repCountTiming == RepCountTiming.beatStart) {
+      return base;
+    }
     return p.isWork || p.kind == PhaseKind.switchSide ? _work(p, base) : base;
   }
 
@@ -383,7 +387,13 @@ class _SupplementalPlanScript extends SessionScript {
           ? 'supplemental.cooldown.round.${p.round}'
           : null,
     );
-    final start = p.seconds > 5 ? p.seconds - 5 + .12 : .12;
+    final startsOnBeat = p.repCountTiming == RepCountTiming.beatStart;
+    final cutoff = p.seconds - 3;
+    final nominalStart = p.seconds > 5 ? p.seconds - 5 + .12 : .12;
+    final introLength = len([intro]);
+    final start = startsOnBeat
+        ? (cutoff - introLength).clamp(.12, nominalStart).toDouble()
+        : nominalStart;
     final at = roundLine != null && roundBreak
         ? start - len([roundLine]) - .16
         : .12;
@@ -396,38 +406,47 @@ class _SupplementalPlanScript extends SessionScript {
           CuePriority.call,
           subtitle: source.line(roundLine, lang: lang),
         ),
-      if (start + len([intro]) <= p.seconds)
+      if (startsOnBeat ? start < cutoff : start + introLength <= p.seconds)
         VoiceCue(
           start,
           [intro],
           CuePriority.call,
           subtitle: source.line(intro, lang: lang),
         ),
-      for (final remaining in [3, 2, 1])
-        if (p.seconds > remaining)
-          VoiceCue(p.seconds - remaining, const [
-            'chime.tick',
-          ], CuePriority.count),
+      if (startsOnBeat)
+        ...super
+            .cues(p, planSeconds: planSeconds, bySkip: bySkip)
+            .where((cue) => cue.onBeat)
+      else
+        for (final remaining in [3, 2, 1])
+          if (p.seconds > remaining)
+            VoiceCue(p.seconds - remaining, const [
+              'chime.tick',
+            ], CuePriority.count),
     ];
   }
 
   VoiceCue? _segmentCue(SessionPhase p, String? guide) {
     if (guide == null || p.segmentId == null) return null;
-    // Brief labels share the side-call sound lane so a previous segment's
-    // technique recording can finish without masking a new segment label.
-    final key = _present('chime.$guide.segment.${p.segmentId}');
+    // The voice lane lets a beat cut a spoken label without cutting chimes.
+    final prefix = p.startsRepsOnBeat ? '' : 'chime.';
+    final key = _present('$prefix$guide.segment.${p.segmentId}');
     if (key == null) return null;
     final side = _phaseSide(p) ?? p.rhythm?.pairFirstSide;
     final sideKey = _present(
-      side == null ? null : 'chime.supplemental.side.$side',
+      side == null ? null : '${prefix}supplemental.side.$side',
     );
-    final at = sideKey == null
-        ? .02
-        : len([sideKey]) +
-              .06 +
-              (p.rhythm?.alternatePair == true ? p.rhythm!.lead : 0);
+    final lead = !p.startsRepsOnBeat && p.rhythm?.alternatePair == true
+        ? p.rhythm!.lead
+        : 0;
+    final at = sideKey == null ? .02 : len([sideKey]) + .06 + lead;
     return at + len([key]) <= p.seconds
-        ? VoiceCue(at, [key], CuePriority.call)
+        ? VoiceCue(
+            at,
+            [key],
+            CuePriority.call,
+            queueWithoutCutting: p.startsRepsOnBeat,
+          )
         : null;
   }
 
@@ -440,26 +459,33 @@ class _SupplementalPlanScript extends SessionScript {
       };
 
   List<VoiceCue> _sides(SessionPhase p) {
+    final startsOnBeat = p.startsRepsOnBeat;
+    final prefix = startsOnBeat ? '' : 'chime.';
     VoiceCue? sideAt(String side, double time) {
-      final key = _present('chime.supplemental.side.$side');
+      final key = _present('${prefix}supplemental.side.$side');
       return key == null || time + len([key]) > p.seconds
           ? null
-          : VoiceCue(time, [key], CuePriority.call);
+          : VoiceCue(
+              time,
+              [key],
+              CuePriority.call,
+              queueWithoutCutting: startsOnBeat,
+            );
     }
 
     final rhythm = p.rhythm;
     if (_phaseSide(p) case final side?) return [?sideAt(side, 0)];
     if (rhythm == null || !rhythm.alternatePair) return const [];
-    final reps = rhythm.repPlan(
-      reps: p.reps,
-      hold: p.holdSeconds,
-      seconds: p.seconds,
-    );
+    final legacy = startsOnBeat
+        ? null
+        : rhythm.repPlan(reps: p.reps, hold: p.holdSeconds, seconds: p.seconds);
+    final reps = legacy?.reps ?? p.reps!;
+    final phases = legacy?.phases ?? rhythm.phasesFor(hold: p.holdSeconds);
     final sides = <VoiceCue>[];
-    for (var count = 1; count <= reps.reps; count++) {
-      var at = reps.repStart(0, count);
+    for (var count = 1; count <= reps; count++) {
+      var at = legacy?.repStart(0, count) ?? (count - 1) * p.repBeatSeconds;
       String? previous;
-      for (final phase in reps.phases) {
+      for (final phase in phases) {
         final side = phase.side;
         if (side != null && side != previous) {
           if (sideAt(side, at) case final cue?) sides.add(cue);
@@ -508,6 +534,11 @@ class _SupplementalPlanScript extends SessionScript {
         : null;
     final regular = <VoiceCue>[];
     for (final cue in base) {
+      // The SDK owns the beat. Local coaching and side labels can yield to it.
+      if (cue.onBeat) {
+        regular.add(cue);
+        continue;
+      }
       final spoken = cue.voiceClips
           .where(
             (key) => _phaseSide(p) == null || key != call(VoiceCall.goRight),
@@ -557,8 +588,11 @@ class _SupplementalPlanScript extends SessionScript {
         );
       }
     }
-    return [...regular, ...accents, ?technique, ?breath]
-      ..sort((a, b) => a.at.compareTo(b.at));
+    return [...regular, ...accents, ?technique, ?breath]..sort((a, b) {
+      final timeOrder = a.at.compareTo(b.at);
+      if (timeOrder != 0 || a.onBeat == b.onBeat) return timeOrder;
+      return a.onBeat ? -1 : 1;
+    });
   }
 }
 
@@ -600,29 +634,39 @@ class _CooldownSessionScript extends SessionScript {
             : key;
       }
       final round = p.kind == PhaseKind.roundRest;
-      final start = (round ? p.seconds - 10 : 0.0) + .25;
+      final startsOnBeat = p.repCountTiming == RepCountTiming.beatStart;
+      final nominalStart = (round ? p.seconds - 10 : 0.0) + .25;
+      final start = startsOnBeat && nominalStart < 0 ? .25 : nominalStart;
+      final base = round || startsOnBeat
+          ? super.cues(p, planSeconds: planSeconds, bySkip: bySkip)
+          : const <VoiceCue>[];
       return [
         if (round)
-          ...super
-              .cues(p, planSeconds: planSeconds, bySkip: bySkip)
-              .where((cue) => cue.at + len(cue.clips) <= start)
+          ...base.where(
+            (cue) => !cue.onBeat && cue.at + len(cue.clips) <= start,
+          )
         else if (p.kind == PhaseKind.rest)
           const VoiceCue(0, ['chime.end'], CuePriority.call),
         if (guide != null &&
             source.has(guide, lang: lang) &&
-            start + len([guide]) < p.seconds)
+            (startsOnBeat
+                ? start < p.seconds - 3
+                : start + len([guide]) < p.seconds))
           VoiceCue(
             start,
             [guide],
             CuePriority.coach,
             subtitle: source.line(guide, lang: lang),
           ),
-        // Countdown chimes use their own channel and leave the guide intact.
-        for (final remaining in [3, 2, 1])
-          if (p.seconds > remaining)
-            VoiceCue(p.seconds - remaining, const [
-              'chime.tick',
-            ], CuePriority.count),
+        if (startsOnBeat)
+          ...base.where((cue) => cue.onBeat)
+        else
+          // Timed stretches keep the independent countdown chimes.
+          for (final remaining in [3, 2, 1])
+            if (p.seconds > remaining)
+              VoiceCue(p.seconds - remaining, const [
+                'chime.tick',
+              ], CuePriority.count),
       ];
     }
     return super.cues(p, planSeconds: planSeconds, bySkip: bySkip);

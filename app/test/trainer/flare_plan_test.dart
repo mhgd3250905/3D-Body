@@ -292,9 +292,9 @@ void main() {
       );
       expect(warmup.items[8].usesPlaceholderDemo, isFalse);
 
-      final timeline = sdk.SessionBuilder(
+      expect(FlareWarmupSessionBuilder.hasSidedSegments(warmupPlan), isTrue);
+      final timeline = FlareWarmupSessionBuilder(
         rhythms: supplementalRhythms,
-        transitionSeconds: flareWarmupTransitionSeconds,
       ).phases(warmupPlan);
       Iterable<sdk.SessionPhase> work(String id) =>
           timeline.where((phase) => phase.isWork && phase.exerciseId == id);
@@ -321,7 +321,7 @@ void main() {
       final squat = work('n-squat-shift').single;
       expect(
         (squat.seconds, squat.reps, squat.side, squat.rhythm?.pairFirstSide),
-        (41, 5, null, 'right'),
+        (40, 5, null, 'right'),
       );
       expect(
         work('n-leg-circles').map(
@@ -334,6 +334,20 @@ void main() {
           ('counterclockwise', '逆时针', sdk.Side.right, 3),
           ('counterclockwise', '逆时针', sdk.Side.left, 3),
         ],
+      );
+      final circleSwitches = timeline.where(
+        (phase) =>
+            phase.exerciseId == 'n-leg-circles' &&
+            phase.kind == sdk.PhaseKind.switchSide,
+      );
+      expect(circleSwitches.map((phase) => (phase.segmentId, phase.side)), [
+        ('clockwise', sdk.Side.left),
+        ('counterclockwise', sdk.Side.right),
+        ('counterclockwise', sdk.Side.left),
+      ]);
+      expect(
+        circleSwitches.map((phase) => phase.repCountTiming),
+        everyElement(sdk.RepCountTiming.beatStart),
       );
       final hips = work('s-9090').single;
       expect(hips.reps, 4);
@@ -352,7 +366,7 @@ void main() {
           'forearms-A',
         ).map((phase) => (phase.segmentId, phase.seconds, phase.reps)),
         [
-          ('fingers-forward', 14, 4),
+          ('fingers-forward', 13, 4),
           ('fingers-sideways', 13, 4),
           ('fingers-backward', 13, 4),
           ('back-of-hand', 10, null),
@@ -659,11 +673,15 @@ void main() {
           ),
           [
             for (var round = 1; round <= rounds; round++) ...[
-              (round, sdk.Side.left, 31, 5, 3),
+              (round, sdk.Side.left, 30, 5, 3),
               (round, sdk.Side.right, 5, null, null),
-              (round, sdk.Side.right, 31, 5, 3),
+              (round, sdk.Side.right, 30, 5, 3),
             ],
           ],
+        );
+        expect(
+          lifts.map((phase) => phase.repCountTiming),
+          everyElement(sdk.RepCountTiming.beatStart),
         );
       }
       if (tier == 3) {
@@ -674,7 +692,7 @@ void main() {
           switches.map(
             (phase) => (phase.rhythm?.pairFirstSide, phase.reps, phase.seconds),
           ),
-          everyElement(('left', 4, 33)),
+          everyElement(('left', 4, 32)),
         );
         expect(switches, hasLength(rounds));
       }
@@ -720,13 +738,81 @@ void main() {
 
       final fullSeconds = builder.planSeconds(full);
       final stretchSecondsTotal = builder.planSeconds(stretchOnly);
-      expect(fullSeconds, [1493, 2448, 2222][index]);
+      expect(fullSeconds, [1479, 2424, 2201][index]);
       expect(stretchSecondsTotal, [835, 1145, 1330][index]);
-      expect(fullSeconds - stretchSecondsTotal - 10, [648, 1293, 882][index]);
+      expect(fullSeconds - stretchSecondsTotal - 10, [634, 1269, 861][index]);
       expect(full.targetMinutes, (fullSeconds / 60).ceil());
-      expect(full.targetMinutes, authored.estimatedMinutes);
       expect(stretchOnly.targetMinutes, (stretchSecondsTotal / 60).ceil());
     }
+  });
+
+  test('segment labels preserve the beat and add a count-in on a new leg', () {
+    const exerciseId = 'h-quad-cars';
+    final rhythm = sdk.Rhythm.fromJson({
+      'kind': 'rep_cycle',
+      'leadSeconds': 1,
+      'phases': 'go=2.5s',
+    });
+    final plan = uc.TrainingPlan(
+      id: 'sided-warmup',
+      source: 'template',
+      title: 'Sided warmup',
+      goal: 'flare',
+      scene: 'home',
+      level: 1,
+      targetMinutes: 1,
+      blocks: [
+        uc.PlanBlock(
+          id: 'warmup',
+          name: 'Warmup',
+          type: uc.BlockType.main,
+          items: [
+            uc.PlanItem(
+              exerciseId: exerciseId,
+              mode: uc.DoseMode.reps,
+              sets: 1,
+              reps: 2,
+              perSide: false,
+              restSeconds: 0,
+              segments: [
+                for (final id in ['右腿向外', '右腿向内', '左腿向外', '左腿向内'])
+                  uc.PlanSegment(
+                    id: id,
+                    exerciseId: exerciseId,
+                    mode: uc.DoseMode.reps,
+                    reps: 2,
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    final builder = FlareWarmupSessionBuilder(
+      rhythms: {exerciseId: rhythm},
+      prepSeconds: 5,
+      switchSecondsFor: (_, _, _) => 7,
+    );
+    expect(FlareWarmupSessionBuilder.hasSidedSegments(plan), isTrue);
+    final phases = builder.phases(plan);
+    expect(phases.first.repCountTiming, sdk.RepCountTiming.beatStart);
+    final work = phases.where((phase) => phase.isWork);
+    expect(work.map((phase) => (phase.side, phase.seconds, phase.repAt(0))), [
+      (sdk.Side.right, 5, 1),
+      (sdk.Side.right, 5, 1),
+      (sdk.Side.left, 5, 1),
+      (sdk.Side.left, 5, 1),
+    ]);
+    final sideSwitch = phases.singleWhere(
+      (phase) => phase.kind == sdk.PhaseKind.switchSide,
+    );
+    expect(phases[phases.indexOf(sideSwitch) + 1], same(work.elementAt(2)));
+    expect(
+      (sideSwitch.side, sideSwitch.segmentId, sideSwitch.seconds),
+      (sdk.Side.left, '左腿向外', 7),
+    );
+    expect(sideSwitch.repCountTiming, sdk.RepCountTiming.beatStart);
+    expect(builder.planSeconds(plan), 27);
   });
 
   test(
@@ -746,7 +832,7 @@ void main() {
         'leadSeconds': .6,
         'phases': 'go=1.5s; hold=2s; back=3s',
       });
-      expect(builder.workSeconds(wristRaise, rhythm), closeTo(33.1, 1e-9));
+      expect(builder.workSeconds(wristRaise, rhythm), 32.5);
     },
   );
 

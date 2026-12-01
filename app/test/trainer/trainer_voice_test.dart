@@ -319,6 +319,122 @@ void main() {
     },
   );
 
+  test(
+    'supplemental Mandarin speech yields to the count-in and work beats',
+    () async {
+      final base = await loadTrainerVoiceSource(read: read);
+      final plan = (await Catalog.load()).flareWarmupPlan!;
+      final id = plan.items.first.trainingDrillForScene('A');
+      final source = await withSupplementalTrainerVoice(
+        base,
+        plan,
+        language: 'zh',
+      );
+      final prep = SessionPhase(
+        kind: PhaseKind.prep,
+        seconds: 5,
+        exerciseId: id,
+        repCountTiming: RepCountTiming.beatStart,
+      );
+      final work = SessionPhase(
+        kind: PhaseKind.work,
+        seconds: 12,
+        exerciseId: id,
+        reps: 4,
+        rhythm: Rhythm.fromRepSeconds(3),
+        side: Side.right,
+        repCountTiming: RepCountTiming.beatStart,
+      );
+      final switchSide = SessionPhase(
+        kind: PhaseKind.switchSide,
+        seconds: 5,
+        exerciseId: id,
+        side: Side.left,
+        repCountTiming: RepCountTiming.beatStart,
+      );
+      final script = buildSupplementalTrainerScript(
+        source,
+        'zh',
+        plan: plan,
+        phases: [prep, work, switchSide],
+      );
+
+      const introKey = 'supplemental.general-warmup.1.intro';
+      final prepCues = script.cues(prep, planSeconds: 17);
+      final intro = prepCues.singleWhere((cue) => cue.clips.contains(introKey));
+      // The existing recording is longer than the open speech window. The zero
+      // clip on-beat cue is what interrupts it exactly three seconds before work.
+      expect(intro.at, lessThan(2));
+      expect(intro.at + script.len(intro.clips), greaterThan(2));
+      for (final cues in [prepCues, script.cues(switchSide, planSeconds: 17)]) {
+        final countIn = cues.where((cue) => cue.onBeat).toList();
+        expect(countIn.map((cue) => cue.at), [2, 3, 4]);
+        expect(countIn.map((cue) => cue.voiceClips), [
+          [],
+          ['n.3'],
+          ['n.2'],
+        ]);
+        expect(cues.expand((cue) => cue.clips), isNot(contains('n.1')));
+      }
+
+      final cues = script.cues(work, planSeconds: 17);
+      final beats = cues.where((cue) => cue.onBeat).toList();
+      expect(beats.map((cue) => cue.at), [0, 3, 6, 9]);
+      expect(beats.map((cue) => cue.voiceClips), [
+        ['n.1'],
+        ['n.2'],
+        ['n.3'],
+        ['n.4'],
+      ]);
+      expect(beats.first.chimes, ['chime.start']);
+      expect(
+        cues.expand((cue) => cue.clips),
+        isNot(contains(source.call(VoiceCall.go))),
+      );
+      expect(work.seconds - beats.last.at, 3);
+      final side = cues.singleWhere(
+        (cue) => cue.clips.contains('supplemental.side.right'),
+      );
+      expect(side.at, 0);
+      expect(side.queueWithoutCutting, isTrue);
+      expect(cues.indexOf(beats.first), lessThan(cues.indexOf(side)));
+    },
+  );
+
+  test(
+    'cooldown count-in retains the cut while timed prep keeps its chimes',
+    () async {
+      final source = await loadTrainerVoiceSource(read: read);
+      final script = buildCooldownTrainerScript(source, 'zh');
+      final counted = script.cues(
+        const SessionPhase(
+          kind: PhaseKind.prep,
+          seconds: 5,
+          repCountTiming: RepCountTiming.beatStart,
+        ),
+        planSeconds: 15,
+      );
+      final countIn = counted.where((cue) => cue.onBeat);
+      expect(countIn.map((cue) => cue.at), [2, 3, 4]);
+      expect(countIn.map((cue) => cue.voiceClips), [
+        [],
+        ['n.3'],
+        ['n.2'],
+      ]);
+
+      final timed = script.cues(
+        const SessionPhase(kind: PhaseKind.prep, seconds: 5),
+        planSeconds: 15,
+      );
+      final countdown = timed.where((cue) => cue.priority == CuePriority.count);
+      expect(countdown.map((cue) => cue.at), [2, 3, 4]);
+      expect(
+        countdown.every((cue) => !cue.onBeat && cue.voiceClips.isEmpty),
+        isTrue,
+      );
+    },
+  );
+
   test('English phrases use English order and singular units', () async {
     final en = await loadTrainerVoiceSource(language: 'en', read: read);
     final zh = await loadTrainerVoiceSource(read: read);
