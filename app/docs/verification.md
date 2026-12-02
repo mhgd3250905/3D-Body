@@ -1,8 +1,16 @@
 # App 验证记录
 
+<a id="android-billing-release"></a>
+
+## Android 计费修复与 2119 真机验证（2026-12-01）
+
+- **2119 测试 APK**。来源为 `20ecf4b315bbbb9bdfb811e0234cd5001585da94`。2026-12-01 在此 SHA 上运行 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1 --reporter expanded`，530 项通过、1 项跳过。`flutter analyze --no-pub` 无问题。Flutter 3.44.6 执行 `flutter build apk --release --no-pub --split-per-abi --target-platform android-arm64 --build-name 1.0.16 --build-number 119 --dart-define-from-file=<local-defines.json>`。本机配置注入计费、stable 目录和计次日志开关，实际版本为 2119。使用 `apksigner verify --print-certs` 与 `zipalign -c -P 16 4` 确认与 2118 同签名、16 KiB 对齐。按 `adb install -r` 覆盖，设备回读版本及首次安装时间保持。会员页从 Google Play 载入年付 €21.99、月付 €3.19，选中月付复查连接状态正常。Agent 的真机操作只核对价格，开哥随后确认测试通过。
+- **2120 正式 AAB**。来源为 `979a7197223e31354a241e4bfac8cae31492305d`。Flutter 3.44.6 执行 `flutter build appbundle --release --no-pub --build-name 1.0.16 --build-number 2120 --dart-define-from-file=<local-defines.json>`，使用 stable 目录和 Android 计费配置。使用 `jarsigner -verify`、`keytool -printcert -jarfile` 和 `bundletool validate` 核对签名、上传证书与包结构，并核对版本、三种 ABI 的计费配置及 64 位原生库 16 KiB 对齐。与 2112 的 `base/` 条目集合一致，变更仅涉及三个 ABI 的 `libapp.so` 及含构建号的 Android 清单，1,839 项随包资源一致。包内未启用计次诊断。2119 的真机和自动化证据归属其测试分支，2120 核对的是正式包结构。
+- **Play 送审**。2026-12-01 22:47（北京时间）在发布预览中读取 2120、100% 发布及所有现有目标地区，设备支持表各类新增和移除均为 0。发布概览只有 1 项待送审，提交活动 **#13** 当时回读为「审核中」。2026-12-02 00:13（北京时间）再次读取提交活动和「最新版本和 app bundle」，核实 #13 已发布，正式版 **2120** 于 2026-12-01 23:38 全面上线，覆盖 178/178 个国家和地区，2112 已不是有效 Bundle。回执及产物校验值见 [版本台账](version-ledger.md#android-2120)。
+
 ## iOS 1.0.18 内置 r2-v40（2026-12-01）
 
-iOS 候选复用主线 `979a7197` 上随包的 Android r2-v40 资源。stable 指针登记的目录覆盖 300 项、6,331,805 字节，SHA-256 为 `46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172`。300 张封面、300 张缩略图与 300 张离线首帧分别校验 SHA-256，均匹配该提交。封面和缩略图也与发布目录登记的哈希和字节数一致。
+Mac 回报的 iOS 1.0.18（57）候选源码为 `1df40f42`，复用主线 `979a7197` 上随包的 r2-v40 资源。stable 指针登记的目录覆盖 300 项、6,331,805 字节，SHA-256 为 `46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172`。300 张封面、300 张缩略图与 300 张离线首帧分别校验 SHA-256，均匹配该提交。封面和缩略图也与发布目录登记的哈希和字节数一致。
 
 Flutter 3.44.7 执行 `flutter analyze --no-pub` 通过。stable 配置下 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable` 为 527 项通过、1 项跳过。iPhone 17 Pro 模拟器使用 iOS 26.5，从正式 Flutter 入口冷启动。测试阻断 App 的外网 HTTP 连接，保留 3D 场景本机回环服务。打开角度训练计划里的 `forearms-A`、`h-tabletop` 和 `h-chair-dip`，详情均解码并显示 640 × 640 的本地封面，显示文件与对应的 r2-v40 随包封面逐字节匹配。本次验证覆盖模拟器冷启动与封面，未进行真机和视频播放验收。
 
@@ -538,7 +546,9 @@ pub get / 最终 analyze 通过；全量 **365 过 / 同 4 项 SDK 字体失败 
 
 `pub get` / analyze 通过；修复禁用按钮仍缩放并新增 12 项回归。全量 **337 过 / 4 项已有 SDK 字体失败 / 1 默认跳过**，未放宽 SDK 断言。Android 同签名保留数据更新 debug vc2023，en/de 浅深与减少动画的有限观察、证据和范围见 [本批记录](hiplab-ui-acceptance-2026-11-07.md)。不代表全量全绿、合入或发布验收。
 
-## 当前：QA v3 / +21 与主线文档收束（2026-11-04）
+<a id="当前qa-v3--21-与主线文档收束2026-11-04"></a>
+
+## 历史：QA v3 / +21 与主线文档收束（2026-11-04）
 
 ### Preflight 与来源
 
@@ -802,7 +812,9 @@ APK132项打包资产与当前源逐一SHA一致；191项旧素材、39项冻结
 
 完整来源、配方与命令见[绿幕交付](../../docs/app51-greenscreen-2026-10-14.md)。原23ready/28review与L45安装/发布待办保持，本次不重建Web/APK，不将新素材测试写成新App设备测试。
 
-## L45 当前软件验证（2026-10-14）
+<a id="l45-当前软件验证2026-10-14"></a>
+
+## 历史：L45 软件验证（2026-10-14）
 
 当前本地构建L45 / 1.0.2+4。28项受影响Flutter测试通过，字体补修后控件4项再通过，flutter analyze无问题；场景build/verify、真实模型FX调度回归、离线Web和APK构建通过。完整App最终7形象选择、URL/保存值一致、2.375秒同帧返回及赛博银冷启动恢复通过，浏览器错误0；减少动态效果下进入详情的FX最终level0。124项APK场景/51视频/51封面逐项SHA一致。
 

@@ -1,6 +1,6 @@
 # Flare 托马斯 · Flutter App
 
-从最新 `origin/master` 开展开发。运行源码、Android 测试包和安装历史见[版本台账](docs/version-ledger.md)，实际核对结果见[验证记录](docs/verification.md)，下一轮真机与 iOS 范围见[待验收台账](docs/development-roadmap.md)。
+从最新 `origin/master` 开展开发。源码、真机包、安装和商店状态见[版本台账](docs/version-ledger.md)，实际核对结果见[验证记录](docs/verification.md)，后续验收范围见[待验收台账](docs/development-roadmap.md)。
 
 ## 运行
 
@@ -13,7 +13,7 @@ flutter run -d chrome
 
 浏览器数据按浏览器与网址保存；需要稳定预览地址时可加 `--web-port 8840`。依赖首次安装需要网络。3D 场景、公共目录与封面随包提供；训练视频由 SDK 首次按需下载，需要网络，缓存命中后可复用，不能据此宣称全部训练媒体离线可用。
 
-安卓模拟器或已连接手机可执行 `flutter devices`，再运行 `flutter run -d <设备ID>`。原生 3D 通过 App 内的 `127.0.0.1` 动态端口读取随包资产。iOS 构建需要 macOS 和 Xcode。Android application ID 为 `dev.mhgd.flare`。源码声明版本以 `pubspec.yaml` 为准，交付 APK 以实际 versionCode、签名和台账哈希核验。
+安卓模拟器或已连接手机可执行 `flutter devices`，再运行 `flutter run -d <设备ID>`。原生 3D 通过 App 内的 `127.0.0.1` 动态端口读取随包资产。iOS 构建需要 macOS 和 Xcode。Android application ID 为 `dev.mhgd.flare`。源码声明版本以 `pubspec.yaml` 为准，交付 APK 或 AAB 按实际版本、versionCode、签名和台账哈希核验。
 
 只修改 Dart 页面无需重新制作 3D 包；修改场景代码或模型后，先在 `app/scene` 执行：
 
@@ -23,6 +23,12 @@ npm run build
 ```
 
 回到 `app` 后重新运行 Flutter。`assets/scene/` 是场景构建产物，编辑源代码应在 `scene/src/` 完成。制作浏览器验证包使用 `flutter build web --no-web-resources-cdn`，使 Flutter 渲染资源也随包提供；构建后通过本地 HTTP 服务打开，不要直接双击 `build/web/index.html`。
+
+## Android 会员验证与正式构建
+
+Android 会员测试 APK 和 Google Play 正式 AAB 在构建时都需要注入 Flare 对应的 `FLARE_REVENUECAT_ANDROID_KEY`。它是 RevenueCat 的 Android 公开 SDK Key，从本机未入库的构建配置读取。使用 `--dart-define-from-file=<local-defines.json>` 为正式构建注入配置，正式包同时使用 `POSEHUB_CATALOG_CHANNEL=stable`。普通开发预览可能缺少计费配置，会员界面仍可打开。
+
+交付前核对 `dev.mhgd.flare`、实际版本号、签名、计费配置已编入以及商店套餐能否加载。用 Play 上传证书验签正式 AAB。设备包覆盖安装使用与设备现有包相同的签名。会员页的参考价格与从 Google Play 成功加载的价格分别核验。各包的证据和适用范围见 [Android 验证记录](docs/verification.md#android-billing-release)。
 
 <a id="ai-coach"></a>
 
@@ -34,7 +40,7 @@ npm run build
 
 ## 当前体验
 
-首页提供 [V5 托马斯动作](docs/flare-v5-model-2026-11-18.md)、八阶段定位、慢放、暂停和单段循环。由「前往训练」进入角度和肌群页时复用实时 3D 画布，返回时延续当前画面。暂停时的肌群热点或同步定位图条目可直达对应计划。肌群颜色表示教学重点，深层位置是示意。
+首页提供 [V5 托马斯动作](docs/flare-v5-model-2026-11-18.md)、八阶段定位、慢放、暂停和单段循环。首次启动和缺少速度字段的设置默认使用 0.25×，已保存的速度继续生效。由「前往训练」进入角度和肌群页时复用实时 3D 画布，返回时延续当前画面。暂停时的肌群热点或同步定位图条目可直达对应计划。肌群颜色表示教学重点，深层位置是示意。
 
 专项训练覆盖 8 个角度、17 个肌群及 72 套计划，提供初、中、高三档，角度 15 复用角度 11 的计划。可切换徒手、居家和健身房，按计划使用替代动作和对应剂量。启用会员控制器的版本按会员状态开启专项训练。
 

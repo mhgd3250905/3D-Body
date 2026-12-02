@@ -3,14 +3,19 @@
 ## 当前 App 消费来源
 
 - 首页、专项教学和本地 `flare-v5` 演示使用 [V5 交付包](flare-v5-model-2026-11-18.md)的模型与动作。根目录网页 R17 与旧版 App R17 的来源见 [v42/R17 记录](motion-v42.md)。
-- 随包公共媒体清单 `assets/public_media/catalog.json` 对应 r2-v18、源提交 `e8a5b8f62dfbbbbc32722d1a3540f9429944777b`，公共媒体与语义目录各 249 项。浏览和 AI 的公共动作授权由 `lib/data/flare_action_scope.dart` 维护，本地 V5 与辅助图单独计数。
-- 共享动作封面随包，SDK 从配置的媒体仓库按需下载视频，缓存命中时可重用。清单标为 `test-unreviewed`、`reviewed=false`、`releaseEligible=false`。清单中的 `readyCount` 记录素材交付状态。
+- 随包公共媒体清单 `assets/public_media/catalog.json` 使用 **r2-v40**。Flare 接入提交为 `979a7197223e31354a241e4bfac8cae31492305d`，Pose-Hub 源提交为 `184653ae5c04db5f7e82c9094627daa0add94947`。清单含 300 个媒体 ID、6,331,805 字节，SHA-256 `46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172`。
+- 随包语义目录 `assets/public_media/catalog/catalog.json` 为 **299 个动作**。App 公共浏览与 AI 的静态授权清单 `lib/data/flare_action_scope.dart` 有 **258 个 ID**，均在随包媒体和语义目录中。计划补充动作与本地 V5 演示分别计算。
+- 随包提供封面、缩略图和离线首帧。视频首次使用由 SDK 按需下载，缓存命中可复用。r2-v40 的目录标记为 `test-unreviewed`、`reviewed=false`、`releaseEligible=false`，`readyCount` 记录素材状态。商店包身份见 [版本台账](version-ledger.md)，具体校验和离线范围见 [验证记录](verification.md#ios-1018-内置-r2-v402026-12-01)。
+
+## 历史随包来源 r2-v18
+
+r2-v18 的随包清单源提交为 `e8a5b8f62dfbbbbc32722d1a3540f9429944777b`，当时的公共媒体与语义目录各 249 项。
 
 ## 249项动作库缺失封面补齐（2026-11-08）
 
-沿用当前 r2-v1 公共目录，给已授权的249项动作补齐缺少的40张封面。只读来源为本机 `F:/PoseHub-v3/app-pack/r2-v1/` 中目录各项 `files.cover.path`，目标为 `assets/public_posters/{id}.webp`；每张的字节数和 SHA-256 均与当前 App 目录及源文件一致。40张共626,008字节，640×640 WebP；没有重渲、生成、下载或上传素材，也未修改 Pose-Hub/SDK。
+当时使用 r2-v1 公共目录，给已授权的249项动作补齐缺少的40张封面。只读来源为本机 `F:/PoseHub-v3/app-pack/r2-v1/` 中目录各项 `files.cover.path`，目标为 `assets/public_posters/{id}.webp`；每张的字节数和 SHA-256 均与该批 App 目录及源文件一致。40张共626,008字节，640×640 WebP；没有重渲、生成、下载或上传素材，也未修改 Pose-Hub/SDK。
 
-原211张逐项核验保持原字节。目录现在保留251张，其中249张属于当前授权动作，另2张历史封面不删除、不据此扩大授权。逐项来源/目标/哈希留存在补图时的原UI工作树 `output/library-scroll-perf-20261108/poster-repair.json`，该路径相对于原UI工作树；回执 SHA-256 为 `711a762f57df1a3e49af2eeb3fb6d9a806350e551a7eed981d90fdee5ad977d1`。沿用既有来源、许可和 QA 状态；封面齐全不代表全部动作或视频已验收。
+原211张逐项核验保持原字节。该批目录保留 251 张，其中 249 张属于当时授权动作，另2张历史封面不删除、不据此扩大授权。逐项来源/目标/哈希留存在补图时的原UI工作树 `output/library-scroll-perf-20261108/poster-repair.json`，该路径相对于原UI工作树；回执 SHA-256 为 `711a762f57df1a3e49af2eeb3fb6d9a806350e551a7eed981d90fdee5ad977d1`。沿用既有来源、许可和 QA 状态；封面齐全不代表全部动作或视频已验收。
 
 ## 历史消费来源（2026-11-08，r2-v1）
 
@@ -18,7 +23,7 @@
 
 ## 历史消费来源（2026-11-04）
 
-当前主线 `4b32607ed24c98af22ba4879909544729a3c3213` 的首页 / 肌群详情仍消费原 Snow 同源 R17 烘焙模型，七形象、署名和历史冻结批次保持。源码版本为 **1.0.12+21**；训练库、AI 和训练播放器消费共享公共目录与 SDK 媒体，四个 SDK 包固定 `f7b8a8e4853e9f50fc93888e1768ec1dbc75b588`（问答 v3 内容），沿用 SDK 聊天页及 App 传入的 `aiTags`。最新 APK 产品源码为 `4ea55a7db323145c0c952d3ae5974c9aea986074`，实际 versionCode 2021，已出包未安装；未因此完成素材、真实模型或真机验收。包版本与安装分账见[版本台账](version-ledger.md)，验证及设备限制见[验证记录](verification.md)和[待验收台账](development-roadmap.md)。
+当时的主线 `4b32607ed24c98af22ba4879909544729a3c3213` 的首页 / 肌群详情仍消费原 Snow 同源 R17 烘焙模型，七形象、署名和历史冻结批次保持。源码版本为 **1.0.12+21**；训练库、AI 和训练播放器消费共享公共目录与 SDK 媒体，四个 SDK 包固定 `f7b8a8e4853e9f50fc93888e1768ec1dbc75b588`（问答 v3 内容），沿用 SDK 聊天页及 App 传入的 `aiTags`。最新 APK 产品源码为 `4ea55a7db323145c0c952d3ae5974c9aea986074`，实际 versionCode 2021，已出包未安装；未因此完成素材、真实模型或真机验收。包版本与安装分账见[版本台账](version-ledger.md)，验证及设备限制见[验证记录](verification.md)和[待验收台账](development-roadmap.md)。
 
 旧主线 `7eaccf7` / SDK `693cbc0` 保留历史检查点；本阶段没有重制、替换或重新审核 R17 模型、媒体或下述来源数据。
 
@@ -119,7 +124,7 @@ L25摄影清单当时为 `muscle-photography-v2-ivory`，记录实际尺寸、�
 | 解压包 | 913 个文件，含索引与清单；`00_START_HERE/MANIFEST.tsv` 记录其余911个文件的大小与哈希 |
 | 动作版本 | 包标明 `design/muscle-sync@43da6c8`，动作 v33，提交 `b7602c8`；来源仍为原步骤09–16再接回09 |
 
-v33/v38/v41清单、源文件保留为独立历史基线；当前来源为 `scene/tools/v42-r17-source-manifest.json`。网页/App新默认一起采用R17；R12/R15/R16来源和已有网页选择继续保留各自历史身份，`托马斯/` 原导出、个人正式动画/步骤/草稿与 `Air-Flare/` 不被覆盖。包内旧布局/动作说明不覆盖当前合约。
+v33/v38/v41 清单和源文件保留为独立历史基线。该批网页与 App 的 R17 来源为 `scene/tools/v42-r17-source-manifest.json`。现行 App V5 入口见文首。R12/R15/R16来源和已有网页选择继续保留各自历史身份，`托马斯/` 原导出、个人正式动画/步骤/草稿与 `Air-Flare/` 不被覆盖。包内旧布局/动作说明不覆盖当前合约。
 
 ## 采用范围
 

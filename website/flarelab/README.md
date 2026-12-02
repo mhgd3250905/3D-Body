@@ -16,9 +16,10 @@
 | 03 | 硬性标准 | 身体上实时标注膝角 / 支撑肘角；直腿 ≥176°、折髋 ≥50°、支撑臂伸直、节奏均匀；整圈膝角曲线 |
 | 04 | 学习闭环 | 看 → 懂 → 练 → 问 AI 教练 → 进阶 |
 | 05 | 产品界面 | 4 台悬浮手机截图，视差滚动（设计稿） |
-| 06 | 训练库 | 51 个训练 A/B/C 三档走马灯 |
-| 07 | 数字 | 8 / 17 / 51 / 40+ 计数动画 |
+| 06 | 训练展示 | 官网动画中的训练示例与 A/B/C 三档展示 |
+| 07 | 数字 | 官网展示计数动画。App 动作目录和浏览授权范围见 [资产来源](../../app/docs/asset-sources.md) |
 | 08–10 | 适用人群 / FAQ / 下载 | 中英介绍和 FAQ，商店下载与网页版入口 |
+| 相关应用 | 手腕训练助手 | 中英文首页推荐位分别链接中文和英文入口 |
 
 加载时 000→100 计数；WebGL 不可用或 15 秒未加载完成时自动降级为循环动图。手机（390×844）单独排版。
 
@@ -28,7 +29,7 @@
 website/flarelab/
   src/           中英 HTML 模板、共享样式、Three.js 场景、阶段与训练数据、素材和 llms.txt
   coach.glb      压缩后的教练模型（7.5MB → 725KB：去掉口腔牙齿、网格简化 45%、meshopt + 量化）
-  build.py       生成双语页面、robots.txt、sitemap.xml、llms.txt 及静态资源
+  build.py       生成双语页面、robots.txt、sitemap.xml、llms.txt、IndexNow 校验文件及静态资源
   site_content.py  双语 FAQ、简介、商店链接、搜索元数据和 JSON-LD
   deploy.py      把 dist/ 打成单个模块化 Worker（资源作为二进制模块内嵌）并上传
   dist/          入库的构建产物
@@ -40,15 +41,14 @@ website/flarelab/
 ```bash
 npm ci                                   # 仓库根目录，提供 three 与 esbuild
 python website/flarelab/build.py            # 默认复用 src/fonts/ 内已入库的当前字体子集，Windows/Linux 均可
-python -m http.server 8820 --bind 127.0.0.1 --directory website/flarelab/dist  # 本地预览 / 和 /en/
+python -m http.server 8821 --bind 127.0.0.1 --directory website/flarelab/dist  # 本地预览 / 和 /en/
 FONTS_DIR=/path/to/fonts python3 website/flarelab/build.py   # 可选重新子集化：原始三种字体 + fonttools、brotli
 CLOUDFLARE_API_TOKEN=xxx python3 website/flarelab/deploy.py  # 需 Workers Scripts:Edit
 ```
 
 默认构建不需要下载字体、创建软链接或全局 esbuild；根目录锁定的 Vite 依赖提供 esbuild。`src/fonts/` 的四个字体输入与原线上版本一致，许可全文在 `src/fonts/licenses/`。调整显示文字时应通过 `FONTS_DIR` 重新生成所需字形，并更新这里的字体输入。
 
-- 免费版 Worker 上限约 3MB（gzip），当前 65 个文件、原始 2.29MB、gzip ≈ 1.56MB。
-- 不用 Pages / Workers Assets：现有 token 没有 Pages 权限，且 assets 上传流程在 Hark 环境中会被注入的 token 覆盖。
+- 官网沿用 `deploy.py` 的模块化 Worker。部署时查看脚本报告的实际大小及目标账号限制。
 - 全部自托管（无 Google Fonts / CDN），方便国内访问；字体按页面用字子集化，合计约 220KB。
 
 ## 推进记录（2026-10-12）

@@ -1,15 +1,36 @@
 # Flare 版本管理台账
 
-## r2-v40 正式版送审（2026-12-01）
+## 当前版本检查点（2026-12-02）
 
-Android 与 iOS 共用 Pose-Hub 内置基线 `r2-v40`，包含 300 个动作。以下状态以当日送审记录为准。
+从最新 `origin/master` 开发。本次收束的主线产品基线是 `f7ecc0ca0902f8d1d671b4e5345b2ff1977d4d01`。App 的 `pubspec.yaml` 声明 `1.0.15+64`，四个共享 SDK 包均为 `1.0.3`，锁定 `bc1055e8ef179110f014113dacee63657f9e0bc6`。实际商店和真机版本按各自构建回执记录。随包公共资源以 [资产来源](asset-sources.md) 为准。
 
-| 平台与版本 | 送审与发布 | 源码与产物 | 待办 |
-| --- | --- | --- | --- |
-| Android **1.0.16 (2112)** | 09:28 提交 Google Play 正式版，提交 **#12**，回执显示「审核中」。覆盖 178 个国家和地区，发布比例 100%。送审时自管式发布已关闭。 | `master` 构建源码 `979a7197223e31354a241e4bfac8cae31492305d`。stable 签名 AAB 为 128,442,381 字节，SHA-256 `009be088bb22748a030277dd5d61161290cd51cd04ff68cc273f347a35331fdb`。Play 预览的新安装大小约 **72.6 MB**，比上一正式版少 **31.5 MB**。 | Play 账号的交易者身份声明由开哥在 2027 年 2 月前处理。 |
-| iOS **1.0.18 (57)** | 10:59 提交 App Store 审核，状态为「等待审核」。过审后由开哥手动发布，线上在售 **1.0.17**（Mac 回报）。 | 归档源码 `1df40f42`（Mac 回报），`master` 记录至 `af44907f`。商店截图使用 `store-screens/1.0.15/ios/` 的简体中文及英语各 7 张（Mac 回报）。[iOS 验证记录](verification.md#ios-1018-内置-r2-v402026-12-01) | App Store Connect 中国大陆分发相关的安全评估、AIGC 声明和备案由开哥在 2027-01-31 前处理（Mac 回报）。 |
+<a id="android-2120"></a>
 
-Android 提交截图和 AAB 校验回执归档于 `output/release-checkpoints/app-v1.0.16-build2112/`。若送审时的设置保持，Android 过审后由 Play 自动发布。[Google Play 自管式发布说明](https://support.google.com/googleplay/android-developer/answer/9859654)
+### Android 正式版与计费修复
+
+| 版本 | 最后核实的状态 | 构建证据 |
+| --- | --- | --- |
+| **1.0.16（2120）** | 2026-12-01 22:47（北京时间）提交 Google Play 正式版 **#13**。Play Console 显示同日 23:38 已全面上线，2026-12-02 回读确认 2120 为当前正式版。提交仅含本次正式版更新，覆盖原有 178 个国家和地区、100% 发布。 | 从 `979a7197223e31354a241e4bfac8cae31492305d` 构建 stable AAB，补齐 Android 计费配置。128,444,623 字节。SHA-256 `c7a1b29c7e81e79761599822e479eb51c0b49937f4e107d32efc200f7e56b340`。 |
+| **1.0.16（2112）** | 2026-12-01 09:28 提交 **#12**。同日 Play Console 核实已全面上线。此包未编入 Android 计费配置，会员页无法加载订阅价格。 | 构建源码与 2120 相同。128,442,381 字节。SHA-256 `009be088bb22748a030277dd5d61161290cd51cd04ff68cc273f347a35331fdb`。当时 Play 预览的新安装大小约 72.6 MB，比上一正式版少 31.5 MB。 |
+
+2120 的本机 AAB 位于 `output/billing-fix-20261201/Flare-1.0.16-vc2120-billing-play-upload.aab`，送审和正式发布回执位于 `output/playwright/flare-play-vc2120-20261201/`，分别为 `submission-13-vc2120.png` 和 `production-vc2120-published.png`。2112 的回执保留在 `output/release-checkpoints/app-v1.0.16-build2112/`。证据范围和包内差异见 [Android 验证记录](verification.md#android-billing-release)。商店状态用新回执更新。Play 交易者身份声明由开哥按此前记录在 2027 年 2 月前处理。
+
+<a id="android-2119"></a>
+
+### Android 真机测试与计次分支
+
+- 当前已核实的真机测试包是 **1.0.16（2119）**。同签名从 2118 覆盖安装并保留数据。会员页加载实际价格，开哥随后确认测试通过。APK 为 86,411,923 字节，SHA-256 `f8bac641dc8e52e17e373b1b9ff431a06ff5ff2ea6a4fea3d4d877be7c5d5fc9`，本机路径 `output/billing-fix-20261201/Flare-1.0.16-vc2119-billing-test-arm64.apk`。
+- 2118 和 2119 同属计次测试分支 [feat/rep-start-count](https://github.com/mhgd3250905/3D-Body/tree/feat/rep-start-count)。远端已核实为 `20ecf4b315bbbb9bdfb811e0234cd5001585da94`，包含功能提交 `c599d8b70aca02734c0789d78d7f2896b4f136a7`，SDK 锁定 `ac0f865cbf7bfc7aa31ac145ca85a767193d98b5`。该分支供 iOS 对齐，尚未合入主线。2118 缺计费配置，已由 2119 替代。2120 使用独立的正式版构建源。
+
+<a id="r2-v40-正式版送审2026-12-01"></a>
+
+### iOS 正式版
+
+Mac 回报 **1.0.18（57）** 于 2026-12-01 10:59 提交 App Store 审核，当时为「等待审核」，设置为过审后手动发布。Mac 回报的归档源码为 `1df40f42b1f0b7a5b5a2962383c213ce074c3dc1`，随包资源复用 `979a7197` 的 r2-v40。2026-12-02 查询 Apple 美国商店公开数据，仍显示 **1.0.17**。构建与模拟器验证见 [iOS 验证记录](verification.md#ios-1018-内置-r2-v402026-12-01)。中国大陆分发相关事项按 [待验收台账](development-roadmap.md) 追踪。
+
+## 历史版本与验收记录
+
+以下各批记录按标题日期解读。旧版的「当前」、测试范围和存档路径仅对相应阶段有效。
 
 ## 动作图片精简测试包（2026-11-29）
 
@@ -23,14 +44,16 @@ Flare 1.0.15 / vc2114，ARM64 release，使用正式入口和线上 dev 渠道�
 
 手机最终安装 Flare 1.0.15 / vc2113 线上 dev 渠道测试包，使用正式入口。APK 位于 `output/warmup-sections-vc2113/Flare-1.0.15-vc2113-online-dev.apk`，SHA-256 为 `66f340fb7c7ea9ad462e1dc4cfdeafa5ea0849b0863d553274e42f349de96df3`。此前两张分段截图使用同目录的 `Flare-1.0.15-vc2113-warmup-sections-dev.apk` 本地夹具包，SHA-256 为 `baa8b66c5c34d57060555a99cdfe2166b3821c940a216905d58182b0ee4ad438`。全量检查、两段时长与真机预览见[验证记录](verification.md#vc2113-练前热身分段2026-11-28)。
 
-## 当前开发检查点（2026-11-19）
+<a id="当前开发检查点2026-11-19"></a>
+
+## 历史开发检查点（2026-11-19）
 
 | 项目 | 已核对的状态 |
 | --- | --- |
-| 主线运行源码 | `c942096046053accf29495e663c513617d48f5d6`，包含计划页与训练页过渡重叠修复。后续开发从最新 `origin/master` 开始。 |
+| 当日主线运行源码 | `c942096046053accf29495e663c513617d48f5d6`，包含计划页与训练页过渡重叠修复。后续开发从最新 `origin/master` 开始。 |
 | App 声明版本 | `pubspec.yaml` 为 **1.0.15+64**。测试包通过构建参数指定编号，以实际 APK versionCode 为准。 |
 | SDK | `ugk_coach`、`ugk_coach_chat`、`ugk_coach_ui` 与 `ugk_trainer_runtime` 均为 **1.0.1**，锁定 `85b57fda632f1f25eb94514d44e00e214cf9f7f5`。 |
-| 最近验收的真机测试包 | **Android 1.0.15 / vc2076**。iOS 已验收 **构建 40** 的首页交接。 |
+| 当日验收的真机测试包 | **Android 1.0.15 / vc2076**。iOS 已验收 **构建 40** 的首页交接。 |
 | 验收与发布 | 14:37 用户确认 Android vc2076 的计划页转场通过。交付范围为 Git 源码和本地真机测试包。 |
 
 ## 计划页转场 Android 真机验收 vc2076（2026-11-19）
@@ -212,7 +235,9 @@ APK 文件名 `Flare-1.0.14-vc2030-ai-footer-spacing.apk`，大小 100,725,129 �
 
 最终 vc2025 / 1.0.12 APK 为 167,643,067 字节，SHA-256 `a8791f60d5a33cc351d81e4bbe9003910377347b75b9ae0687bea5d4ea02c5af`，安装后回拉一致；沿用已核对的内测证书 `3761270a4764157f0e389014a9e5b800b05403bfddce0f4f7f8c039f6a53bdc7`。未卸载/清数据，计划/记录保留的有限观察、原设置恢复及本地证据见 [本批验收记录](hiplab-ui-acceptance-2026-11-07.md)。r3 正式 SDK 动作库暂停及全局解码器边界尚未通过，不替代此前 +22 真机/离线/真实 AI 待验事项。未打 tag、发版、上传商店或操作 iOS / PR #127。
 
-## 当前：QA v3 / 1.0.12+21 主线保存（2026-11-04）
+<a id="当前qa-v3--101221-主线保存2026-11-04"></a>
+
+## 历史：QA v3 / 1.0.12+21 主线保存（2026-11-04）
 
 产品源码检查点为 **`master 4b32607ed24c98af22ba4879909544729a3c3213`**，已合入 [PR #126](https://github.com/mhgd3250905/3D-Body/pull/126)。源码 `app/pubspec.yaml` 现为 **1.0.12+21**；四项 SDK 的 ref / lock resolved-ref 均为 **`f7b8a8e4853e9f50fc93888e1768ec1dbc75b588`**。这是本批问答 v3、用户所称 v0.7.2 内容的固定 SHA，本次不据此确认发行标签。lock 包版本仍为 `ugk_coach 0.8.0`、`ugk_coach_chat 0.1.0`、`ugk_coach_ui 0.4.0`、`ugk_trainer_runtime 0.1.0`。
 
@@ -872,13 +897,15 @@ L05沿用本机PR7审核已绑定source state的构建与签名证据，交付�
 | L03 历史 v41、PR4 前 APK | e27 保存点；`output/releases/Flare-v41-before-pr4-20261009-arm64.apk`。开发签名、当时 `0.1.0+1` | 42,836,141；`5c579985b1ed6b7db3ba988400bd2a3d88065e102f2cf83f12d883b6f430a9c7` |
 | P01 已上传 Play 封闭测试 AAB | 构建源 `92e459f54b620c6d72d2a920521e3e3a72b785e9` 加本机 gitignored 签名材料；`app/build/app/outputs/bundle/release/app-release.aab`。上传密钥签名、`1.0.0+1`；本轮未替换或重传 | 77,816,786；`9483f16054440cc7f76826f46f06befb3d141a6a0f6f2cb9dcaedb741e1d2119` |
 
-当前网页静态交付在 `dist/`，保留PR3结果，网页主入口 `main-CIbWtwFq.js`；Flutter Web在 `app/build/web/`，当前为L41展开阅读（保留L40高清渲染、多语言与双侧人台），保留L36精简/L35搜索及L34卡片/footer布局、L32联合筛选/标题、L31训练首帧/手机两列、L28青绿图标与L26银色条目，场景入口为 `index-C6GykFmW.js` / `index-D1CmUuBK.css`。稳定本地入口为App `http://127.0.0.1:8820/`、网页 `http://127.0.0.1:8810/`，服务须运行；App预览服务已补视频MIME与Range响应。8855/8856是先前审核预览，8857/8858为PR6隔离审核入口，8860为PR7隔离预览。PR7更新前Web/APK备份在 `output/releases/before-pr7-20261009/`，PR6更新前备份在 `output/releases/before-pr6-20261009/`，更早dist/Web/APK备份在 `output/releases/before-pr5-pr3-20261009/`；没有清理旧资产、个人数据或Air-Flare。
+该 2026-10 历史批次的网页静态输出是 `dist/`，网页主入口为 `main-CIbWtwFq.js`。当期 Flutter Web 的 `app/build/web/` 曾生成 L41 展开阅读（保留L40高清渲染、多语言与双侧人台），保留L36精简/L35搜索及L34卡片/footer布局、L32联合筛选/标题、L31训练首帧/手机两列、L28青绿图标与L26银色条目，场景入口为 `index-C6GykFmW.js` / `index-D1CmUuBK.css`。稳定本地入口为App `http://127.0.0.1:8820/`、网页 `http://127.0.0.1:8810/`，服务须运行；App预览服务已补视频MIME与Range响应。8855/8856是先前审核预览，8857/8858为PR6隔离审核入口，8860为PR7隔离预览。PR7更新前Web/APK备份在 `output/releases/before-pr7-20261009/`，PR6更新前备份在 `output/releases/before-pr6-20261009/`，更早dist/Web/APK备份在 `output/releases/before-pr5-pr3-20261009/`；没有清理旧资产、个人数据或Air-Flare。
 
-## Play 发布观察
+<a id="play-发布观察"></a>
 
-以下沿用 2026-10-09 送审时的 [外部观察记录](verification.md)，本次文档收束没有访问 Play Console，不推断审核已通过、测试已开始或生产权限已开放。
+## 历史：2026-10-09 Play 封闭测试观察
 
-| 项目 | 最后已记录事实 | 下一项证据 |
+以下记录 2026-10-09 封闭测试送审时的 [外部观察](verification.md)。现行发布状态见本文顶部。
+
+| 项目 | 当时已记录的事实 | 当时待补的证据 |
 | --- | --- | --- |
 | 应用与轨道 | `dev.mhgd.flare`「Flare托马斯全旋-3D动作分解」；Alpha 封闭测试上传 P01，178 国家/地区，测试者列表 Flare Closed Testers | 审核结果及测试分发状态 |
 | 签名 | 当时上传密钥签名已验证；Play App Signing 随首个 AAB 注册。本机签名材料被 Git 忽略，缺材料时源配置回退 debug | 每个新包都实际核对签名，不能只看 `--release` 或文件名 |
@@ -886,15 +913,15 @@ L05沿用本机PR7审核已绑定source state的构建与签名证据，交付�
 | 商品与声明 | 当时完成 11 项应用内容声明、zh-CN 详情、7 张 475×844 截图、512 图标及 1024×500 大图；素材在 `output/store/` | 来源条款、真实设备截图及 T05 其余验收 |
 | 隐私政策 | Worker `https://flare-privacy.294851575.workers.dev` 已在送审阶段部署；App/网页预览没有远程部署 | 隐私事实有变更时核对；本轮不部署 |
 | 当时生产门槛 | 页面要求 ≥12 名测试者选择加入连续 14 天后申请正式版权限；加入地址 `https://play.google.com/apps/testing/dev.mhgd.flare` | 测试人数/时长及权限申请结果，后续操作时重新核对平台要求 |
-| 当前本地修复与送审包差异 | P01构建在PR5/PR3/PR6/PR7整合前，不含Web计时、详情交换/旋转/连续构图、训练场景、知识、加载等后续修复 | 后续另行构建并核对新versionCode、签名、哈希与上传授权；当前保持P01 |
+| 当时本地修复与送审包差异 | P01构建在PR5/PR3/PR6/PR7整合前，不含Web计时、详情交换/旋转/连续构图、训练场景、知识、加载等后续修复 | 后续另行构建并核对新versionCode、签名、哈希与上传授权。当时保留 P01 |
 
 ## 验收与后续记账规则
 
-T01 长期计时、T02 Android 真机/iOS 性能与手势、T03 内容/数据、T04 动作及图片限制、T05 商店审核，唯一待验收状态见 [实施路线](development-roadmap.md#待验收台账与下一轮顺序)。本轮 Web 计时修复有实际 dart2js 与浏览器证据，仍不代替长期前后台设备验收。旧 `verify-official-poses.mjs` 两边同有 23 项基线失败，当前 v41 定向检查通过；不写成所有历史检查均通过。
+T01 长期计时、T02 Android 真机/iOS 性能与手势、T03 内容/数据、T04 动作及图片限制、T05 商店审核，唯一待验收状态见 [实施路线](development-roadmap.md#待验收台账与下一轮顺序)。2026-10 的 Web 计时修复有 dart2js 与浏览器证据。当时的旧 `verify-official-poses.mjs` 两边同有 23 项基线失败，v41 定向检查通过。
 
 以后记录一项版本成果时，同时填写日期、包版本/动作版本、完整源 SHA（或明确工作树状态）、必要时 tree、验证命令及适用范围、包路径/字节/哈希/实际签名、Git 保存与外部发布状态。通用输出路径会被下一次构建更新，历史包用具名副本和哈希定位。文档提交可复用前一次产品证据，但须证明有限 delta 不影响被验证内容；构建成功、提交、push、送审与正式验收分别记账。
 
-此前PR5/PR3收束Preflight见 [版本台账收束记录](verification.md#2026-10-09-版本台账文档收束)，历史PR6交付见 [PR6审核](pr6-audit-2026-10-09.md)，历史PR7整合见 [PR7审核](pr7-audit-2026-10-09.md)。当前L28交付及10-11文档收束见本文开头与 [验证记录](verification.md)。本次仅保存文档并按明确授权正常push，不另行合并、不改版号、不重传Play包、不部署、不结束Cockpit session。
+此前PR5/PR3收束Preflight见 [版本台账收束记录](verification.md#2026-10-09-版本台账文档收束)，历史PR6交付见 [PR6审核](pr6-audit-2026-10-09.md)，历史PR7整合见 [PR7审核](pr7-audit-2026-10-09.md)。历史 L28 交付及 2026-10-11 的文档收束见 [验证记录](verification.md)。
 
 ## 2026-10-11 Git推送记录
 

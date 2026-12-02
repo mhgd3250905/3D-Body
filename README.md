@@ -4,7 +4,7 @@
 
 ## Flutter App
 
-开发先从最新 `origin/master` 开始，已保存的运行源码和 Android 测试包查阅[版本台账](app/docs/version-ledger.md)。[App 使用与构建说明](app/README.md)包含启动方式和当前入口，[验证记录](app/docs/verification.md)包含源码对应的测试与验收证据，[待验收台账](app/docs/development-roadmap.md)列出后续验证。
+开发先从最新 `origin/master` 开始，App 源码、真机测试包和双平台商店状态查阅[版本台账](app/docs/version-ledger.md)。[App 使用与构建说明](app/README.md)包含启动方式和当前入口，[验证记录](app/docs/verification.md)包含源码对应的测试与验收证据，[待验收台账](app/docs/development-roadmap.md)列出后续验证。
 
 双击 `start-flutter.cmd` 可打开已构建的 App 浏览器预览（`http://127.0.0.1:8820/`）。App 当前使用 [V5 托马斯动作](app/docs/flare-v5-model-2026-11-18.md)。下文为根目录的原网页编辑器说明。
 
@@ -133,6 +133,7 @@ node app/tools/verify-v41.mjs
 | 验证证据与待验收事项 | [验证记录](app/docs/verification.md)、[实施路线](app/docs/development-roadmap.md) |
 | App 使用、AI 与场景 | [App README](app/README.md)、[AI 定制](app/README.md#ai-coach)、[V5 动作](app/docs/flare-v5-model-2026-11-18.md)、[资产来源](app/docs/asset-sources.md) |
 | 根网页内置 R17 与旧版 App 记录 | [v42/R17 展示](app/docs/motion-v42.md) |
+| FlareLab 官网和独立构建 | [官网 README](website/flarelab/README.md) |
 | 历史网站、工具与 iOS 整合 | [2026-10-12 整合记录](docs/integration-pr-audit-2026-10-12.md) |
 | 2026-10-07网页历史保存与阶段1恢复 | [docs/handoff-2026-10-07.md](docs/handoff-2026-10-07.md)、[当时核查证据](docs/evidence/2026-10-07/README.md) |
 | 外部开发、验证与 PR 提交 | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -149,6 +150,6 @@ node app/tools/verify-v41.mjs
 
 [docs/anatomy-landmarks.md](docs/anatomy-landmarks.md) 保留此前 BodyParts3D 自动绑定试验；[docs/ready-made-models.md](docs/ready-made-models.md)、[docs/rigged-model-options.md](docs/rigged-model-options.md)、[docs/skin-first-anatomy-options.md](docs/skin-first-anatomy-options.md) 保留此前资产选型。它们不是当前展示方案，价格与外部平台信息仅代表当时核查记录，本项目没有采购。
 
-可编辑 Blender 场景在 `assets/coach/flare-coach.blend`，原始 Snow 场景在 `assets/blender-studio-source/`，此前渲染在 `output/blender/coach-preview.png`。Git 保存当前代码、运行资产、文档与 `托马斯/` 的原始 JSON 导出和阶段动画快照；生成的 `dist/`、`output/`、下载素材、Blender 场景、缓存和 `托马斯/备份/` 留在本地且被忽略，不包含在 Git 提交中。原始素材和备份没有删除或重建。
+可编辑 Blender 场景在 `assets/coach/flare-coach.blend`，原始 Snow 场景在 `assets/blender-studio-source/`，此前渲染在 `output/blender/coach-preview.png`。Git 保存当前代码、运行资产、文档与 `托马斯/` 的原始 JSON 导出和阶段动画快照；根编辑器生成的 `dist/`、`output/`、下载素材、Blender 场景、缓存和 `托马斯/备份/` 留在本地且被忽略。另行维护的 `website/flarelab/dist/` 随官网源码入库。原始素材和备份没有删除或重建。
 
-卡通人物：**Snow Rig © Blender Foundation | studio.blender.org**，CC BY 4.0，本项目已修改服饰、材质、表情与网页骨架。静态参考来源：**Human Base Meshes v1.4.1，Blender Studio 与社区贡献者**，CC0。当前网页人台 `mannequin-reference` 从既有Realistic male体表派生，去掉短裤并局部平顺裆部；有短裤的 `fitness-reference` 及原始资产保留。BodyParts3D 数据：**BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.** human-atlas 应用代码为 MIT；Three.js 与 Lucide 的许可分别保留在 `licenses/`。根目录原编辑器和本地Flutter预览未在本轮远程部署；新增官网和独立网页站的既有线上地址由各自README保留，本轮没有重新部署。Play送审阶段的隐私政策Worker及安装/发布观察见版本台账。
+卡通人物：**Snow Rig © Blender Foundation | studio.blender.org**，CC BY 4.0，本项目已修改服饰、材质、表情与网页骨架。静态参考来源：**Human Base Meshes v1.4.1，Blender Studio 与社区贡献者**，CC0。当前网页人台 `mannequin-reference` 从既有Realistic male体表派生，去掉短裤并局部平顺裆部；有短裤的 `fitness-reference` 及原始资产保留。BodyParts3D 数据：**BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.** human-atlas 应用代码为 MIT；Three.js 与 Lucide 的许可分别保留在 `licenses/`。根编辑器与本地 Flutter 预览各有运行入口。对外官网的域名、构建和部署见 [FlareLab 官网 README](website/flarelab/README.md)，App 安装和商店状态见 [版本台账](app/docs/version-ledger.md)。
