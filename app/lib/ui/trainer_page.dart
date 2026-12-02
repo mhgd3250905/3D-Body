@@ -93,6 +93,54 @@ class _FlareTrainingPageState extends State<FlareTrainingPage> {
 
   bool get _awaitingPreviewStart => _previewStartGate?.isCompleted == false;
 
+  Element? _timedCounter;
+  (Object, String, String, bool)? _lastCounter;
+
+  @override
+  void initState() {
+    super.initState();
+    if (traceTrainerTimingEnabled) _traceCounterFrames();
+  }
+
+  void _traceCounterFrames() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_isCurrentRoute) {
+        final previous = _timedCounter;
+        if (previous == null || !previous.mounted) {
+          _timedCounter = null;
+          void visit(Element element) {
+            if (_timedCounter != null) return;
+            if (element.widget is sdk.TrainerV1PhaseCountdown) {
+              _timedCounter = element;
+            } else {
+              element.visitChildren(visit);
+            }
+          }
+
+          context.visitChildElements(visit);
+        }
+        if (_timedCounter?.widget
+            case final sdk.TrainerV1PhaseCountdown counter) {
+          final current = (
+            counter.phase,
+            counter.value,
+            counter.unit,
+            counter.dim,
+          );
+          if (_lastCounter != current) {
+            _lastCounter = current;
+            traceTrainerTiming(
+              'ui_phase=${counter.phase} value=${counter.value} '
+              'dim=${counter.dim} unit=${counter.unit}',
+            );
+          }
+        }
+      }
+      _traceCounterFrames();
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

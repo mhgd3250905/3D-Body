@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:ugk_trainer_runtime/ugk_trainer.dart';
 
 import 'plan_voice_trace_stub.dart'
@@ -7,6 +8,19 @@ import 'plan_voice_trace_stub.dart'
 import 'trainer_voice.dart' show flarePlanVoiceAssetRoot;
 
 const _traceVoice = bool.fromEnvironment('FLARE_PLAN_VOICE_TRACE');
+const traceTrainerTimingEnabled = bool.fromEnvironment(
+  'FLARE_REP_TIMING_TRACE',
+);
+
+final _timingClock = Stopwatch()..start();
+
+void traceTrainerTiming(String message) {
+  if (traceTrainerTimingEnabled) {
+    debugPrintSynchronously(
+      'FlareRepTiming us=${_timingClock.elapsedMicroseconds} $message',
+    );
+  }
+}
 
 bool _isPlanClip(String asset) =>
     asset.startsWith('$flarePlanVoiceAssetRoot/') ||
@@ -76,6 +90,14 @@ class TrainerAudioLease implements VoiceOutput, InterruptibleVoiceOutput {
 
   @override
   Future<void> speak(List<String> assets) => _play((out) {
+    if (traceTrainerTimingEnabled && out is StartReportingVoiceOutput) {
+      final names = assets.map((asset) => asset.split('/').last).join(',');
+      traceTrainerTiming('voice_requested=$names');
+      return (out as StartReportingVoiceOutput).speakReportingStart(
+        assets,
+        () => traceTrainerTiming('voice_started=$names'),
+      );
+    }
     if (_traceVoice &&
         assets.length == 1 &&
         _isPlanClip(assets.single) &&
@@ -95,7 +117,10 @@ class TrainerAudioLease implements VoiceOutput, InterruptibleVoiceOutput {
     }
   });
   @override
-  Future<void> stopSpeech() => _play((out) => out.stopSpeech());
+  Future<void> stopSpeech() => _play((out) {
+    traceTrainerTiming('voice_stop');
+    return out.stopSpeech();
+  });
   @override
   set volume(double value) {
     if (_current) _pool._getOutput().volume = value;

@@ -1,5 +1,12 @@
 # App 验证记录
 
+## Android 拍首计次与准备倒数（2026-12-02）
+
+- 出包源码为 `8d4d1f105219d6de7e1caacbdf33a15c75e65e09`，四个 SDK 包统一锁定 `a95438159157d2a6206201e37a51f46a19341670`。Flutter 3.44.6 的 `flutter pub get --enforce-lockfile` 和 `flutter analyze --no-pub` 通过。stable 配置下覆盖 77 个 Flutter 测试套件，530 项通过、1 项按配置跳过。首次运行中因虚拟机内存不足未加载的套件单独重跑通过。
+- `flutter build appbundle --release --build-name 1.0.19 --build-number 2122 --dart-define-from-file=<local-defines.json>` 生成候选包。实际包名为 `dev.mhgd.flare`，128,523,983 字节，SHA-256 为 `5b4ac7ab360cf599d697421c87398d517c131af3cddd0255ce933c443442a7cf`。
+- `jarsigner -verify` 和 `bundletool validate` 通过，上传证书与正式版 2120 一致。arm64-v8a、armeabi-v7a 和 x86_64 的计费配置与 2120 一致，8 个 64 位原生库通过 16 KiB 对齐检查。包内目录为 6,331,805 字节，SHA-256 为 `46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172`，与线上 stable 的 r2-v40 指针一致。
+- 出包时 ADB 未发现已连接设备。真机覆盖安装、冷启动以及准备倒数与口播同步待验证。
+
 <a id="android-billing-release"></a>
 
 ## Android 计费修复与 2119 真机验证（2026-12-01）

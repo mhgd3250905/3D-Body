@@ -57,6 +57,20 @@ void main() {
           List<sdk.VoiceCue> cues(sdk.SessionPhase p) =>
               script.cues(p, planSeconds: seconds);
           final works = phases.where((p) => p.isWork);
+          void expectCountIn(sdk.SessionPhase phase) {
+            final countIn = cues(phase).where((cue) => cue.onBeat);
+            expect(countIn.map((cue) => cue.at), [
+              phase.seconds - 3,
+              phase.seconds - 2,
+              phase.seconds - 1,
+            ]);
+            expect(countIn.map((cue) => cue.clips), [
+              [],
+              ['chime.tick', 'n.3'],
+              ['chime.tick', 'n.2'],
+            ]);
+          }
+
           String keyOf(sdk.SessionPhase p) =>
               byId[p.item!.exerciseId]!.voiceKey!;
           final starts = [
@@ -69,22 +83,70 @@ void main() {
             final intro = technique.contains('.stretch.')
                 ? '$technique.intro.${plan.tier}'
                 : '$technique.intro';
-            final spoken = cues(phase).expand((cue) => cue.voiceClips).toList();
+            final startsOnBeat =
+                phase.repCountTiming == sdk.RepCountTiming.beatStart;
+            final scheduled = cues(phase);
+            final spoken = scheduled.expand((cue) => cue.voiceClips).toList();
             expect(spoken, [
               if (!skip && phase.kind == sdk.PhaseKind.prep)
                 'supplemental.cooldown.kickoff.${plan.strengtheningRounds}',
               if (phase.kind == sdk.PhaseKind.roundRest)
                 'supplemental.cooldown.round.${phase.round}',
               intro,
+              if (startsOnBeat) ...['n.3', 'n.2'],
             ], reason: '${plan.id}: $intro');
-            for (final cue in cues(
-              phase,
-            ).where((cue) => cue.voiceClips.isNotEmpty)) {
+            if (startsOnBeat) {
+              expectCountIn(phase);
+              final introduction = scheduled.singleWhere(
+                (cue) => cue.voiceClips.contains(intro),
+              );
+              expect(introduction.at, lessThan(phase.seconds - 3));
+            } else {
+              expect(scheduled.any((cue) => cue.onBeat), isFalse);
+              final ticks = scheduled.where(
+                (cue) => cue.chimes.contains('chime.tick'),
+              );
+              expect(ticks.map((cue) => cue.at), [
+                for (final remaining in [3, 2, 1])
+                  if (phase.seconds > remaining) phase.seconds - remaining,
+              ]);
+            }
+            for (final cue in scheduled.where(
+              (cue) => cue.voiceClips.isNotEmpty,
+            )) {
               expect(
                 cue.at + source.total(cue.voiceClips, lang: 'zh'),
                 lessThan(phase.seconds),
               );
             }
+          }
+          for (final phase in phases.where(
+            (phase) =>
+                phase.kind == sdk.PhaseKind.switchSide &&
+                phase.repCountTiming == sdk.RepCountTiming.beatStart,
+          )) {
+            expectCountIn(phase);
+          }
+          for (final phase in works.where((phase) => phase.startsRepsOnBeat)) {
+            final scheduled = cues(phase);
+            final beats = scheduled.where((cue) => cue.onBeat).toList();
+            expect(beats.map((cue) => cue.at), [
+              for (var rep = 0; rep < phase.reps!; rep++)
+                rep * phase.repBeatSeconds,
+            ], reason: '${plan.id}: ${phase.exerciseId}');
+            expect(beats.map((cue) => cue.voiceClips), [
+              for (var rep = 1; rep <= phase.reps!; rep++) ['n.$rep'],
+            ]);
+            expect(beats.first.chimes, ['chime.start']);
+            expect(beats.every((cue) => !cue.atWorkEnd), isTrue);
+            expect(
+              scheduled.expand((cue) => cue.voiceClips),
+              isNot(contains(source.call(sdk.VoiceCall.go))),
+            );
+            expect(
+              phase.seconds - beats.last.at,
+              closeTo(phase.repBeatSeconds, 1e-9),
+            );
           }
           for (final itemIndex in works.map((p) => p.itemIndex).toSet()) {
             final occurrence = works.where((p) => p.itemIndex == itemIndex);
@@ -110,25 +172,53 @@ void main() {
           for (final phase in works.where(
             (p) => p.side != null && p.segmentId != 'pnf-press',
           )) {
-            expect(
-              cues(phase).first.clips,
-              contains('chime.supplemental.side.${phase.side!.name}'),
-            );
+            final scheduled = cues(phase);
+            final label = 'supplemental.side.${phase.side!.name}';
+            if (phase.startsRepsOnBeat) {
+              expect(scheduled.first.voiceClips, ['n.1']);
+              final side = scheduled.singleWhere(
+                (cue) => cue.voiceClips.contains(label),
+              );
+              expect(side.at, 0);
+              expect(side.queueWithoutCutting, isTrue);
+            } else {
+              expect(scheduled.first.chimes, contains('chime.$label'));
+            }
           }
           for (final phase in works.where(
             (p) => p.rhythm?.alternatePair == true,
           )) {
-            final beats = cues(phase)
-                .expand((cue) => cue.chimes)
-                .where((clip) => clip.startsWith('chime.supplemental.side.'));
+            final prefix = phase.startsRepsOnBeat
+                ? 'supplemental.side.'
+                : 'chime.supplemental.side.';
+            final sideCues = cues(phase)
+                .where(
+                  (cue) => cue.clips.any((clip) => clip.startsWith(prefix)),
+                )
+                .toList();
             final first = phase.rhythm!.pairFirstSide!;
             final second = first == 'left' ? 'right' : 'left';
-            expect(beats, [
+            expect(sideCues.expand((cue) => cue.clips), [
               for (var rep = 0; rep < phase.reps!; rep++) ...[
-                'chime.supplemental.side.$first',
-                'chime.supplemental.side.$second',
+                '$prefix$first',
+                '$prefix$second',
               ],
             ]);
+            if (phase.startsRepsOnBeat) {
+              final firstSideSeconds = phase.rhythm!
+                  .phasesFor(hold: phase.holdSeconds)
+                  .takeWhile((part) => part.side == first)
+                  .fold(0.0, (sum, part) => sum + part.seconds);
+              expect(sideCues.every((cue) => cue.queueWithoutCutting), isTrue);
+              for (var rep = 0; rep < phase.reps!; rep++) {
+                final start = rep * phase.repBeatSeconds;
+                expect(sideCues[rep * 2].at, start);
+                expect(
+                  sideCues[rep * 2 + 1].at,
+                  closeTo(start + firstSideSeconds, 1e-9),
+                );
+              }
+            }
           }
           final allWork = works.expand(cues).expand((cue) => cue.clips).toSet();
           expect(

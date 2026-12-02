@@ -730,9 +730,34 @@ void main() {
     expect(chest.counted, isTrue);
     expect(chest.phases.map((phase) => phase.id), ['go', 'hold', 'back']);
     expect(chest.cycleFor(), 8);
-    // 10 s prep + abs-A 1 s + 15 s transition + 2 pairs × 8 s + 1 s lead.
+    expect(player.sessionBuilder, isNull);
+    final voice = player.voice!.source;
+    final phases = sdk.SessionBuilder(
+      rhythms: player.rhythms,
+      prepSeconds: player.prepSeconds,
+      transitionSeconds: player.transitionSeconds,
+      voiceGuideFor: voice.voiceGuide,
+    ).phases(player.plan);
+    final work = phases.lastWhere((phase) => phase.isWork);
+    final transition = phases[phases.indexOf(work) - 1];
+    final script = sdk.SessionScript(source: voice, lang: 'zh');
+    expect(work.seconds, 16);
+    expect(work.startsRepsOnBeat, isTrue);
+    final countIn = script
+        .cues(transition, planSeconds: 32)
+        .where((cue) => cue.onBeat);
+    expect(countIn.map((cue) => cue.at), [
+      transition.seconds - 3,
+      transition.seconds - 2,
+      transition.seconds - 1,
+    ]);
+    final counts = script
+        .cues(work, planSeconds: 32)
+        .where((cue) => cue.onBeat && cue.priority == sdk.CuePriority.count);
+    expect(counts.map((cue) => cue.at), [0, 8]);
+    expect(counts.map((cue) => work.repAt(cue.at)), [1, 2]);
+    expect(_sessionSeconds(player), 42);
     final total = _sessionSeconds(player);
-    expect(total, 43);
     await _advance(tester, total.ceil() - 3);
     expect(find.byKey(const ValueKey('complete-set-button')), findsNothing);
     expect(store.trainerSessions, isEmpty);

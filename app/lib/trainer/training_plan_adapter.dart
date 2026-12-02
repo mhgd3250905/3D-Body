@@ -298,12 +298,9 @@ uc.TrainingPlan trainingPlanFromFlarePlan({
           stretchPostures: plan.stretchPosturesForScene(sceneTier),
           rhythms: rhythms,
         )
-      : sdk.SessionBuilder(
-          rhythms: rhythms,
-          transitionSeconds: plan.kind == FlarePlanKind.warmup
-              ? flareWarmupTransitionSeconds
-              : 15,
-        );
+      : plan.kind == FlarePlanKind.warmup
+      ? FlareWarmupSessionBuilder(rhythms: rhythms)
+      : sdk.SessionBuilder(rhythms: rhythms);
   final estimate = builder.planSeconds(result);
   return result.copyWith(
     targetMinutes: (estimate / 60).ceil().clamp(1, 1000000),
@@ -427,48 +424,58 @@ class FlareWarmupSessionBuilder extends sdk.SessionBuilder {
   };
 
   static bool hasSidedSegments(uc.TrainingPlan plan) => plan.items.any(
-    (item) =>
-        item.exerciseId == 'h-quad-cars' &&
-        item.segments.any((segment) => _quadCarsSides.containsKey(segment.id)),
+    (item) => switch (item.exerciseId) {
+      'h-quad-cars' => item.segments.any(
+        (segment) => _quadCarsSides.containsKey(segment.id),
+      ),
+      'n-leg-circles' =>
+        item.perSide &&
+            item.segments
+                .skip(1)
+                .any((segment) => segment.mode == uc.DoseMode.reps),
+      _ => false,
+    },
   );
 
   @override
-  List<sdk.SessionPhase> phases(uc.TrainingPlan plan) => [
-    for (final phase in super.phases(plan))
-      if (phase.isWork &&
-          phase.exerciseId == 'h-quad-cars' &&
-          phase.side == null &&
-          _quadCarsSides.containsKey(phase.segmentId))
-        sdk.SessionPhase(
-          kind: phase.kind,
-          seconds: phase.seconds,
-          exerciseId: phase.exerciseId,
-          item: phase.item,
-          segmentId: phase.segmentId,
-          segment: phase.segment,
-          itemIndex: phase.itemIndex,
-          blockIndex: phase.blockIndex,
-          itemInBlock: phase.itemInBlock,
-          set: phase.set,
-          sets: phase.sets,
-          round: phase.round,
-          rounds: phase.rounds,
-          side: _quadCarsSides[phase.segmentId],
-          blockName: phase.blockName,
-          reps: phase.reps,
-          repSeconds: phase.repSeconds,
-          rhythm: phase.rhythm,
-          selfPaced: phase.selfPaced,
-          holdSeconds: phase.holdSeconds,
-          nextExerciseId: phase.nextExerciseId,
-          nextItem: phase.nextItem,
-          doneExerciseId: phase.doneExerciseId,
-          voiceGuideSetExit: phase.voiceGuideSetExit,
-          afterGuidedSet: phase.afterGuidedSet,
-        )
-      else
-        phase,
-  ];
+  List<sdk.SessionPhase> phases(uc.TrainingPlan plan) =>
+      _withCountedSideSwitches(
+        super.phases(plan).map(_withAuthoredSide),
+        switchSeconds: (phase) {
+          final base = switchSideSeconds.toDouble();
+          final item = phase.item!;
+          final widened =
+              switchSecondsFor?.call(
+                phase.segment?.toPlanItem(item) ?? item,
+                phase.rhythm!,
+                phase.side!,
+              ) ??
+              base;
+          return widened > base ? widened : base;
+        },
+      ).toList();
+
+  sdk.SessionPhase _withAuthoredSide(sdk.SessionPhase phase) {
+    if (phase.isWork &&
+        phase.exerciseId == 'h-quad-cars' &&
+        phase.side == null) {
+      final side = _quadCarsSides[phase.segmentId];
+      if (side != null) return _phaseWithSide(phase, side);
+    }
+    return phase;
+  }
+
+  @override
+  double planSeconds(uc.TrainingPlan plan, {double? sideSwitchMargin}) {
+    final margin = sideSwitchMargin ?? sideSwitchMarginSeconds;
+    var total = 0.0;
+    for (final phase in phases(plan)) {
+      if (phase.kind == sdk.PhaseKind.prep) continue;
+      total += phase.seconds;
+      if (margin > 0 && phase.kind == sdk.PhaseKind.switchSide) total += margin;
+    }
+    return total;
+  }
 }
 
 /// Use fixed repositioning and side-change times for the cooldown plans.
@@ -488,22 +495,11 @@ class FlareCooldownSessionBuilder extends sdk.SessionBuilder {
   final Map<String, FlareStretchPosture> stretchPostures;
 
   @override
-  double workSeconds(uc.PlanItem item, [sdk.Rhythm? rhythm]) {
-    final effective = rhythm ?? rhythmOf(item);
-    if (item.mode == uc.DoseMode.reps &&
-        effective.counted &&
-        !effective.derived) {
-      // Keep the authored cadence, including any hold or lowering phase.
-      // The SDK normally rounds a set up and distributes the extra time.
-      return effective.lead +
-          (item.reps ?? effective.defaultReps ?? 1) * effective.cycleFor();
-    }
-    return super.workSeconds(item, effective);
-  }
-
-  @override
   List<sdk.SessionPhase> phases(uc.TrainingPlan plan) =>
-      _cooldownPhases(plan, super.phases(plan)).toList();
+      _withCountedSideSwitches(
+        _cooldownPhases(plan, super.phases(plan)),
+        switchSeconds: (_) => 5,
+      ).toList();
 
   @override
   double planSeconds(uc.TrainingPlan plan, {double? sideSwitchMargin}) {
@@ -571,25 +567,7 @@ class FlareCooldownSessionBuilder extends sdk.SessionBuilder {
           // An authored single-side segment may use the left-side demo first.
           // The SDK builds right-first phases for all segmented side changes.
           yield leftWork;
-          yield sdk.SessionPhase(
-            kind: sdk.PhaseKind.switchSide,
-            seconds: switchSide.seconds,
-            exerciseId: switchSide.exerciseId,
-            item: switchSide.item,
-            itemIndex: switchSide.itemIndex,
-            blockIndex: switchSide.blockIndex,
-            itemInBlock: switchSide.itemInBlock,
-            set: switchSide.set,
-            sets: switchSide.sets,
-            round: switchSide.round,
-            rounds: switchSide.rounds,
-            side: sdk.Side.right,
-            blockName: switchSide.blockName,
-            rhythm: switchSide.rhythm,
-            segmentId: switchSide.segmentId,
-            segment: switchSide.segment,
-            afterGuidedSet: switchSide.afterGuidedSet,
-          );
+          yield _phaseWithSide(switchSide, sdk.Side.right);
           yield first;
           i += 2;
           continue;
@@ -621,6 +599,76 @@ class FlareCooldownSessionBuilder extends sdk.SessionBuilder {
       }
       yield first;
     }
+  }
+}
+
+sdk.SessionPhase _phaseWithSide(sdk.SessionPhase phase, sdk.Side side) =>
+    sdk.SessionPhase(
+      kind: phase.kind,
+      seconds: phase.seconds,
+      exerciseId: phase.exerciseId,
+      item: phase.item,
+      segmentId: phase.segmentId,
+      segment: phase.segment,
+      itemIndex: phase.itemIndex,
+      blockIndex: phase.blockIndex,
+      itemInBlock: phase.itemInBlock,
+      set: phase.set,
+      sets: phase.sets,
+      round: phase.round,
+      rounds: phase.rounds,
+      side: side,
+      blockName: phase.blockName,
+      reps: phase.reps,
+      repSeconds: phase.repSeconds,
+      rhythm: phase.rhythm,
+      selfPaced: phase.selfPaced,
+      holdSeconds: phase.holdSeconds,
+      nextExerciseId: phase.nextExerciseId,
+      nextItem: phase.nextItem,
+      doneExerciseId: phase.doneExerciseId,
+      voiceGuideSetExit: phase.voiceGuideSetExit,
+      afterGuidedSet: phase.afterGuidedSet,
+      repCountTiming: phase.repCountTiming,
+    );
+
+/// Segments can name both sides without an SDK side-switch phase between them.
+Iterable<sdk.SessionPhase> _withCountedSideSwitches(
+  Iterable<sdk.SessionPhase> phases, {
+  required double Function(sdk.SessionPhase) switchSeconds,
+}) sync* {
+  sdk.SessionPhase? previous;
+  for (final phase in phases) {
+    if (previous != null &&
+        previous.isWork &&
+        phase.startsRepsOnBeat &&
+        previous.side != null &&
+        phase.side != null &&
+        previous.side != phase.side &&
+        previous.itemIndex == phase.itemIndex &&
+        previous.set == phase.set) {
+      yield sdk.SessionPhase(
+        kind: sdk.PhaseKind.switchSide,
+        seconds: switchSeconds(phase),
+        exerciseId: phase.exerciseId,
+        item: phase.item,
+        segmentId: phase.segmentId,
+        segment: phase.segment,
+        itemIndex: phase.itemIndex,
+        blockIndex: phase.blockIndex,
+        itemInBlock: phase.itemInBlock,
+        set: phase.set,
+        sets: phase.sets,
+        round: phase.round,
+        rounds: phase.rounds,
+        side: phase.side,
+        blockName: phase.blockName,
+        rhythm: phase.rhythm,
+        repCountTiming: phase.repCountTiming,
+      );
+    }
+    yield phase;
+    previous = phase;
   }
 }
 
