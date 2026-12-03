@@ -1,5 +1,13 @@
 # Flare 版本管理台账
 
+<a id="android-sdk-catalog-stable-2126"></a>
+
+## Android SDK 动作库 stable 候选 AAB 2126（2026-12-04）
+
+- 本机正式上传签名候选为 `dev.mhgd.flare` **1.0.20（2126）**，stable 渠道，内置 r2-v40，含 3 种 Play ABI。构建源码为 `8a04c53472ddfca45c49b88fd9e84d4698ac67d2`，SDK 锁定 `3c45988a46af66d4233d26aee7ca97dac644980c`。
+- AAB 为 `Flare-1.0.20-vc2126-stable-play-upload.aab`，128,614,255 字节，SHA-256 为 `322f7973750b6aef04c71016de280d0ba7f7e9d476665ee95b66bb176b585aa3`。上传证书 SHA-256 为 `193b71f151267dbf3025b43db11839dfa83a40bd2e0f3c7fc4dd7a52a9a81423`，与 2122 一致。
+- 该候选的商店状态为本机已构建、待审阅。公开分发前须核查语音素材的既有许可边界。[构建与验证](verification.md#android-sdk-catalog-stable-2126)
+
 <a id="android-counted-intro-outro-2126"></a>
 
 ## Android 计次入拍与末次提醒开发包 2126（2026-12-03）
