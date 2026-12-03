@@ -1,5 +1,13 @@
 # Flare 版本管理台账
 
+<a id="android-beat-voice-dev-2125"></a>
+
+## Android 拍首与末次口播开发包 2125（2026-12-03）
+
+- `dev.mhgd.flare`，**1.0.20（2125）**，arm64-v8a，dev 渠道，内置 r2-v40。构建源码为 `6e976e96e2d93021ad99439051b4c19bc22296ae`，四个 SDK 包固定为 `ccab066b11c10c7296f54768c8cf11456f8448eb`。
+- APK 为 `Flare-1.0.20-vc2125-beat-start-voice-dev-arm64.apk`，86,494,255 字节，SHA-256 为 `02263a12aef88d8440f6545c30a4014a653962e4d4e704cb9002a3094b2e57fc`。开发证书 SHA-256 为 `3761270a4764157f0e389014a9e5b800b05403bfddce0f4f7f8c039f6a53bdc7`，与 2124 测试 APK 一致。[构建与验证](verification.md#android-beat-voice-dev-2125)
+- 真机由 2123 覆盖安装到 2125，首次安装时间保留。训练与实机听感待验收。
+
 <a id="android-catalog-dev-2124"></a>
 
 ## Android 动作库热更新开发包 2124（2026-12-03）

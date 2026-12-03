@@ -1,5 +1,15 @@
 # App 验证记录
 
+<a id="android-beat-voice-dev-2125"></a>
+
+## Android 拍首与末次口播开发包 2125（2026-12-03）
+
+- Flare 接入 SDK 的 3、2、1 倒数、起拍「开始」和末拍「最后一次」。同侧连续分段延续报数，换边后重新倒数和计次。计次组间至少 3 秒，音频租约将剩余播放期限传给原生音频输出，等待超过期限的口播丢弃。纯计时课仍走既有流程。
+- 复用 HipLab 已归档的中英文末次提示。两份录音及来源校验值已登记，ffmpeg 实际解码为中文 882 毫秒、英文 766 毫秒。空语音缓存用例核对两种语言都能读取随包末次提示。执行 `python tools/trainer/import_voice.py --check` 核对 184 个记录文件。
+- 构建源码为 `6e976e96e2d93021ad99439051b4c19bc22296ae`，四个 SDK 包固定为 `ccab066b11c10c7296f54768c8cf11456f8448eb`。Flutter 3.44.6 的 `flutter pub get --offline --enforce-lockfile` 和 `flutter analyze --no-pub` 通过，专项测试 44 项通过。宿主中断首次全量测试时已通过 192 项，随后在同一源码完整重跑 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 --reporter expanded`，533 项通过、1 项按配置跳过。
+- 23:02:41 至 23:04:53（北京时间）执行 `flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=1.0.20 --build-number=125 --dart-define=POSEHUB_CATALOG_CHANNEL=dev --dart-define=FLARE_CHANNEL_TRACE=true --dart-define=FLARE_REP_TIMING_TRACE=true`，退出 0。APK v2 签名、ZIP 与 4 个 ELF64 库的 16 KiB 对齐通过。包内 r2-v40 目录及中英文末次提示的 SHA-256 均与源码匹配。[版本台账](version-ledger.md#android-beat-voice-dev-2125)
+- 经用户确认，使用 `adb install -r` 将真机上的 2123 覆盖更新至 2125。安装成功，回读包名、版本及首次安装时间，原首次安装时间保留。真机训练、口播听感和节拍同步待验收。
+
 ## Android 动作库热更新（2026-12-03）
 
 - Flare 接入 PoseHub SDK 的更新进度、失败重试和启用成功提示。已验证的目录和媒体配置一起切换，Flare 延续现有计划快照与续练记录。动作库保留随包 r2-v40 已开放的范围，接纳新目录中已获发布和训练许可、语义完整的新动作。AI 教练沿用既有动作范围。
