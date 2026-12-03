@@ -152,18 +152,25 @@ void main() {
       final progressSub = firstController.displayProgress.listen(progress.add);
       try {
         expect(http.requests, isEmpty);
+        final firstCompleted = firstController.displayProgress.firstWhere(
+          (event) => event.phase == coach.PoseHubDisplayUpdatePhase.completed,
+        );
+        final verified = first.updater.displayProgress.firstWhere(
+          (event) => event.phase == coach.PoseHubDisplayUpdatePhase.completed,
+        );
         expect(
           await firstController.maybeCheck(),
           sdk.PoseHubCatalogUpdateOutcome.updated,
         );
+        expect((await firstCompleted).version, nextPack);
+        final completed = await verified;
         expect(changes.map(sdk.poseHubPackVersionOf), [nextPack]);
         expect(
           progress.first.phase,
           coach.PoseHubDisplayUpdatePhase.downloading,
         );
-        expect(progress.last.phase, coach.PoseHubDisplayUpdatePhase.completed);
-        expect(progress.last.completedFiles, distinctArtwork.length + 2);
-        expect(progress.last.receivedBytes, progress.last.totalBytes);
+        expect(completed.completedFiles, distinctArtwork.length + 2);
+        expect(completed.receivedBytes, completed.totalBytes);
         expect(http.requests, hasLength(distinctArtwork.length + 3));
         expect(http.requests, containsAll(distinctArtwork.values));
         expect(artwork, hasLength(600));
@@ -239,11 +246,14 @@ void main() {
         final newFile = next.displayAssets['flare-home-frame']!;
         final newUri = newFile.resolve(mediaBase);
         http.files[newUri] = () async => Uint8List(bytes.length);
+        final failed = secondController.displayProgress.firstWhere(
+          (event) => event.phase == coach.PoseHubDisplayUpdatePhase.failed,
+        );
         expect(
           await secondController.checkNow(),
           sdk.PoseHubCatalogUpdateOutcome.failed,
         );
-        expect(progress.last.phase, coach.PoseHubDisplayUpdatePhase.failed);
+        await failed;
         expect(changes.map(sdk.poseHubPackVersionOf), [nextPack]);
         expect(
           sdk.poseHubPackVersionOf(
@@ -258,11 +268,14 @@ void main() {
           isNull,
         );
         http.files[newUri] = () async => bytes;
+        final retried = secondController.displayProgress.firstWhere(
+          (event) => event.phase == coach.PoseHubDisplayUpdatePhase.completed,
+        );
         expect(
           await secondController.checkNow(),
           sdk.PoseHubCatalogUpdateOutcome.updated,
         );
-        expect(progress.last.phase, coach.PoseHubDisplayUpdatePhase.completed);
+        await retried;
         expect(changes.map(sdk.poseHubPackVersionOf), [nextPack, failedPack]);
         expect(
           sdk.poseHubPackVersionOf(
