@@ -584,6 +584,7 @@ class _SupplementalPlanScript extends SessionScript {
             subtitle: cue.subtitle,
             queueWithoutCutting: cue.queueWithoutCutting,
             atWorkEnd: cue.atWorkEnd,
+            speechWindow: cue.speechWindow,
           ),
         );
       }

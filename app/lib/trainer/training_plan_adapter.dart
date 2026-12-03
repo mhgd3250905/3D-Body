@@ -439,21 +439,23 @@ class FlareWarmupSessionBuilder extends sdk.SessionBuilder {
 
   @override
   List<sdk.SessionPhase> phases(uc.TrainingPlan plan) =>
-      _withCountedSideSwitches(
-        super.phases(plan).map(_withAuthoredSide),
-        switchSeconds: (phase) {
-          final base = switchSideSeconds.toDouble();
-          final item = phase.item!;
-          final widened =
-              switchSecondsFor?.call(
-                phase.segment?.toPlanItem(item) ?? item,
-                phase.rhythm!,
-                phase.side!,
-              ) ??
-              base;
-          return widened > base ? widened : base;
-        },
-      ).toList();
+      sdk.SessionBuilder.reconcileCountedSets(
+        _withCountedSideSwitches(
+          super.phases(plan).map(_withAuthoredSide),
+          switchSeconds: (phase) {
+            final base = switchSideSeconds.toDouble();
+            final item = phase.item!;
+            final widened =
+                switchSecondsFor?.call(
+                  phase.segment?.toPlanItem(item) ?? item,
+                  phase.rhythm!,
+                  phase.side!,
+                ) ??
+                base;
+            return widened > base ? widened : base;
+          },
+        ),
+      );
 
   sdk.SessionPhase _withAuthoredSide(sdk.SessionPhase phase) {
     if (phase.isWork &&
@@ -496,10 +498,12 @@ class FlareCooldownSessionBuilder extends sdk.SessionBuilder {
 
   @override
   List<sdk.SessionPhase> phases(uc.TrainingPlan plan) =>
-      _withCountedSideSwitches(
-        _cooldownPhases(plan, super.phases(plan)),
-        switchSeconds: (_) => 5,
-      ).toList();
+      sdk.SessionBuilder.reconcileCountedSets(
+        _withCountedSideSwitches(
+          _cooldownPhases(plan, super.phases(plan)),
+          switchSeconds: (_) => 5,
+        ),
+      );
 
   @override
   double planSeconds(uc.TrainingPlan plan, {double? sideSwitchMargin}) {
@@ -536,8 +540,13 @@ class FlareCooldownSessionBuilder extends sdk.SessionBuilder {
         active.add(phase.withSeconds(5));
       } else if (phase.kind == sdk.PhaseKind.rest) {
         final next = phase.nextItem;
-        // A set within one exercise advances directly.
-        if (next == null) continue;
+        if (next == null) {
+          // Keep the SDK's count-in between distinct counted sets.
+          if (phase.repCountTiming == sdk.RepCountTiming.beatStart) {
+            active.add(phase);
+          }
+          continue;
+        }
         final fromPosture = stretchPostures[phase.doneExerciseId];
         final sameStretchPosture =
             previousWork != null &&
@@ -630,6 +639,8 @@ sdk.SessionPhase _phaseWithSide(sdk.SessionPhase phase, sdk.Side side) =>
       voiceGuideSetExit: phase.voiceGuideSetExit,
       afterGuidedSet: phase.afterGuidedSet,
       repCountTiming: phase.repCountTiming,
+      repCountOffset: phase.repCountOffset,
+      endsCountedSet: phase.endsCountedSet,
     );
 
 /// Segments can name both sides without an SDK side-switch phase between them.

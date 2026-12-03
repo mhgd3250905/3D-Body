@@ -156,6 +156,18 @@
                                            }
                                 },
                                 {
+                                    "id":  "p.last_rep",
+                                    "role":  "phrase",
+                                    "text":  {
+                                                 "zh":  "最后一次",
+                                                 "en":  "Last one"
+                                             },
+                                    "ms":  {
+                                               "zh":  882,
+                                               "en":  766
+                                           }
+                                },
+                                {
                                     "id":  "p.last_set",
                                     "role":  "phrase",
                                     "text":  {
@@ -1116,7 +1128,7 @@
                                            }
                                 }
                             ],
-                  "postProcess":  "SmartFit LC32 v1: AAC-LC mono 22050 Hz 32000 bps; ms replaced with manifest decoded_ms. p.switch_right: HipLab v4.1 AAC mono 44100 Hz 64000 bps. All audio bytes unchanged."
+                  "postProcess":  "SmartFit LC32 v1: AAC-LC mono 22050 Hz 32000 bps; ms replaced with manifest decoded_ms. p.switch_right: HipLab v4.1 AAC mono 44100 Hz 64000 bps. p.last_rep: original HipLab zh and en recordings. All audio bytes unchanged."
               },
     "credits":  {
                     "voice":  "edge-tts (Microsoft neural voice zh-CN-XiaoxiaoNeural); commercial terms unclear — regenerate with Azure Speech before a store release.",
@@ -1141,6 +1153,10 @@
                                               "bytes":  6910,
                                               "sha256":  "60ba02745685681c7e86401b34dcd9f4ee312c73c9e04aa9f08db42b1dc8c09f"
                                           },
+                  "voice/zh/p.last_rep.m4a":  {
+                                            "bytes":  8400,
+                                            "sha256":  "88c6f280a96d428e1646cdb716b52f9b58a5f23aaa1f19d6f9ed78f955960c41"
+                                        },
                   "voice/zh/p.go.m4a":  {
                                             "bytes":  5360,
                                             "sha256":  "de398944e9ea346926c9a0a79d86d23624531792f48539c00b1e1c539dd709a9"
@@ -1501,6 +1517,10 @@
                                               "bytes":  5474,
                                               "sha256":  "cb35e7d59bd93d16f0d098cebf8e8764a2174563c645dca4bc1d4462955bbec1"
                                           },
+                  "voice/en/p.last_rep.m4a":  {
+                                            "bytes":  7463,
+                                            "sha256":  "2d99fd6eeafc7ea0f63aa43886cd9f2159a27d8670f0ff1bde74a5167e954c6f"
+                                        },
                   "voice/en/p.go.m4a":  {
                                             "bytes":  3600,
                                             "sha256":  "23b7110cddbfd64db32c5cf619bff13b6fb0f622428850f4eeb86dc22baecb0b"

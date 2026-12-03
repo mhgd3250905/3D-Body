@@ -64,7 +64,8 @@ class TrainerAudioPool {
   }
 }
 
-class TrainerAudioLease implements VoiceOutput, InterruptibleVoiceOutput {
+class TrainerAudioLease
+    implements VoiceOutput, InterruptibleVoiceOutput, DeadlineVoiceOutput {
   TrainerAudioLease._(this._pool, this._owner);
   final TrainerAudioPool _pool;
   final int _owner;
@@ -108,6 +109,38 @@ class TrainerAudioLease implements VoiceOutput, InterruptibleVoiceOutput {
     }
     return out.speak(assets);
   });
+
+  @override
+  Future<void> speakBefore(
+    List<String> assets,
+    Duration latestStartDelay, {
+    void Function()? onStarted,
+  }) {
+    final waiting = Stopwatch()..start();
+    return _play((out) async {
+      if (out is! DeadlineVoiceOutput) return;
+      final names = traceTrainerTimingEnabled
+          ? assets.map((asset) => asset.split('/').last).join(',')
+          : null;
+      final planClip =
+          _traceVoice && assets.length == 1 && _isPlanClip(assets.single)
+          ? assets.single
+          : null;
+      if (names != null) traceTrainerTiming('voice_requested=$names');
+      final remaining = latestStartDelay - waiting.elapsed;
+      if (remaining <= Duration.zero) return;
+      await (out as DeadlineVoiceOutput).speakBefore(
+        assets,
+        remaining,
+        onStarted: () {
+          if (!_current) return;
+          if (names != null) traceTrainerTiming('voice_started=$names');
+          if (planClip != null) unawaited(tracePlanVoice('started', planClip));
+          onStarted?.call();
+        },
+      );
+    });
+  }
 
   @override
   Future<void> chime(String asset) => _play((out) async {

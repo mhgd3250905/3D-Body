@@ -746,7 +746,7 @@ void main() {
     }
   });
 
-  test('segment labels preserve the beat and add a count-in on a new leg', () {
+  test('segment speech continues until the count-in on a new leg', () async {
     const exerciseId = 'h-quad-cars';
     final rhythm = sdk.Rhythm.fromJson({
       'kind': 'rep_cycle',
@@ -797,11 +797,18 @@ void main() {
     final phases = builder.phases(plan);
     expect(phases.first.repCountTiming, sdk.RepCountTiming.beatStart);
     final work = phases.where((phase) => phase.isWork);
+    expect(work.map((phase) => phase.repCountOffset), [0, 2, 0, 2]);
+    expect(work.map((phase) => phase.endsCountedSet), [
+      false,
+      true,
+      false,
+      true,
+    ]);
     expect(work.map((phase) => (phase.side, phase.seconds, phase.repAt(0))), [
       (sdk.Side.right, 5, 1),
-      (sdk.Side.right, 5, 1),
+      (sdk.Side.right, 5, 3),
       (sdk.Side.left, 5, 1),
-      (sdk.Side.left, 5, 1),
+      (sdk.Side.left, 5, 3),
     ]);
     final sideSwitch = phases.singleWhere(
       (phase) => phase.kind == sdk.PhaseKind.switchSide,
@@ -813,6 +820,72 @@ void main() {
     );
     expect(sideSwitch.repCountTiming, sdk.RepCountTiming.beatStart);
     expect(builder.planSeconds(plan), 27);
+    final source = await loadTrainerVoiceSource(
+      language: 'zh',
+      leftFirst: false,
+    );
+    final script = sdk.SessionScript(source: source, lang: 'zh');
+    expect(
+      work.map(
+        (phase) => script
+            .cues(phase, planSeconds: 27)
+            .where((cue) => cue.onBeat)
+            .expand((cue) => cue.voiceClips),
+      ),
+      [
+        ['p.go', 'n.2'],
+        ['n.3', 'p.last_rep'],
+        ['p.go', 'n.2'],
+        ['n.3', 'p.last_rep'],
+      ],
+    );
+  });
+
+  test('cooldown keeps the minimum count-in between counted sets', () {
+    const id = 'chest-A';
+    final plan = uc.TrainingPlan(
+      id: 'counted-cooldown',
+      source: 'template',
+      title: 'Counted cooldown',
+      goal: 'flare',
+      scene: 'home',
+      level: 1,
+      targetMinutes: 1,
+      blocks: [
+        uc.PlanBlock(
+          id: 'strength',
+          name: 'Strength',
+          type: uc.BlockType.main,
+          items: const [
+            uc.PlanItem(
+              exerciseId: id,
+              mode: uc.DoseMode.reps,
+              sets: 2,
+              reps: 3,
+              perSide: true,
+              restSeconds: 0,
+            ),
+          ],
+        ),
+      ],
+    );
+    final builder = FlareCooldownSessionBuilder(
+      strengtheningRestSeconds: 1,
+      prepSeconds: 1,
+      rhythms: {id: sdk.Rhythm.fromRepSeconds(2)},
+    );
+    final phases = builder.phases(plan);
+    expect(phases.first.seconds, 3);
+    final rest = phases.singleWhere(
+      (phase) => phase.kind == sdk.PhaseKind.rest,
+    );
+    expect(rest.seconds, 3);
+    expect(rest.repCountTiming, sdk.RepCountTiming.beatStart);
+    final sideSwitches = phases.where(
+      (phase) => phase.kind == sdk.PhaseKind.switchSide,
+    );
+    expect(sideSwitches.map((phase) => phase.seconds), [5, 5]);
+    expect(phases.where((phase) => phase.isWork), hasLength(4));
   });
 
   test(

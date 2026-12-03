@@ -65,9 +65,9 @@ void main() {
               phase.seconds - 1,
             ]);
             expect(countIn.map((cue) => cue.clips), [
-              [],
               ['chime.tick', 'n.3'],
               ['chime.tick', 'n.2'],
+              ['chime.tick', 'n.1'],
             ]);
           }
 
@@ -93,7 +93,7 @@ void main() {
               if (phase.kind == sdk.PhaseKind.roundRest)
                 'supplemental.cooldown.round.${phase.round}',
               intro,
-              if (startsOnBeat) ...['n.3', 'n.2'],
+              if (startsOnBeat) ...['n.3', 'n.2', 'n.1'],
             ], reason: '${plan.id}: $intro');
             if (startsOnBeat) {
               expectCountIn(phase);
@@ -135,14 +135,18 @@ void main() {
                 rep * phase.repBeatSeconds,
             ], reason: '${plan.id}: ${phase.exerciseId}');
             expect(beats.map((cue) => cue.voiceClips), [
-              for (var rep = 1; rep <= phase.reps!; rep++) ['n.$rep'],
+              for (var rep = 1; rep <= phase.reps!; rep++)
+                if (phase.repCountOffset + rep == 1)
+                  ['p.go']
+                else if (rep == phase.reps && phase.endsCountedSet)
+                  ['p.last_rep']
+                else
+                  ['n.${phase.repCountOffset + rep}'],
             ]);
-            expect(beats.first.chimes, ['chime.start']);
+            if (phase.repCountOffset == 0) {
+              expect(beats.first.chimes, ['chime.start']);
+            }
             expect(beats.every((cue) => !cue.atWorkEnd), isTrue);
-            expect(
-              scheduled.expand((cue) => cue.voiceClips),
-              isNot(contains(source.call(sdk.VoiceCall.go))),
-            );
             expect(
               phase.seconds - beats.last.at,
               closeTo(phase.repBeatSeconds, 1e-9),
@@ -175,7 +179,7 @@ void main() {
             final scheduled = cues(phase);
             final label = 'supplemental.side.${phase.side!.name}';
             if (phase.startsRepsOnBeat) {
-              expect(scheduled.first.voiceClips, ['n.1']);
+              expect(scheduled.first.onBeat, isTrue);
               final side = scheduled.singleWhere(
                 (cue) => cue.voiceClips.contains(label),
               );
