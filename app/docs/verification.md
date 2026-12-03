@@ -1,5 +1,16 @@
 # App 验证记录
 
+<a id="android-sdk-catalog-stable-2126"></a>
+
+## Android SDK 动作库 stable 候选 AAB 2126（2026-12-04）
+
+- 从远端 `master` 的 `9a730344aaa0ec1606eda901db954e04c5ed04e1` 创建发布工作树。构建源码为 `8a04c53472ddfca45c49b88fd9e84d4698ac67d2`，四个 SDK 依赖固定到 SDK 主线 `3c45988a46af66d4233d26aee7ca97dac644980c`，其 Git 文件树与已通过自动化检查的候选 `662fe077fd5d0e467a9e7274bed6f286bf3eb7b1` 一致。
+- Flutter 3.44.6 的 `flutter pub get --offline --enforce-lockfile` 和 `flutter analyze --no-pub` 通过。`flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1 --reporter expanded` 全量 535 项通过、1 项按配置跳过。
+- 00:24:24 至 00:28:25（北京时间）执行 `flutter build appbundle --release --build-name=1.0.20 --build-number=2126 --dart-define-from-file=<本机既有正式配置>`，退出 0。Playwright 预检回读所有已上传包的最高版本号为 2122，候选 AAB 版本号为 2126。[包身份与校验值](version-ledger.md#android-sdk-catalog-stable-2126)
+- `bundletool validate` 和 `jarsigner -verify` 通过。Bundletool 回读包名 `dev.mhgd.flare`、版本 1.0.20（2126）、minSdk 24、targetSdk 36。AAB 沿用 2122 的上传证书。原生 ABI 为 arm64-v8a、armeabi-v7a、x86_64，原生库清单与 2122 一致，BundleConfig 为 `PAGE_ALIGNMENT_16K`，8 个 ELF64 库的加载段满足 16 KiB 对齐。
+- 三种 ABI 的正式计费配置均与 2122 已签名包一致，包内未启用计次或动作目录调试跟踪。随包目录为原 r2-v40（300 条、6,331,805 字节），SHA-256 `46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172`；中英文倒数、开始与末次提醒的 10 个文件均与源码一致。
+- 候选保持在本机。现有语音来源清单将普通话 Edge 录音及英文 Windows Zira 资产记为内部测试用途，公开商用分发授权仍待核实。商店上架和真机听感尚无本轮验证证据。[语音来源清单](../assets/trainer_voice/source-manifest.json)
+
 <a id="android-counted-intro-outro-2126"></a>
 
 ## Android 计次入拍与末次提醒开发包 2126（2026-12-03）
