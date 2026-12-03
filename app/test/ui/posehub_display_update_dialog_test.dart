@@ -9,11 +9,11 @@ import 'package:flare/data/flare_shared_library.dart';
 import 'package:flare/data/posehub_catalog_updates.dart';
 import 'package:flare/main.dart';
 import 'package:flare/ui/app_shell.dart';
+import 'package:flare/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ugk_coach/ugk_coach.dart' as coach;
-import 'package:ugk_coach_ui/ugk_coach_ui.dart' show PoseHubDisplayUpdateDialog;
 import 'package:ugk_trainer_runtime/ugk_trainer_runtime.dart' as sdk;
 
 import '../data/posehub_catalog_updates_test.dart' show CatalogTestHttp;
@@ -33,8 +33,8 @@ void main() {
     'display failure keeps the mounted Flare catalog; Retry swaps it',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
-      tester.binding.platformDispatcher.localeTestValue = const Locale('zh');
-      addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+      tester.binding.platformDispatcher.localesTestValue = const [Locale('zh')];
+      addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -111,18 +111,27 @@ void main() {
       expect(http.requests, isEmpty);
 
       await tester.pumpWidget(FlareBootstrap(catalogUpdates: updates));
-      final dialog = find.byType(PoseHubDisplayUpdateDialog);
+      final dialog = find.byType(sdk.PoseHubCatalogUpdateDialog);
+      final shell = find.byType(FlareShell, skipOffstage: false);
       await _until(
         tester,
-        () => dialog.evaluate().isNotEmpty && FlarePublicMedia.current != null,
+        () =>
+            dialog.evaluate().isNotEmpty &&
+            shell.evaluate().isNotEmpty &&
+            FlarePublicMedia.current != null,
       );
       expect(find.text(version), findsOneWidget);
+      final progress = find.descendant(
+        of: dialog,
+        matching: find.byType(LinearProgressIndicator),
+      );
+      final theme = tester.widget<sdk.PoseHubCatalogUpdateDialog>(dialog).theme;
+      final flarePalette = theme.isDark
+          ? FlarePalette.dark
+          : FlarePalette.light;
       expect(
-        find.descendant(
-          of: dialog,
-          matching: find.byType(LinearProgressIndicator),
-        ),
-        findsOneWidget,
+        tester.widget<LinearProgressIndicator>(progress).color,
+        flarePalette.accent,
       );
       final original = FlareShared.current;
       final oldPolicy = FlarePublicMedia.current;
@@ -130,25 +139,26 @@ void main() {
         sdk.poseHubPackVersionOf(original!.pack),
         PoseHubCatalogUpdates.bundledPackVersion,
       );
-      final shell = find.byType(FlareShell, skipOffstage: false);
       final originalShell = tester.element(shell);
 
       downloaded.complete(catalogBytes);
-      final retry = find.descendant(
-        of: dialog,
-        matching: find.byType(FilledButton),
-      );
+      final retry = find.widgetWithText(FilledButton, '重试');
       await _until(tester, () => retry.evaluate().isNotEmpty);
+      expect(find.text('动作库更新未生效，仍可使用当前目录。'), findsOneWidget);
       expect(FlareShared.current, same(original));
       expect(FlarePublicMedia.current, same(oldPolicy));
       expect(await sdk.readVerifiedPoseHubCatalog(store), isNull);
 
       http.files[cover] = () async => coverBytes;
       await tester.tap(retry);
+      final success = find.text('已更新到 $version，共 1 个动作');
       await _until(
         tester,
-        () => FlareShared.current != original && dialog.evaluate().isEmpty,
+        () => FlareShared.current != original && success.evaluate().isNotEmpty,
       );
+      expect(progress, findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, '完成'));
+      await _until(tester, () => dialog.evaluate().isEmpty);
       expect(sdk.poseHubPackVersionOf(FlareShared.current!.pack), version);
       expect(
         FlarePublicMedia.current!.catalog,
