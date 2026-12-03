@@ -388,7 +388,7 @@ class _SupplementalPlanScript extends SessionScript {
           : null,
     );
     final startsOnBeat = p.repCountTiming == RepCountTiming.beatStart;
-    final cutoff = p.seconds - 3;
+    final cutoff = p.seconds - 3 - countedGoSeconds(p);
     final nominalStart = p.seconds > 5 ? p.seconds - 5 + .12 : .12;
     final introLength = len([intro]);
     final start = startsOnBeat
@@ -651,7 +651,7 @@ class _CooldownSessionScript extends SessionScript {
         if (guide != null &&
             source.has(guide, lang: lang) &&
             (startsOnBeat
-                ? start < p.seconds - 3
+                ? start < p.seconds - 3 - countedGoSeconds(p)
                 : start + len([guide]) < p.seconds))
           VoiceCue(
             start,

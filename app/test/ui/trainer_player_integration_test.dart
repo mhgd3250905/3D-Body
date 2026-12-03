@@ -745,16 +745,24 @@ void main() {
     expect(work.startsRepsOnBeat, isTrue);
     final countIn = script
         .cues(transition, planSeconds: 32)
-        .where((cue) => cue.onBeat);
-    expect(countIn.map((cue) => cue.at), [
-      transition.seconds - 3,
-      transition.seconds - 2,
-      transition.seconds - 1,
+        .where((cue) => cue.onBeat)
+        .toList();
+    expect(countIn.map((cue) => cue.voiceClips), [
+      ['n.3'],
+      ['n.2'],
+      ['n.1'],
+      ['p.go'],
     ]);
+    final go = countIn.last;
+    expect(go.at + script.len(go.voiceClips), lessThan(transition.seconds));
     final counts = script
         .cues(work, planSeconds: 32)
         .where((cue) => cue.onBeat && cue.priority == sdk.CuePriority.count);
     expect(counts.map((cue) => cue.at), [0, 8]);
+    expect(counts.map((cue) => cue.voiceClips), [
+      ['n.1'],
+      ['n.2'],
+    ]);
     expect(counts.map((cue) => work.repAt(cue.at)), [1, 2]);
     expect(_sessionSeconds(player), 42);
     final total = _sessionSeconds(player);
@@ -764,6 +772,57 @@ void main() {
     await _advance(tester, 5);
     expect(store.trainerSessions.single.full, isTrue);
     expect(store.trainerSessions.single.items.last.completedSets, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets('skipping counted prep speaks Go before the first visible rep', (
+    tester,
+  ) async {
+    final base = _plan(reps: true);
+    final plan = base.copyWith(
+      blocks: [
+        uc.PlanBlock(
+          id: 'counted',
+          name: 'Counted',
+          type: uc.BlockType.main,
+          items: [base.items.last],
+        ),
+      ],
+    );
+    final output = _RecordingVoiceOutput();
+    await _open(tester, sdkPlan: plan, voiceOutput: output);
+    final player = _player(tester);
+    final source = player.voice!.source;
+    final go = source.asset('p.go', lang: 'zh');
+    final one = source.asset('n.1', lang: 'zh');
+    final countIn = {
+      go,
+      one,
+      source.asset('n.2', lang: 'zh'),
+      source.asset('n.3', lang: 'zh'),
+    };
+    Iterable<String> prompts() => output.spoken.where(countIn.contains);
+    String counter() => tester
+        .widget<sdk.TrainerV1PhaseCountdown>(
+          find.byType(sdk.TrainerV1PhaseCountdown),
+        )
+        .value;
+    output.spoken.clear();
+
+    await tester.tap(find.byKey(const ValueKey('skip')));
+    for (var frame = 0; frame < 6; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(prompts(), [go]);
+    expect(counter(), isEmpty);
+    final goMs = (source.seconds('p.go', lang: 'zh') * 1000).round();
+    expect(goMs, greaterThan(300));
+    for (var elapsed = 300; elapsed <= goMs + 200; elapsed += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(prompts(), [go, one]);
+    expect(counter(), '1');
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
   });

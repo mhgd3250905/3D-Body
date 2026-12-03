@@ -30,21 +30,21 @@ dependencies:
   ugk_coach:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: ccab066b11c10c7296f54768c8cf11456f8448eb
+      ref: e18c117d55c294dd83911bdf7d12f9b5eb552307
   ugk_trainer_runtime:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: ccab066b11c10c7296f54768c8cf11456f8448eb
+      ref: e18c117d55c294dd83911bdf7d12f9b5eb552307
       path: packages/ugk_trainer_runtime
   ugk_coach_ui:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: ccab066b11c10c7296f54768c8cf11456f8448eb
+      ref: e18c117d55c294dd83911bdf7d12f9b5eb552307
       path: packages/ugk_coach_ui
   ugk_coach_chat:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: ccab066b11c10c7296f54768c8cf11456f8448eb
+      ref: e18c117d55c294dd83911bdf7d12f9b5eb552307
       path: packages/ugk_coach_chat
 
 # Resolve the SDK's sibling Git dependencies with the same commit.
@@ -52,16 +52,16 @@ dependency_overrides:
   ugk_coach:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: ccab066b11c10c7296f54768c8cf11456f8448eb
+      ref: e18c117d55c294dd83911bdf7d12f9b5eb552307
   ugk_trainer_runtime:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: ccab066b11c10c7296f54768c8cf11456f8448eb
+      ref: e18c117d55c294dd83911bdf7d12f9b5eb552307
       path: packages/ugk_trainer_runtime
   ugk_coach_ui:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: ccab066b11c10c7296f54768c8cf11456f8448eb
+      ref: e18c117d55c294dd83911bdf7d12f9b5eb552307
       path: packages/ugk_coach_ui
 
 dev_dependencies:

@@ -641,6 +641,7 @@ sdk.SessionPhase _phaseWithSide(sdk.SessionPhase phase, sdk.Side side) =>
       repCountTiming: phase.repCountTiming,
       repCountOffset: phase.repCountOffset,
       endsCountedSet: phase.endsCountedSet,
+      precedesFinalCountedRep: phase.precedesFinalCountedRep,
     );
 
 /// Segments can name both sides without an SDK side-switch phase between them.
