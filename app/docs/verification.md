@@ -4,6 +4,9 @@
 
 - Flare 接入 PoseHub SDK 的更新进度、失败重试和启用成功提示。已验证的目录和媒体配置一起切换，Flare 延续现有计划快照与续练记录。动作库保留随包 r2-v40 已开放的范围，接纳新目录中已获发布和训练许可、语义完整的新动作。AI 教练沿用既有动作范围。
 - 真实 r2-v44 目录的 SHA-256 为 `aebb8ff664054fe9e0247d76cdb070ab7dcfa9866be0f8be6b1bb843284a8317`，与当天 dev 指针一致。Flutter 组件测试在同一个动作库页面将目录从 r2-v40 切换到 r2-v44，原搜索输入保留，公共动作从 258 项增至 298 项。核对了 `h-supported-dumbbell-wrist-ulnar-deviation` 的搜索与部位筛选、`h-quadruped-palm-lift` 的搜索与详情、以及未变化的 258 项 Coach 范围。测试读取本机固定的目录和语义文件，未连接手机或播放视频。
+- Flutter 3.44.6 在构建起点 `fa227b600760da17973c3776bd51b322e6489a98` 以 `flutter pub get --enforce-lockfile` 核对 SDK 固定版本，`flutter analyze --no-pub` 无问题。执行 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 --reporter expanded`，77 个套件合计 530 项通过、1 项按配置跳过。启动组件测试核对 Flare 橙色进度、校验失败后保留旧目录、重试后显示目录版本与数量、关闭提示后仍为原页面。
+- 21:03:29 至 21:07:06（北京时间）执行 `flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=1.0.20 --build-number=124 --dart-define=POSEHUB_CATALOG_CHANNEL=dev --dart-define=FLARE_CHANNEL_TRACE=true`，退出 0。Flutter 在构建时规范化了锁文件内相同 SDK SHA 的引号，构建树由 `01427bfeda8020d2f288ec4ab04452f60533bd69` 记录。APK 仅含 arm64-v8a，APK v2 签名、ZIP 和 4 个 ELF 库的 16 KiB 对齐通过。随包 r2-v40 目录有 300 条记录、6,331,805 字节，SHA-256 为 `46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172`。[包身份与校验值](version-ledger.md#android-catalog-dev-2124)
+- 真机覆盖安装、下载真实展示素材、二次离线打开及视频播放待验证。
 
 ## Android 拍首计次与准备倒数（2026-12-02）
 

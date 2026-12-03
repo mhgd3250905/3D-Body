@@ -1,5 +1,13 @@
 # Flare 版本管理台账
 
+<a id="android-catalog-dev-2124"></a>
+
+## Android 动作库热更新开发包 2124（2026-12-03）
+
+- `dev.mhgd.flare`，**1.0.20（2124）**，arm64-v8a，dev 渠道，内置 r2-v40。出包起点为 `fa227b600760da17973c3776bd51b322e6489a98`，构建期间 Flutter 规范化锁文件引号后的树为 `01427bfeda8020d2f288ec4ab04452f60533bd69`。四个 SDK 依赖锁定 `845b4da5d589a6f6f63397f144d7dca62e6aa124`。
+- APK 为 `Flare-1.0.20-vc2124-catalog-update-dev-arm64.apk`，86,477,383 字节，SHA-256 为 `1253fb7a8913854014e3418869b4598c2cedf72de0dd5dd3d2eec68c63666b10`。开发证书 SHA-256 为 `3761270a4764157f0e389014a9e5b800b05403bfddce0f4f7f8c039f6a53bdc7`，与 2119 和 2123 测试 APK 一致。
+- 2026-12-03 核实 dev 指针为 r2-v44。真机安装和线上下载待验收。[构建与测试记录](verification.md#android-动作库热更新2026-12-03)
+
 ## 当前版本检查点（2026-12-02）
 
 从最新 `origin/master` 开发。本次收束的主线产品基线是 `f7ecc0ca0902f8d1d671b4e5345b2ff1977d4d01`。App 的 `pubspec.yaml` 声明 `1.0.15+64`，四个共享 SDK 包均为 `1.0.3`，锁定 `bc1055e8ef179110f014113dacee63657f9e0bc6`。实际商店和真机版本按各自构建回执记录。随包公共资源以 [资产来源](asset-sources.md) 为准。
