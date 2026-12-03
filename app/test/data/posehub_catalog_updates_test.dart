@@ -64,18 +64,18 @@ void main() {
       }
 
       publish(initial);
-      await updates.onAppReady();
+      await updates.updater.maybeCheck();
       final before = await activeSections();
       expect(before.keys, [FlareWarmupSection.stretch]);
       expect(before.values.single.items, hasLength(21));
       publish(next);
       expect(
-        await updates.maybeCheck(),
+        await updates.updater.maybeCheck(),
         sdk.PoseHubCatalogUpdateOutcome.throttled,
       );
       // checkNow reads the updated pointer on the same running app, even when
       // the action pack is unchanged. Cold launches use that same SDK check.
-      await updates.checkNow();
+      await updates.updater.checkNow();
       final after = await activeSections();
       expect(after[FlareWarmupSection.stretch]!.items, hasLength(18));
       expect(after[FlareWarmupSection.activation]!.items, hasLength(7));
@@ -145,12 +145,15 @@ void main() {
       final first = await launch(store);
       final progress = <coach.PoseHubDisplayUpdateProgress>[];
       final changes = <coach.PoseHubAppTestCatalog>[];
-      final progressSub = first.updater.displayProgress.listen(progress.add);
-      final changesSub = first.updater.catalogChanges.listen(changes.add);
+      final firstController = sdk.PoseHubCatalogUpdateController(
+        updater: first.updater,
+        activateCatalog: (catalog) async => changes.add(catalog),
+      );
+      final progressSub = firstController.displayProgress.listen(progress.add);
       try {
         expect(http.requests, isEmpty);
         expect(
-          await first.maybeCheck(),
+          await firstController.maybeCheck(),
           sdk.PoseHubCatalogUpdateOutcome.updated,
         );
         expect(changes.map(sdk.poseHubPackVersionOf), [nextPack]);
@@ -176,7 +179,7 @@ void main() {
         );
       } finally {
         await progressSub.cancel();
-        await changesSub.cancel();
+        await firstController.dispose();
         first.dispose();
       }
 
@@ -196,12 +199,16 @@ void main() {
       http.requests.clear();
       progress.clear();
       final second = await launch(reopenedStore);
-      final secondProgress = second.updater.displayProgress.listen(
+      final secondController = sdk.PoseHubCatalogUpdateController(
+        updater: second.updater,
+        activateCatalog: (catalog) async => changes.add(catalog),
+      );
+      final secondProgress = secondController.displayProgress.listen(
         progress.add,
       );
       try {
         expect(
-          await second.maybeCheck(),
+          await secondController.maybeCheck(),
           sdk.PoseHubCatalogUpdateOutcome.notModified,
         );
         expect(http.requests, [pointer]);
@@ -232,8 +239,12 @@ void main() {
         final newFile = next.displayAssets['flare-home-frame']!;
         final newUri = newFile.resolve(mediaBase);
         http.files[newUri] = () async => Uint8List(bytes.length);
-        expect(await second.checkNow(), sdk.PoseHubCatalogUpdateOutcome.failed);
+        expect(
+          await secondController.checkNow(),
+          sdk.PoseHubCatalogUpdateOutcome.failed,
+        );
         expect(progress.last.phase, coach.PoseHubDisplayUpdatePhase.failed);
+        expect(changes.map(sdk.poseHubPackVersionOf), [nextPack]);
         expect(
           sdk.poseHubPackVersionOf(
             (await sdk.readVerifiedPoseHubCatalog(reopenedStore))!,
@@ -248,10 +259,11 @@ void main() {
         );
         http.files[newUri] = () async => bytes;
         expect(
-          await second.checkNow(),
+          await secondController.checkNow(),
           sdk.PoseHubCatalogUpdateOutcome.updated,
         );
         expect(progress.last.phase, coach.PoseHubDisplayUpdatePhase.completed);
+        expect(changes.map(sdk.poseHubPackVersionOf), [nextPack, failedPack]);
         expect(
           sdk.poseHubPackVersionOf(
             await loadFlarePublicCatalog(verifiedCache: reopenedStore),
@@ -260,6 +272,7 @@ void main() {
         );
       } finally {
         await secondProgress.cancel();
+        await secondController.dispose();
         second.dispose();
       }
     },

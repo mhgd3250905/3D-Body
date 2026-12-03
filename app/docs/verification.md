@@ -1,5 +1,10 @@
 # App 验证记录
 
+## Android 动作库热更新（2026-12-03）
+
+- Flare 接入 PoseHub SDK 的更新进度、失败重试和启用成功提示。已验证的目录和媒体配置一起切换，Flare 延续现有计划快照与续练记录。动作库保留随包 r2-v40 已开放的范围，接纳新目录中已获发布和训练许可、语义完整的新动作。AI 教练沿用既有动作范围。
+- 真实 r2-v44 目录的 SHA-256 为 `aebb8ff664054fe9e0247d76cdb070ab7dcfa9866be0f8be6b1bb843284a8317`，与当天 dev 指针一致。Flutter 组件测试在同一个动作库页面将目录从 r2-v40 切换到 r2-v44，原搜索输入保留，公共动作从 258 项增至 298 项。核对了 `h-supported-dumbbell-wrist-ulnar-deviation` 的搜索与部位筛选、`h-quadruped-palm-lift` 的搜索与详情、以及未变化的 258 项 Coach 范围。测试读取本机固定的目录和语义文件，未连接手机或播放视频。
+
 ## Android 拍首计次与准备倒数（2026-12-02）
 
 - 出包源码为 `8d4d1f105219d6de7e1caacbdf33a15c75e65e09`，四个 SDK 包统一锁定 `a95438159157d2a6206201e37a51f46a19341670`。Flutter 3.44.6 的 `flutter pub get --enforce-lockfile` 和 `flutter analyze --no-pub` 通过。stable 配置下覆盖 77 个 Flutter 测试套件，530 项通过、1 项按配置跳过。首次运行中因虚拟机内存不足未加载的套件单独重跑通过。

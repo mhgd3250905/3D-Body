@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ugk_coach/ugk_coach.dart' as coach;
 import 'package:ugk_trainer_runtime/ugk_trainer_runtime.dart'
@@ -14,7 +12,6 @@ import 'package:ugk_trainer_runtime/ugk_trainer_runtime.dart'
         PoseHubCatalogStore,
         PoseHubCatalogUpdateConfig,
         PoseHubCatalogUpdateEvent,
-        PoseHubCatalogUpdateOutcome,
         PoseHubCatalogUpdater,
         PoseHubPlanSnapshot,
         createPoseHubCatalogFileStore,
@@ -81,17 +78,16 @@ Uint8List _planBytes(ByteData data) =>
 
 /// Action-library hot update (SDK `PoseHubCatalogUpdater`).
 ///
-/// Checks the channel pointer once per launch and again on resume once a day
-/// has passed. The SDK commits a new catalog only after all display assets
-/// pass verification. Training video and action voice remain on demand.
+/// The SDK presenter starts the launch and resume checks. The SDK commits a
+/// catalog after display assets pass verification. Training video and action
+/// voice remain on demand.
 ///
 /// The channel is fixed at build time: `--dart-define=POSEHUB_CATALOG_CHANNEL=
 /// dev|beta|stable`, defaulting to `stable`.
-class PoseHubCatalogUpdates with WidgetsBindingObserver {
+class PoseHubCatalogUpdates {
   PoseHubCatalogUpdates._(
     this.updater,
     this.assetRootDirectory,
-    this._onOutcome,
     this._previewWarmupR3,
   );
 
@@ -117,18 +113,14 @@ class PoseHubCatalogUpdates with WidgetsBindingObserver {
 
   final PoseHubCatalogUpdater updater;
   final String? assetRootDirectory;
-  final void Function(PoseHubCatalogUpdateOutcome outcome)? _onOutcome;
-  Future<PoseHubCatalogUpdateOutcome>? _launchCheck;
-  bool _disposed = false;
 
   /// The verified cache opened by [start]; null when updates are disabled.
   static PoseHubCatalogStore? activeStore;
 
-  /// Opens the SDK's verified cache. Call [onAppReady] once the app and its
-  /// dialog are listening. Web uses the bundled baseline unless injected.
+  /// Opens the SDK's verified cache before the app reads its initial catalog.
+  /// Web uses the bundled baseline unless a store is injected.
   static Future<PoseHubCatalogUpdates?> start({
     void Function(PoseHubCatalogUpdateEvent event)? onEvent,
-    void Function(PoseHubCatalogUpdateOutcome outcome)? onOutcome,
     PoseHubCatalogStore? store,
     PoseHubCatalogHttpClient? http,
     PoseHubCatalogUpdateConfig? config,
@@ -158,29 +150,16 @@ class PoseHubCatalogUpdates with WidgetsBindingObserver {
           },
         ),
         assetRootDirectory,
-        onOutcome,
         previewWarmupR3 && updateConfig.channel == PoseHubCatalogChannel.dev,
       );
       PoseHubActionLibrary.useVerifiedCache(resolved);
       activeStore = resolved;
-      WidgetsBinding.instance.addObserver(updates);
       return updates;
     } on Object catch (error) {
       debugPrint('PoseHub catalogue updates disabled: $error');
       return null;
     }
   }
-
-  Future<PoseHubCatalogUpdateOutcome>? onAppReady() {
-    if (_disposed) return null;
-    return _launchCheck ??= maybeCheck();
-  }
-
-  Future<PoseHubCatalogUpdateOutcome> maybeCheck() =>
-      _reportOutcome(updater.maybeCheck());
-
-  Future<PoseHubCatalogUpdateOutcome> checkNow() =>
-      _reportOutcome(updater.checkNow());
 
   Future<PoseHubPlanSnapshot?> planSnapshotFor(String catalogPack) async {
     var source = 'verified-cache';
@@ -232,24 +211,7 @@ class PoseHubCatalogUpdates with WidgetsBindingObserver {
     return preview?.id == id ? preview : null;
   }
 
-  Future<PoseHubCatalogUpdateOutcome> _reportOutcome(
-    Future<PoseHubCatalogUpdateOutcome> check,
-  ) async {
-    final outcome = await check;
-    if (!_disposed) _onOutcome?.call(outcome);
-    return outcome;
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (_launchCheck != null && state == AppLifecycleState.resumed) {
-      unawaited(maybeCheck());
-    }
-  }
-
   void dispose() {
-    _disposed = true;
-    WidgetsBinding.instance.removeObserver(this);
     if (identical(activeStore, updater.store)) {
       activeStore = null;
       PoseHubActionLibrary.useVerifiedCache(null);

@@ -23,6 +23,9 @@ import 'flare_action_scope.dart';
 import 'flare_public_catalog.dart';
 import 'flare_public_media.dart';
 import 'flare_v5_drill.dart';
+import 'posehub_catalog_updates.dart';
+
+const _assessmentActionIds = {'n-thomas-test', 'supine-cross-demo'};
 
 /// The verified public definitions shared by Coach, library and player.
 class FlareShared {
@@ -31,7 +34,8 @@ class FlareShared {
     required this.catalog,
     required this.rhythms,
     required this.scope,
-  }) : library = _libraryConfig(scope, 'zh');
+    required coach.CoachActionScopeManifest libraryScope,
+  }) : library = _libraryConfig(libraryScope, 'zh');
 
   static trainer.TrainingLibraryConfig _libraryConfig(
     coach.CoachActionScopeManifest scope,
@@ -77,7 +81,7 @@ class FlareShared {
             catalogBytes: utf8.encode(jsonEncode(catalog.toJson())),
             allowedActionIds: [planActionId],
           )
-        : scope;
+        : library.scopeManifest;
     return _libraryConfig(
       detailScope,
       locale.toLanguageTag(),
@@ -179,11 +183,40 @@ class FlareShared {
     final pack = activeCatalog ?? await loadFlarePublicCatalog(bundle: bundle);
     final rhythms = flarePublicRhythms(pack);
     final catalog = flareCoachCatalogFromPublic(pack, rhythms: rhythms);
+    final scope = flareActionScope(catalog);
+    final newer =
+        (trainer.comparePoseHubPacks(
+              trainer.poseHubPackVersionOf(pack),
+              PoseHubCatalogUpdates.bundledPackVersion,
+            ) ??
+            0) >
+        0;
+    final bundled = newer
+        ? await loadFlareBundledPublicCatalog(bundle: bundle)
+        : null;
+    final libraryScope = bundled == null
+        ? scope
+        : flareActionScope(
+            catalog,
+            allowedActionIds: {
+              ...flareAuthorizedActionIds,
+              for (final action in pack.semanticCompleteActions)
+                if (action.browsable &&
+                    action.availableForApp &&
+                    action.availableForTraining &&
+                    bundled.tryGet(action.id) == null &&
+                    !flareSupplementalActionIds.contains(action.id) &&
+                    action.id != flareWarmupPushupId &&
+                    !_assessmentActionIds.contains(action.id))
+                  action.id,
+            },
+          );
     return FlareShared._(
       pack: pack,
       catalog: catalog,
       rhythms: rhythms,
-      scope: flareActionScope(catalog),
+      scope: scope,
+      libraryScope: libraryScope,
     );
   }
 
