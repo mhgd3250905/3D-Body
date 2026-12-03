@@ -22,6 +22,21 @@ class _DelayedAudio extends MutedVoiceOutput {
   Future<void> stopSpeech() async => events.add('stop');
 }
 
+class _DeadlineAudio extends _DelayedAudio implements DeadlineVoiceOutput {
+  final deadlines = <Duration>[];
+
+  @override
+  Future<void> speakBefore(
+    List<String> assets,
+    Duration latestStartDelay, {
+    void Function()? onStarted,
+  }) async {
+    deadlines.add(latestStartDelay);
+    events.add(assets.join(','));
+    onStarted?.call();
+  }
+}
+
 void main() {
   test(
     'a new ready page cleans up even when queued old end loses ownership',
@@ -82,6 +97,38 @@ void main() {
       expect(output.events, isNot(contains('stop')));
       expect(creates, 1);
       await current.end();
+    },
+  );
+
+  test(
+    'audio lease drops expired speech while waiting for ownership',
+    () async {
+      final output = _DeadlineAudio();
+      final pool = TrainerAudioPool(create: () => output);
+      await pool.acquire().begin();
+      output.ending = Completer<void>();
+      final current = pool.acquire();
+      final started = <String>[];
+      final expired = current.speakBefore(
+        ['expired'],
+        const Duration(milliseconds: 1),
+        onStarted: () => started.add('expired'),
+      );
+      const window = Duration(seconds: 10);
+      final fresh = current.speakBefore(
+        ['fresh'],
+        window,
+        onStarted: () => started.add('fresh'),
+      );
+
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(output.deadlines, isEmpty);
+      output.ending!.complete();
+      await Future.wait([expired, fresh]);
+      expect(output.events, ['begin', 'end-start', 'end-finish', 'fresh']);
+      expect(started, ['fresh']);
+      expect(output.deadlines.single, greaterThan(Duration.zero));
+      expect(output.deadlines.single, lessThan(window));
     },
   );
 }

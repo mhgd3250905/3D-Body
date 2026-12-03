@@ -7,8 +7,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:ugk_coach/ugk_coach.dart' as coach;
-import 'package:ugk_coach_ui/ugk_coach_ui.dart'
-    show PoseHubDisplayUpdateDialogHost;
 import 'package:ugk_trainer_runtime/ugk_trainer_runtime.dart' as sdk;
 import 'control/learning_store.dart';
 import 'control/flare_membership.dart';
@@ -105,9 +103,9 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
   int _sceneRevision = 0;
   bool _scenePresented = false;
   String? _sceneError;
-  StreamSubscription<coach.PoseHubAppTestCatalog>? _catalogChanges;
+  sdk.PoseHubCatalogUpdateController? _catalogUpdateController;
   StreamSubscription<sdk.PoseHubPlanSnapshot>? _planChanges;
-  int _catalogGeneration = 0;
+  Future<void> _contentUpdate = Future.value();
   FlareShared? _publishedShared;
   Catalog? _publishedCatalog;
   // A player already on the Navigator keeps its original catalog and policy.
@@ -198,43 +196,47 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
     rootDirectory: widget.catalogUpdates?.assetRootDirectory,
   );
 
-  Future<void> _applyContentUpdate() async {
-    final generation = ++_catalogGeneration;
-    sdk.TrainingMediaPolicy? pending;
+  // Plan-only events can arrive during catalogue activation. Serialize their
+  // projection so a plan cannot be published against the wrong catalogue.
+  Future<void> _enqueueContentUpdate(Future<void> Function() apply) {
+    final applied = _contentUpdate.then((_) => apply());
+    _contentUpdate = applied.catchError((Object error) {
+      debugPrint('PoseHub content could not be applied to Flare: $error');
+    });
+    return applied;
+  }
+
+  Future<void> _applyCatalogUpdate(coach.PoseHubAppTestCatalog pack) async {
+    final (initialCatalog, _) = await _loading;
+    if (!mounted) return;
+    final shared = await FlareShared.load(activeCatalog: pack);
+    final policy = await _publicMediaFor(pack);
+    var published = false;
     try {
-      final (initialCatalog, _) = await _loading;
-      if (!mounted || generation != _catalogGeneration) return;
-      final pack = await loadFlarePublicCatalog(
-        verifiedCache: widget.catalogUpdates?.updater.store,
-      );
       final snapshot = await _activePlansFor(pack);
-      if (!mounted || generation != _catalogGeneration) return;
+      if (!mounted) return;
       final catalog = initialCatalog.withPlanSnapshot(snapshot);
-      final currentPack = _publishedShared?.pack;
-      if (currentPack != null &&
-          sdk.poseHubPackVersionOf(currentPack) ==
-              sdk.poseHubPackVersionOf(pack)) {
-        if (_publishedCatalog?.planSnapshot?.id != snapshot?.id) {
-          setState(() {
-            _localizedCatalogs.clear();
-            _publishedCatalog = catalog;
-          });
-        }
-        return;
-      }
-      final shared = await FlareShared.load(activeCatalog: pack);
-      final policy = pending = await _publicMediaFor(pack);
-      if (!mounted || generation != _catalogGeneration) return;
       setState(() {
         _localizedCatalogs.clear();
         _publishCatalog(shared, policy, catalog);
       });
-      pending = null;
-    } on Object catch (error) {
-      debugPrint('PoseHub catalog could not be applied to Flare: $error');
+      published = true;
     } finally {
-      pending?.repository.dispose();
+      if (!published) policy.repository.dispose();
     }
+  }
+
+  Future<void> _refreshPlanSnapshot() async {
+    await _loading;
+    final shared = _publishedShared;
+    final catalog = _publishedCatalog;
+    if (!mounted || shared == null || catalog == null) return;
+    final snapshot = await _activePlansFor(shared.pack);
+    if (!mounted || catalog.planSnapshot?.id == snapshot?.id) return;
+    setState(() {
+      _localizedCatalogs.clear();
+      _publishedCatalog = catalog.withPlanSnapshot(snapshot);
+    });
   }
 
   void _storeChanged() {
@@ -273,17 +275,18 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
     super.initState();
     unawaited(_membership?.refresh());
     _scene.addListener(_sceneChanged);
-    final updates = widget.catalogUpdates;
-    _catalogChanges = updates?.updater.catalogChanges.listen(
-      (_) => unawaited(_applyContentUpdate()),
-    );
-    _planChanges = updates?.updater.planChanges.listen((snapshot) {
-      if (snapshot.app == 'flare') unawaited(_applyContentUpdate());
-    });
     _loading = _load();
+    final updates = widget.catalogUpdates;
     if (updates != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(updates.onAppReady());
+      _catalogUpdateController = sdk.PoseHubCatalogUpdateController(
+        updater: updates.updater,
+        activateCatalog: (pack) =>
+            _enqueueContentUpdate(() => _applyCatalogUpdate(pack)),
+      );
+      _planChanges = updates.updater.planChanges.listen((snapshot) {
+        if (snapshot.app == 'flare') {
+          unawaited(_enqueueContentUpdate(_refreshPlanSnapshot));
+        }
       });
     }
   }
@@ -393,13 +396,12 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
             ),
           ],
         );
-        final updates = widget.catalogUpdates;
-        if (updates == null) return home;
-        return PoseHubDisplayUpdateDialogHost(
-          progress: updates.updater.displayProgress,
-          onRetry: () async {
-            await updates.checkNow();
-          },
+        final controller = _catalogUpdateController;
+        if (controller == null) return home;
+        return sdk.PoseHubCatalogUpdatePresenter(
+          controller: controller,
+          theme: FlareShared.theme(context),
+          languageTag: Localizations.localeOf(context).toLanguageTag(),
           child: home,
         );
       },
@@ -408,7 +410,7 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
 
   @override
   void dispose() {
-    unawaited(_catalogChanges?.cancel());
+    unawaited(_catalogUpdateController?.dispose());
     unawaited(_planChanges?.cancel());
     widget.catalogUpdates?.dispose();
     if (_ownedMedia.contains(FlarePublicMedia.current)) {

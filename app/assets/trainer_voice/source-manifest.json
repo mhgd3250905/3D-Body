@@ -28,6 +28,16 @@
       "text": "换右边",
       "audit": "docs/voice-audit-2026-10-18.md",
       "reason": "Preserve FlareLab left-first side order; SmartFit has no right-switch line."
+    },
+    {
+      "project": "HipLab",
+      "commit": "7a52714455ca0f990f56796c2540b8a06d1c7293",
+      "manifest": {
+        "path": "assets/voice/manifest.json",
+        "sha256": "a59d3469c707b9fe3d6bedf60ddbad0fc727deece65c253e928e2704b0683a59"
+      },
+      "line": "p.last_rep",
+      "reason": "Reuse the existing bilingual last-repetition cue for offline beat-start sets."
     }
   ],
   "scope": "Shared Chinese and English prompts and counts only; no action-specific voice.",
@@ -1177,8 +1187,8 @@
     },
     {
       "asset": "assets/trainer_voice/_common/pack.json",
-      "bytes": 106477,
-      "sha256": "458639f170d9b340793aa87c651ccd4a1c4d043d4958a51f335233a18fc27ad1",
+      "bytes": 107695,
+      "sha256": "196e3b5a9dfbc9dc0c518a0eadd1f4ff618986c40be52f73e5b2f949fa765b6a",
       "sourceAsset": "assets/packs/_common/pack.json",
       "kind": "adapted-manifest"
     },
@@ -2182,6 +2192,30 @@
       "text": "sixty",
       "sourceAsset": "output/sdk-step1-device-20261023/voice-audit/english-build/n.60.source.wav",
       "sourceSha256": "f1c3ba57243cf486dd6cc38af9a816c9cd977d1275e5db1fa392d3111078f36f"
+    },
+    {
+      "asset": "assets/trainer_voice/_common/voice/zh/p.last_rep.m4a",
+      "bytes": 8400,
+      "sha256": "88c6f280a96d428e1646cdb716b52f9b58a5f23aaa1f19d6f9ed78f955960c41",
+      "line": "p.last_rep",
+      "lang": "zh",
+      "decodedMs": 882,
+      "text": "最后一次",
+      "sourceAsset": "assets/voice/zh/p.last_rep.m4a",
+      "sourceProject": "HipLab",
+      "sourceCommit": "7a52714455ca0f990f56796c2540b8a06d1c7293"
+    },
+    {
+      "asset": "assets/trainer_voice/_common/voice/en/p.last_rep.m4a",
+      "bytes": 7463,
+      "sha256": "2d99fd6eeafc7ea0f63aa43886cd9f2159a27d8670f0ff1bde74a5167e954c6f",
+      "line": "p.last_rep",
+      "lang": "en",
+      "decodedMs": 766,
+      "text": "Last one",
+      "sourceAsset": "assets/voice/en/p.last_rep.m4a",
+      "sourceProject": "HipLab",
+      "sourceCommit": "7a52714455ca0f990f56796c2540b8a06d1c7293"
     }
   ],
   "englishSource": {

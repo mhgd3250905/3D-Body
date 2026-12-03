@@ -24,6 +24,7 @@ void main() {
       expect(source.languages, {'zh', 'en'});
       for (final call in [
         VoiceCall.go,
+        VoiceCall.lastRep,
         VoiceCall.rest,
         VoiceCall.finish,
         VoiceCall.paused,
@@ -41,6 +42,22 @@ void main() {
         expect(source.has('chime.$name', lang: 'en'), isTrue);
         expect(
           File(source.asset('chime.$name', lang: 'en')).existsSync(),
+          isTrue,
+        );
+      }
+      final emptyCache = Directory('.dart_tool').createTempSync('flare-voice-');
+      addTearDown(() => emptyCache.deleteSync(recursive: true));
+      final offline = await withPoseHubCatalogVoice(
+        source,
+        catalog: await loadFlareBundledPublicCatalog(),
+        cacheDirectory: emptyCache.path,
+      );
+      for (final lang in ['zh', 'en']) {
+        expect(offline.voiceGuideCommonKeys('p.last_rep', lang: lang), [
+          'p.last_rep',
+        ]);
+        expect(
+          File(offline.asset('p.last_rep', lang: lang)).existsSync(),
           isTrue,
         );
       }
@@ -103,7 +120,7 @@ void main() {
           );
         }
       }
-      expect(speech, 176);
+      expect(speech, 178);
       // n.1 was 395 ms before re-encoding but the actual LC recording is 418 ms.
       expect(source.seconds('n.1', lang: 'zh'), .418);
     },
@@ -362,23 +379,34 @@ void main() {
       const introKey = 'supplemental.general-warmup.1.intro';
       final prepCues = script.cues(prep, planSeconds: 17);
       final intro = prepCues.singleWhere((cue) => cue.clips.contains(introKey));
-      // The existing recording is longer than the open speech window. The zero
-      // clip on-beat cue is what interrupts it exactly three seconds before work.
-      expect(intro.at, lessThan(2));
-      expect(intro.at + script.len(intro.clips), greaterThan(2));
-      for (final cues in [prepCues, script.cues(switchSide, planSeconds: 17)]) {
-        final countIn = cues.where((cue) => cue.onBeat).toList();
-        expect(countIn.map((cue) => cue.at), [2, 3, 4]);
+      for (final phase in [prep, switchSide]) {
+        final countIn = script
+            .cues(phase, planSeconds: 17)
+            .where((cue) => cue.onBeat)
+            .toList();
         expect(countIn.map((cue) => cue.voiceClips), [
-          [],
           ['n.3'],
           ['n.2'],
+          ['n.1'],
+          ['p.go'],
         ]);
-        expect(cues.expand((cue) => cue.clips), isNot(contains('n.1')));
+        final go = countIn.last;
+        for (var i = 0; i < 3; i++) {
+          expect(countIn[i].at, closeTo(go.at - (3 - i), 1e-9));
+          expect(
+            countIn[i].at + script.len(countIn[i].voiceClips),
+            lessThan(countIn[i + 1].at),
+          );
+        }
+        expect(go.at + script.len(go.voiceClips), lessThan(phase.seconds));
+        if (phase == prep) expect(intro.at, lessThan(countIn.first.at));
       }
 
       final cues = script.cues(work, planSeconds: 17);
-      final beats = cues.where((cue) => cue.onBeat).toList();
+      final last = cues.singleWhere(
+        (cue) => cue.voiceClips.contains('p.last_rep'),
+      );
+      final beats = cues.where((cue) => cue.onBeat && cue != last).toList();
       expect(beats.map((cue) => cue.at), [0, 3, 6, 9]);
       expect(beats.map((cue) => cue.voiceClips), [
         ['n.1'],
@@ -386,10 +414,20 @@ void main() {
         ['n.3'],
         ['n.4'],
       ]);
+      expect(beats.map((cue) => cue.speechWindow), [3, 3, 3, 3]);
       expect(beats.first.chimes, ['chime.start']);
+      expect(last.onBeat, isTrue);
+      expect(last.at, greaterThan(beats[2].at));
+      expect(last.at + script.len(last.voiceClips), lessThan(beats.last.at));
       expect(
-        cues.expand((cue) => cue.clips),
-        isNot(contains(source.call(VoiceCall.go))),
+        cues
+            .expand((cue) => cue.clips)
+            .where(
+              (key) =>
+                  key == source.call(VoiceCall.go) ||
+                  key == source.call(VoiceCall.lastRep),
+            ),
+        ['p.last_rep'],
       );
       expect(work.seconds - beats.last.at, 3);
       final side = cues.singleWhere(
@@ -414,13 +452,17 @@ void main() {
         ),
         planSeconds: 15,
       );
-      final countIn = counted.where((cue) => cue.onBeat);
-      expect(countIn.map((cue) => cue.at), [2, 3, 4]);
+      final countIn = counted.where((cue) => cue.onBeat).toList();
       expect(countIn.map((cue) => cue.voiceClips), [
-        [],
         ['n.3'],
         ['n.2'],
+        ['n.1'],
+        ['p.go'],
       ]);
+      expect(
+        countIn.last.at + script.len(countIn.last.voiceClips),
+        lessThan(5),
+      );
 
       final timed = script.cues(
         const SessionPhase(kind: PhaseKind.prep, seconds: 5),
@@ -432,6 +474,101 @@ void main() {
         countdown.every((cue) => !cue.onBeat && cue.voiceClips.isEmpty),
         isTrue,
       );
+    },
+  );
+
+  test('both locales keep Go and last cues off the numeric beats', () async {
+    const prep = SessionPhase(
+      kind: PhaseKind.prep,
+      seconds: 5,
+      repCountTiming: RepCountTiming.beatStart,
+    );
+    for (final lang in ['zh', 'en']) {
+      final source = await loadTrainerVoiceSource(language: lang, read: read);
+      final script = buildCooldownTrainerScript(source, lang);
+      final countdown = script
+          .cues(prep, planSeconds: 3)
+          .where((cue) => cue.onBeat)
+          .toList();
+      expect(countdown.map((cue) => cue.voiceClips), [
+        ['n.3'],
+        ['n.2'],
+        ['n.1'],
+        ['p.go'],
+      ]);
+      final go = countdown.last;
+      expect(
+        go.at + source.seconds('p.go', lang: lang),
+        lessThan(prep.seconds),
+      );
+      for (final reps in [1, 4]) {
+        final work = SessionPhase(
+          kind: PhaseKind.work,
+          seconds: reps * 3.0,
+          reps: reps,
+          rhythm: Rhythm.fromRepSeconds(3),
+          repCountTiming: RepCountTiming.beatStart,
+        );
+        final cues = script.cues(work, planSeconds: work.seconds);
+        final reminders = cues
+            .where((cue) => cue.voiceClips.contains('p.last_rep'))
+            .toList();
+        final beats = cues.where(
+          (cue) => cue.onBeat && !reminders.contains(cue),
+        );
+        expect(beats.map((cue) => cue.at), [
+          for (var rep = 0; rep < reps; rep++) rep * 3,
+        ]);
+        expect(beats.expand((cue) => cue.voiceClips), [
+          for (var rep = 1; rep <= reps; rep++) 'n.$rep',
+        ]);
+        expect(reminders, hasLength(reps == 1 ? 0 : 1));
+        if (reminders.isNotEmpty) {
+          final reminder = reminders.single;
+          expect(reminder.at, greaterThan(6));
+          expect(
+            reminder.at + source.seconds('p.last_rep', lang: lang),
+            lessThan(9),
+          );
+        }
+      }
+    }
+  });
+
+  test(
+    'short work beats omit prompts that cannot fit in either locale',
+    () async {
+      final rhythm = Rhythm.fromRepSeconds(.5);
+      final work = SessionPhase(
+        kind: PhaseKind.work,
+        seconds: 1.5,
+        reps: 3,
+        rhythm: rhythm,
+        repCountTiming: RepCountTiming.beatStart,
+      );
+      for (final lang in ['zh', 'en']) {
+        final source = await loadTrainerVoiceSource(language: lang, read: read);
+        final cues = buildCooldownTrainerScript(
+          source,
+          lang,
+        ).cues(work, planSeconds: 1.5).where((cue) => cue.onBeat).toList();
+        expect(cues.map((cue) => cue.at), [0, .5, 1]);
+        expect(cues.first.chimes, ['chime.start']);
+        expect(cues.first.voiceClips, ['n.1']);
+        expect(cues.last.voiceClips, ['n.3']);
+        expect(cues.expand((cue) => cue.voiceClips), isNot(contains('p.go')));
+        expect(
+          cues.expand((cue) => cue.voiceClips),
+          isNot(contains('p.last_rep')),
+        );
+        expect(
+          cues.every(
+            (cue) =>
+                source.total(cue.voiceClips, lang: lang) <= cue.speechWindow!,
+          ),
+          isTrue,
+        );
+      }
     },
   );
 

@@ -23,6 +23,12 @@ HIPLAB_MANIFEST = "assets/voice/manifest.json"
 HIPLAB_MANIFEST_SHA = "f797320fbf4114284405f079b8df9a4b915de19093e876643ccb99d5eb168564"
 RIGHT_ASSET = "assets/voice/zh/p.switch_right.m4a"
 RIGHT_SHA = "a9140aadf077366e931ccee5dc4f8c36af0673c3bc43e77ee72ef4665d07d20a"
+LAST_REP_KEY = "p.last_rep"
+LAST_REP_SOURCE = "7a52714455ca0f990f56796c2540b8a06d1c7293"
+LAST_REP_RECEIPTS = {
+    "zh": (8400, "88c6f280a96d428e1646cdb716b52f9b58a5f23aaa1f19d6f9ed78f955960c41", 882),
+    "en": (7463, "2d99fd6eeafc7ea0f63aa43886cd9f2159a27d8670f0ff1bde74a5167e954c6f", 766),
+}
 APP = Path(__file__).resolve().parents[2]
 DEST = APP / "assets/trainer_voice"
 
@@ -69,12 +75,19 @@ def verify():
     zh = {key: entry for (lang, key), entry in speech.items() if lang == "zh"}
     en = {key: entry for (lang, key), entry in speech.items() if lang == "en"}
     languages = ["zh", "en"] if en else ["zh"]
-    if len(zh) != 85 or pack["voice"]["languages"] != languages:
+    if len(zh) - (LAST_REP_KEY in zh) != 85 or pack["voice"]["languages"] != languages:
         raise ValueError("Unexpected speech inventory")
     right = zh["p.switch_right"]
     if (right["sha256"] != RIGHT_SHA or right["bytes"] != 7618
             or right["decodedMs"] != 789 or right["sourceCommit"] != HIPLAB_COMMIT):
         raise ValueError("Unexpected HipLab right-side recording")
+    if LAST_REP_KEY in zh or LAST_REP_KEY in en:
+        for lang, expected in LAST_REP_RECEIPTS.items():
+            entry = speech.get((lang, LAST_REP_KEY), {})
+            actual = (entry.get("bytes"), entry.get("sha256"), entry.get("decodedMs"))
+            if (actual != expected or entry.get("sourceProject") != "HipLab"
+                    or entry.get("sourceCommit") != LAST_REP_SOURCE):
+                raise ValueError(f"Unexpected HipLab last-repetition recording: {lang}")
     for line in pack["voice"]["lines"]:
         expected = {lang: speech[(lang, line["id"])]["decodedMs"]
                     for lang in languages if (lang, line["id"]) in speech}
@@ -83,14 +96,20 @@ def verify():
     if en:
         generated = manifest["englishSource"]
         spec = json.loads((APP / generated["textSpec"]).read_text("utf-8"))
-        if set(en) != set(spec["phrases"]) or generated["offline"] is not True:
+        generated_entries = {key: entry for key, entry in en.items() if key != LAST_REP_KEY}
+        if set(generated_entries) != set(spec["phrases"]) or generated["offline"] is not True:
             raise ValueError("Unexpected offline English vocabulary")
         for field in ["generator", "textSpec"]:
             path = (APP / generated[field]).resolve()
             if not path.is_relative_to((APP / "tools/trainer_voice").resolve()):
                 raise ValueError("English provenance escapes tool directory")
-            checked(path.read_bytes(), generated[field + "Sha256"], field)
-        for key, entry in en.items():
+            data = path.read_bytes()
+            expected = generated[field + "Sha256"]
+            if digest(data) != expected:
+                # Git can check these text sources out with CRLF on Windows.
+                data = data.replace(b"\r\n", b"\n")
+            checked(data, expected, field)
+        for key, entry in generated_entries.items():
             if entry["text"] != spec["phrases"][key]:
                 raise ValueError(f"English source text mismatch: {key}")
     print(json.dumps({"verifiedFiles": len(manifest["files"]),

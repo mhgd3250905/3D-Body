@@ -5,7 +5,7 @@ import 'package:ugk_coach/ugk_coach.dart' as coach;
 const flareAppId = 'flarelab';
 
 /// 用户 2026-11-10 批准，r2-v11 基线 248。
-/// Kept explicit so a future hot-update catalogue cannot expand product scope.
+/// Kept explicit so a hot-update catalogue cannot expand Coach scope.
 const flareAuthorizedActionIds = <String>{
   'abs-A',
   'abs-B',
@@ -267,11 +267,11 @@ const flareAuthorizedActionIds = <String>{
   't-vsit',
 };
 
-coach.CoachActionScopeManifest flareActionScope(coach.Catalog catalog) =>
-    coach.CoachActionScopeManifest.fromCatalogBytes(
-      appId: flareAppId,
-      catalogBytes: utf8.encode(jsonEncode(catalog.toJson())),
-      allowedActionIds: flareAuthorizedActionIds.where(
-        (id) => catalog[id] != null,
-      ),
-    );
+coach.CoachActionScopeManifest flareActionScope(
+  coach.Catalog catalog, {
+  Iterable<String> allowedActionIds = flareAuthorizedActionIds,
+}) => coach.CoachActionScopeManifest.fromCatalogBytes(
+  appId: flareAppId,
+  catalogBytes: utf8.encode(jsonEncode(catalog.toJson())),
+  allowedActionIds: allowedActionIds.where((id) => catalog[id] != null),
+);

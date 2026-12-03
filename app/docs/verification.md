@@ -1,5 +1,33 @@
 # App 验证记录
 
+<a id="android-counted-intro-outro-2126"></a>
+
+## Android 计次入拍与末次提醒开发包 2126（2026-12-03）
+
+- 计次组先播 3、2、1 和「开始」，第一拍正常报「一」，最后一拍保留数字。末次提醒只在上一拍有空且能及时播完时播放；单次组省略提醒。同侧连续分段延续计数，换边后重新倒数。计时和手动训练沿用原流程。
+- Flutter 组件测试经 Flare 的快进按钮跳过准备，验证「开始」期间计数圈留空，随后显示并报出「一」，未补播剩余倒数。另核对中英文单次、快速节拍、同侧分段和换边，含末拍是下一分段首拍的场景。ffmpeg 解码确认「开始」为中文 697 毫秒、英文 604 毫秒，「最后一次」为中文 882 毫秒、英文 766 毫秒。
+- APK 构建源码 `632c37a1c65754e3a02e35de1deae1377098422e`，四个 SDK 依赖锁定 `662fe077fd5d0e467a9e7274bed6f286bf3eb7b1`。Flutter 3.44.6 的 `flutter pub get --offline --enforce-lockfile` 和 `flutter analyze --no-pub` 通过。`flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 --reporter expanded` 验证 535 项通过、1 项按配置跳过。
+- 23:41:15 至 23:42:51（北京时间）执行 `flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=1.0.20 --build-number=126 --dart-define=POSEHUB_CATALOG_CHANNEL=dev --dart-define=FLARE_CHANNEL_TRACE=true --dart-define=FLARE_REP_TIMING_TRACE=true`，退出 0。APK v2 验签、ZIP 与 4 个 ELF64 库的 16 KiB 对齐通过。随包 r2-v40 目录及中英文 10 个语音文件的校验值与源码一致。[版本台账](version-ledger.md#android-counted-intro-outro-2126)
+- 按用户授权执行 `adb install -r`，同一真机由 2125 覆盖安装到 2126，首次安装时间保留。真机口播听感和节拍同步待验收。
+
+<a id="android-beat-voice-dev-2125"></a>
+
+## Android 拍首与末次口播开发包 2125（2026-12-03）
+
+- Flare 接入 SDK 的 3、2、1 倒数、起拍「开始」和末拍「最后一次」。同侧连续分段延续报数，换边后重新倒数和计次。计次组间至少 3 秒，音频租约将剩余播放期限传给原生音频输出，等待超过期限的口播丢弃。纯计时课仍走既有流程。
+- 复用 HipLab 已归档的中英文末次提示。两份录音及来源校验值已登记，ffmpeg 实际解码为中文 882 毫秒、英文 766 毫秒。空语音缓存用例核对两种语言都能读取随包末次提示。执行 `python tools/trainer/import_voice.py --check` 核对 184 个记录文件。
+- 构建源码为 `6e976e96e2d93021ad99439051b4c19bc22296ae`，四个 SDK 包固定为 `ccab066b11c10c7296f54768c8cf11456f8448eb`。Flutter 3.44.6 的 `flutter pub get --offline --enforce-lockfile` 和 `flutter analyze --no-pub` 通过，专项测试 44 项通过。宿主中断首次全量测试时已通过 192 项，随后在同一源码完整重跑 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 --reporter expanded`，533 项通过、1 项按配置跳过。
+- 23:02:41 至 23:04:53（北京时间）执行 `flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=1.0.20 --build-number=125 --dart-define=POSEHUB_CATALOG_CHANNEL=dev --dart-define=FLARE_CHANNEL_TRACE=true --dart-define=FLARE_REP_TIMING_TRACE=true`，退出 0。APK v2 签名、ZIP 与 4 个 ELF64 库的 16 KiB 对齐通过。包内 r2-v40 目录及中英文末次提示的 SHA-256 均与源码匹配。[版本台账](version-ledger.md#android-beat-voice-dev-2125)
+- 经用户确认，使用 `adb install -r` 将真机上的 2123 覆盖更新至 2125。安装成功，回读包名、版本及首次安装时间，原首次安装时间保留。真机训练、口播听感和节拍同步待验收。
+
+## Android 动作库热更新（2026-12-03）
+
+- Flare 接入 PoseHub SDK 的更新进度、失败重试和启用成功提示。已验证的目录和媒体配置一起切换，Flare 延续现有计划快照与续练记录。动作库保留随包 r2-v40 已开放的范围，接纳新目录中已获发布和训练许可、语义完整的新动作。AI 教练沿用既有动作范围。
+- 真实 r2-v44 目录的 SHA-256 为 `aebb8ff664054fe9e0247d76cdb070ab7dcfa9866be0f8be6b1bb843284a8317`，与当天 dev 指针一致。Flutter 组件测试在同一个动作库页面将目录从 r2-v40 切换到 r2-v44，原搜索输入保留，公共动作从 258 项增至 298 项。核对了 `h-supported-dumbbell-wrist-ulnar-deviation` 的搜索与部位筛选、`h-quadruped-palm-lift` 的搜索与详情、以及未变化的 258 项 Coach 范围。测试读取本机固定的目录和语义文件，未连接手机或播放视频。
+- Flutter 3.44.6 在构建起点 `fa227b600760da17973c3776bd51b322e6489a98` 以 `flutter pub get --enforce-lockfile` 核对 SDK 固定版本，`flutter analyze --no-pub` 无问题。执行 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 --reporter expanded`，77 个套件合计 530 项通过、1 项按配置跳过。启动组件测试核对 Flare 橙色进度、校验失败后保留旧目录、重试后显示目录版本与数量、关闭提示后仍为原页面。
+- 21:03:29 至 21:07:06（北京时间）执行 `flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=1.0.20 --build-number=124 --dart-define=POSEHUB_CATALOG_CHANNEL=dev --dart-define=FLARE_CHANNEL_TRACE=true`，退出 0。Flutter 在构建时规范化了锁文件内相同 SDK SHA 的引号，构建树由 `01427bfeda8020d2f288ec4ab04452f60533bd69` 记录。APK 仅含 arm64-v8a，APK v2 签名、ZIP 和 4 个 ELF 库的 16 KiB 对齐通过。随包 r2-v40 目录有 300 条记录、6,331,805 字节，SHA-256 为 `46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172`。[包身份与校验值](version-ledger.md#android-catalog-dev-2124)
+- 真机覆盖安装、下载真实展示素材、二次离线打开及视频播放待验证。
+
 ## Android 拍首计次与准备倒数（2026-12-02）
 
 - 出包源码为 `8d4d1f105219d6de7e1caacbdf33a15c75e65e09`，四个 SDK 包统一锁定 `a95438159157d2a6206201e37a51f46a19341670`。Flutter 3.44.6 的 `flutter pub get --enforce-lockfile` 和 `flutter analyze --no-pub` 通过。stable 配置下覆盖 77 个 Flutter 测试套件，530 项通过、1 项按配置跳过。首次运行中因虚拟机内存不足未加载的套件单独重跑通过。

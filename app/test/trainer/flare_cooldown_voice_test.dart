@@ -58,17 +58,18 @@ void main() {
               script.cues(p, planSeconds: seconds);
           final works = phases.where((p) => p.isWork);
           void expectCountIn(sdk.SessionPhase phase) {
-            final countIn = cues(phase).where((cue) => cue.onBeat);
-            expect(countIn.map((cue) => cue.at), [
-              phase.seconds - 3,
-              phase.seconds - 2,
-              phase.seconds - 1,
-            ]);
+            final countIn = cues(phase).where((cue) => cue.onBeat).toList();
             expect(countIn.map((cue) => cue.clips), [
-              [],
               ['chime.tick', 'n.3'],
               ['chime.tick', 'n.2'],
+              ['chime.tick', 'n.1'],
+              ['p.go'],
             ]);
+            final go = countIn.last;
+            for (var i = 0; i < 3; i++) {
+              expect(countIn[i].at, closeTo(go.at - (3 - i), 1e-9));
+            }
+            expect(go.at + script.len(go.clips), lessThan(phase.seconds));
           }
 
           String keyOf(sdk.SessionPhase p) =>
@@ -93,7 +94,7 @@ void main() {
               if (phase.kind == sdk.PhaseKind.roundRest)
                 'supplemental.cooldown.round.${phase.round}',
               intro,
-              if (startsOnBeat) ...['n.3', 'n.2'],
+              if (startsOnBeat) ...['n.3', 'n.2', 'n.1', 'p.go'],
             ], reason: '${plan.id}: $intro');
             if (startsOnBeat) {
               expectCountIn(phase);
@@ -129,20 +130,33 @@ void main() {
           }
           for (final phase in works.where((phase) => phase.startsRepsOnBeat)) {
             final scheduled = cues(phase);
-            final beats = scheduled.where((cue) => cue.onBeat).toList();
+            final reminders = scheduled.where(
+              (cue) => cue.voiceClips.contains('p.last_rep'),
+            );
+            final beats = scheduled
+                .where((cue) => cue.onBeat && !reminders.contains(cue))
+                .toList();
             expect(beats.map((cue) => cue.at), [
               for (var rep = 0; rep < phase.reps!; rep++)
                 rep * phase.repBeatSeconds,
             ], reason: '${plan.id}: ${phase.exerciseId}');
             expect(beats.map((cue) => cue.voiceClips), [
-              for (var rep = 1; rep <= phase.reps!; rep++) ['n.$rep'],
+              for (var rep = 1; rep <= phase.reps!; rep++)
+                ['n.${phase.repCountOffset + rep}'],
             ]);
-            expect(beats.first.chimes, ['chime.start']);
+            if (phase.endsCountedSet && beats.length > 1) {
+              for (final reminder in reminders) {
+                expect(reminder.at, greaterThan(beats[beats.length - 2].at));
+                expect(
+                  reminder.at + script.len(reminder.voiceClips),
+                  lessThan(beats.last.at),
+                );
+              }
+            }
+            if (phase.repCountOffset == 0) {
+              expect(beats.first.chimes, ['chime.start']);
+            }
             expect(beats.every((cue) => !cue.atWorkEnd), isTrue);
-            expect(
-              scheduled.expand((cue) => cue.voiceClips),
-              isNot(contains(source.call(sdk.VoiceCall.go))),
-            );
             expect(
               phase.seconds - beats.last.at,
               closeTo(phase.repBeatSeconds, 1e-9),
@@ -175,7 +189,7 @@ void main() {
             final scheduled = cues(phase);
             final label = 'supplemental.side.${phase.side!.name}';
             if (phase.startsRepsOnBeat) {
-              expect(scheduled.first.voiceClips, ['n.1']);
+              expect(scheduled.first.onBeat, isTrue);
               final side = scheduled.singleWhere(
                 (cue) => cue.voiceClips.contains(label),
               );
