@@ -1,5 +1,15 @@
 # App 验证记录
 
+<a id="android-counted-intro-outro-2126"></a>
+
+## Android 计次入拍与末次提醒开发包 2126（2026-12-03）
+
+- 计次组先播 3、2、1 和「开始」，第一拍正常报「一」，最后一拍保留数字。末次提醒只在上一拍有空且能及时播完时播放；单次组省略提醒。同侧连续分段延续计数，换边后重新倒数。计时和手动训练沿用原流程。
+- Flutter 组件测试经 Flare 的快进按钮跳过准备，验证「开始」期间计数圈留空，随后显示并报出「一」，未补播剩余倒数。另核对中英文单次、快速节拍、同侧分段和换边，含末拍是下一分段首拍的场景。ffmpeg 解码确认「开始」为中文 697 毫秒、英文 604 毫秒，「最后一次」为中文 882 毫秒、英文 766 毫秒。
+- APK 构建源码 `632c37a1c65754e3a02e35de1deae1377098422e`，四个 SDK 依赖锁定 `662fe077fd5d0e467a9e7274bed6f286bf3eb7b1`。Flutter 3.44.6 的 `flutter pub get --offline --enforce-lockfile` 和 `flutter analyze --no-pub` 通过。`flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 --reporter expanded` 验证 535 项通过、1 项按配置跳过。
+- 23:41:15 至 23:42:51（北京时间）执行 `flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=1.0.20 --build-number=126 --dart-define=POSEHUB_CATALOG_CHANNEL=dev --dart-define=FLARE_CHANNEL_TRACE=true --dart-define=FLARE_REP_TIMING_TRACE=true`，退出 0。APK v2 验签、ZIP 与 4 个 ELF64 库的 16 KiB 对齐通过。随包 r2-v40 目录及中英文 10 个语音文件的校验值与源码一致。[版本台账](version-ledger.md#android-counted-intro-outro-2126)
+- 按用户授权执行 `adb install -r`，同一真机由 2125 覆盖安装到 2126，首次安装时间保留。真机口播听感和节拍同步待验收。
+
 <a id="android-beat-voice-dev-2125"></a>
 
 ## Android 拍首与末次口播开发包 2125（2026-12-03）
