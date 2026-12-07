@@ -215,6 +215,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumUnavailable => 'The store is unavailable. Try again.';
 
   @override
+  String get premiumInviteEntry => 'Enter an invite code';
+
+  @override
+  String get premiumInviteRedeem => 'Redeem';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'Invitation trial · Expires $date';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'Free access ends automatically and does not renew.';
+
+  @override
+  String get premiumInviteInvalid => 'This invitation code could not be used.';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'You already redeemed this invitation code.';
+
+  @override
+  String get premiumInvitePending =>
+      'Your invitation is being processed. Try the same code again shortly.';
+
+  @override
+  String get premiumInviteRateLimited => 'Too many attempts. Try again later.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'Invitation redemption is currently unavailable. Try again later.';
+
+  @override
   String get premiumRestoreEmpty => 'No active subscription was found.';
 
   @override

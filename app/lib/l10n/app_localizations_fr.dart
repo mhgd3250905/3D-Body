@@ -217,6 +217,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get premiumUnavailable => 'La boutique est indisponible. Réessayez.';
 
   @override
+  String get premiumInviteEntry => 'Saisir un code d’invitation';
+
+  @override
+  String get premiumInviteRedeem => 'Utiliser le code';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'Essai sur invitation · Expire le $date';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'L’accès gratuit prend fin automatiquement et ne se renouvelle pas.';
+
+  @override
+  String get premiumInviteInvalid =>
+      'Ce code d’invitation n’a pas pu être utilisé.';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'Vous avez déjà utilisé ce code d’invitation.';
+
+  @override
+  String get premiumInvitePending =>
+      'Votre invitation est en cours de traitement. Réessayez dans un instant avec le même code.';
+
+  @override
+  String get premiumInviteRateLimited =>
+      'Trop de tentatives. Réessayez plus tard.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'L’utilisation des codes d’invitation est temporairement indisponible. Réessayez plus tard.';
+
+  @override
   String get premiumRestoreEmpty => 'Aucun abonnement actif n’a été trouvé.';
 
   @override

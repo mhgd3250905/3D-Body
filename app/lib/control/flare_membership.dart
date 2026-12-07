@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../data/local_state_storage.dart';
+import 'flare_invites.dart';
 
 enum MembershipTerm { monthly, annual }
 
@@ -26,13 +27,31 @@ class MembershipOffer {
 }
 
 class MembershipSnapshot {
-  const MembershipSnapshot(this.appUserId, this.expiresAt);
+  const MembershipSnapshot(
+    this.appUserId,
+    this.expiresAt, {
+    this.promotional = false,
+    this.inviteExpiresAt,
+  });
 
   final String appUserId;
   final DateTime? expiresAt;
+  final bool promotional;
+  final DateTime? inviteExpiresAt;
 
   bool isActiveAt(DateTime time) =>
       appUserId.isNotEmpty && (expiresAt?.isAfter(time) ?? false);
+
+  MembershipSnapshot withInviteExpiry(DateTime end) {
+    final current = expiresAt;
+    final expires = current != null && current.isBefore(end) ? current : end;
+    return MembershipSnapshot(
+      appUserId,
+      expires,
+      promotional: promotional,
+      inviteExpiresAt: expires,
+    );
+  }
 }
 
 abstract interface class MembershipStore {
@@ -44,8 +63,12 @@ abstract interface class MembershipStore {
 
 /// One lifetime owner for subscription operations and the current RC identity.
 class FlareMembership extends ChangeNotifier {
-  FlareMembership(this._store, {DateTime Function()? now, this._offerStorage})
-    : _now = now ?? DateTime.now;
+  FlareMembership(
+    this._store, {
+    DateTime Function()? now,
+    this._offerStorage,
+    this._invites,
+  }) : _now = now ?? DateTime.now;
 
   /// US reference prices, matching the StoreKit configuration. The store
   /// supplies the actual localized prices and trial eligibility before purchase.
@@ -70,6 +93,7 @@ class FlareMembership extends ChangeNotifier {
   final MembershipStore _store;
   final DateTime Function() _now;
   final LocalStateStorage? _offerStorage;
+  final MembershipInvites? _invites;
   List<MembershipOffer>? _cachedOffers;
   Future<List<MembershipOffer>>? _offersRequest;
   MembershipSnapshot? _snapshot;
@@ -83,6 +107,9 @@ class FlareMembership extends ChangeNotifier {
   List<MembershipOffer> get fallbackOffers => referenceOffers;
   bool get isPremium => _snapshot?.isActiveAt(_now()) ?? false;
   String? get activeAppUserId => isPremium ? _snapshot?.appUserId : null;
+  bool get canRedeemInvite => _invites != null;
+  DateTime? get inviteExpiresAt =>
+      isPremium ? _snapshot?.inviteExpiresAt : null;
 
   Future<List<MembershipOffer>> offers() => _offersRequest ??= _loadOffers()
       .whenComplete(() => _offersRequest = null);
@@ -174,7 +201,7 @@ class FlareMembership extends ChangeNotifier {
   Future<bool> _load() async {
     final generation = _generation;
     try {
-      final snapshot = await _store.refresh();
+      final snapshot = await _withInviteStatus(await _store.refresh());
       if (generation == _generation) _publish(snapshot);
     } on Exception {
       if (generation == _generation) _publish(null);
@@ -187,6 +214,76 @@ class FlareMembership extends ChangeNotifier {
 
   Future<bool> restore() => _transact(_store.restore);
 
+  Future<InviteResult> redeemInvite(String code) async {
+    final invites = _invites;
+    if (invites == null || _disposed || _busy) return InviteResult.unavailable;
+    final input = code.trim();
+    if (input.isEmpty) return InviteResult.invalid;
+
+    var outcome = InviteResult.unavailable;
+    try {
+      await _transact(() async {
+        final before = await _store.refresh();
+        if (before.isActiveAt(_now()) && !before.promotional) {
+          outcome = InviteResult.alreadyMember;
+          return before;
+        }
+        if (before.appUserId.isEmpty) return before;
+        final reply = await invites.redeem(before.appUserId, input);
+        outcome = reply.result;
+        if (outcome == InviteResult.alreadyMember ||
+            outcome == InviteResult.activeInvite) {
+          return _store.refresh();
+        }
+        final end = reply.expiresAt;
+        if (outcome != InviteResult.active || end == null) return before;
+        if (!end.isAfter(_now())) {
+          outcome = InviteResult.unavailable;
+          return before;
+        }
+
+        outcome = InviteResult.pending;
+        final after = await _store.refresh();
+        if (after.appUserId != before.appUserId || !after.isActiveAt(_now())) {
+          return after;
+        }
+        outcome = InviteResult.active;
+        return after.promotional ? after.withInviteExpiry(end) : after;
+      });
+    } on Exception {
+      // A successful grant can precede RevenueCat's refreshed client snapshot.
+    }
+    return outcome;
+  }
+
+  Future<MembershipSnapshot> _withInviteStatus(
+    MembershipSnapshot snapshot,
+  ) async {
+    final invites = _invites;
+    if (invites == null ||
+        !snapshot.promotional ||
+        snapshot.inviteExpiresAt != null ||
+        !snapshot.isActiveAt(_now())) {
+      return snapshot;
+    }
+    final previous = _snapshot;
+    final status = await invites.status(snapshot.appUserId);
+    final end = status.expiresAt;
+    if (status.result == InviteResult.active &&
+        end != null &&
+        end.isAfter(_now())) {
+      return snapshot.withInviteExpiry(end);
+    }
+    final previousEnd = previous?.inviteExpiresAt;
+    if (status.result == InviteResult.unavailable &&
+        previous?.appUserId == snapshot.appUserId &&
+        previousEnd != null &&
+        previousEnd.isAfter(_now())) {
+      return snapshot.withInviteExpiry(previousEnd);
+    }
+    return snapshot;
+  }
+
   Future<bool> _transact(Future<MembershipSnapshot?> Function() action) async {
     if (_busy || _disposed) return false;
     _busy = true;
@@ -194,7 +291,10 @@ class FlareMembership extends ChangeNotifier {
     notifyListeners();
     try {
       final snapshot = await action();
-      if (generation == _generation && snapshot != null) _publish(snapshot);
+      if (generation == _generation && snapshot != null) {
+        final resolved = await _withInviteStatus(snapshot);
+        if (generation == _generation) _publish(resolved);
+      }
       return isPremium;
     } finally {
       _busy = false;
@@ -225,6 +325,7 @@ class FlareMembership extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _expiryTimer?.cancel();
+    _invites?.close();
     super.dispose();
   }
 }

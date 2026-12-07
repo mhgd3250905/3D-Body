@@ -217,6 +217,41 @@ class AppLocalizationsRu extends AppLocalizations {
   String get premiumUnavailable => 'Магазин недоступен. Попробуйте ещё раз.';
 
   @override
+  String get premiumInviteEntry => 'Введите код приглашения';
+
+  @override
+  String get premiumInviteRedeem => 'Активировать';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'Пробный доступ по приглашению · Истекает $date';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'Бесплатный доступ прекращается автоматически и не продлевается.';
+
+  @override
+  String get premiumInviteInvalid =>
+      'Не удалось использовать этот код приглашения.';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'Вы уже активировали этот код приглашения.';
+
+  @override
+  String get premiumInvitePending =>
+      'Ваше приглашение обрабатывается. Через некоторое время попробуйте ввести тот же код снова.';
+
+  @override
+  String get premiumInviteRateLimited =>
+      'Слишком много попыток. Повторите попытку позже.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'Активация кодов приглашения временно недоступна. Повторите попытку позже.';
+
+  @override
   String get premiumRestoreEmpty => 'Активная подписка не найдена.';
 
   @override

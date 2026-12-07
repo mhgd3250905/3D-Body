@@ -1,5 +1,20 @@
 # App 验证记录
 
+## Flare 邀请试用（2026-12-07）
+
+北京时间约 11:58，Flutter 3.44.6 的依赖锁定校验、14 种语言生成及 `flutter analyze --no-pub` 通过。以下专项测试共 12 项通过。
+
+```powershell
+flutter pub get --enforce-lockfile
+flutter gen-l10n
+flutter analyze --no-pub
+flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 --reporter expanded test/domain/flare_invite_gateway_test.dart test/domain/membership_gateway_test.dart test/domain/flare_membership_offers_test.dart test/ui/flare_membership_flow_test.dart
+```
+
+模拟验收覆盖 Android release 与 iOS debug 的入口条件、iOS 非 debug 与 Web 隐藏、匿名身份的请求格式、同码重试后的会员刷新、到期日、已有订阅时跳过兑换，以及从设置打开已生效的会员详情。现有的离线价格、订阅和训练预览测试同时通过。
+
+隔离 RevenueCat 项目、远程测试 Worker 与 D1 待授权联调。下一轮用隔离 SDK Key 验证无账号兑换、重开 App 仍能回读到期日、失效后锁回会员功能，核对已有会员兑换前后剩余名额，以及网关对邀请 30 次、付费 50 次的 UTC 日限额。Android 与 iOS 的实际构建和设备验证仍待执行。
+
 <a id="android-counted-intro-outro-2126"></a>
 
 ## Android 计次入拍与末次提醒开发包 2126（2026-12-03）

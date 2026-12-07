@@ -215,6 +215,40 @@ class AppLocalizationsId extends AppLocalizations {
   String get premiumUnavailable => 'Toko tidak tersedia. Coba lagi.';
 
   @override
+  String get premiumInviteEntry => 'Masukkan kode undangan';
+
+  @override
+  String get premiumInviteRedeem => 'Tukarkan';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'Uji coba lewat undangan · Berakhir pada $date';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'Akses gratis berakhir secara otomatis dan tidak diperpanjang.';
+
+  @override
+  String get premiumInviteInvalid => 'Kode undangan ini tidak dapat digunakan.';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'Kamu sudah menukarkan kode undangan ini.';
+
+  @override
+  String get premiumInvitePending =>
+      'Undanganmu sedang diproses. Coba lagi dengan kode yang sama sebentar lagi.';
+
+  @override
+  String get premiumInviteRateLimited =>
+      'Terlalu banyak percobaan. Coba lagi nanti.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'Penukaran kode undangan sedang tidak tersedia. Coba lagi nanti.';
+
+  @override
   String get premiumRestoreEmpty => 'Tidak ditemukan langganan aktif.';
 
   @override

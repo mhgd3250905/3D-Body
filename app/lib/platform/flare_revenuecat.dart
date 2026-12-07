@@ -31,6 +31,7 @@ class FlareRevenueCat implements MembershipStore {
     return MembershipSnapshot(
       uid,
       expiration == null ? null : DateTime.tryParse(expiration),
+      promotional: entitlement?.store == rc.Store.promotional,
     );
   }
 

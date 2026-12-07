@@ -30,6 +30,8 @@ Android 会员测试 APK 和 Google Play 正式 AAB 在构建时都需要注入 
 
 交付前核对 `dev.mhgd.flare`、实际版本号、签名、计费配置已编入以及商店套餐能否加载。用 Play 上传证书验签正式 AAB。设备包覆盖安装使用与设备现有包相同的签名。会员页的参考价格与从 Google Play 成功加载的价格分别核验。各包的证据和适用范围见 [Android 验证记录](docs/verification.md#android-billing-release)。
 
+邀请码使用免费、到期自动结束。Android 构建使用 `FLARE_INVITE_GATEWAY_URL` 或沿用 `FLARE_AI_GATEWAY_URL` 中的 HTTPS Worker。iOS 只在 debug 构建显式配置 `FLARE_INVITE_GATEWAY_URL` 时显示入口，TestFlight 和正式包隐藏。隔离联调时，两项 Worker 地址都指向测试 Worker，RevenueCat 的公开 SDK Key 使用隔离测试项目对应平台的 Key。管理密钥和服务端密钥只配置在 Worker。
+
 <a id="ai-coach"></a>
 
 ## AI 定制（共享 SDK Chat）

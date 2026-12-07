@@ -219,6 +219,41 @@ class AppLocalizationsEs extends AppLocalizations {
       'La tienda no está disponible. Inténtalo de nuevo.';
 
   @override
+  String get premiumInviteEntry => 'Introduce un código de invitación';
+
+  @override
+  String get premiumInviteRedeem => 'Canjear';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'Prueba por invitación · Vence el $date';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'El acceso gratuito termina automáticamente y no se renueva.';
+
+  @override
+  String get premiumInviteInvalid =>
+      'No se pudo usar este código de invitación.';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'Ya has canjeado este código de invitación.';
+
+  @override
+  String get premiumInvitePending =>
+      'Tu invitación se está procesando. Vuelve a intentarlo en breve con el mismo código.';
+
+  @override
+  String get premiumInviteRateLimited =>
+      'Demasiados intentos. Inténtalo más tarde.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'El canje de códigos de invitación no está disponible en este momento. Inténtalo más tarde.';
+
+  @override
   String get premiumRestoreEmpty =>
       'No se ha encontrado ninguna suscripción activa.';
 

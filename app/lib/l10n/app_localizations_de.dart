@@ -217,6 +217,41 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Store ist nicht erreichbar. Versuche es erneut.';
 
   @override
+  String get premiumInviteEntry => 'Einladungscode eingeben';
+
+  @override
+  String get premiumInviteRedeem => 'Einlösen';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'Testzugang per Einladung · Läuft am $date ab';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'Der kostenlose Zugang endet automatisch und verlängert sich nicht.';
+
+  @override
+  String get premiumInviteInvalid =>
+      'Dieser Einladungscode konnte nicht eingelöst werden.';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'Du hast diesen Einladungscode bereits eingelöst.';
+
+  @override
+  String get premiumInvitePending =>
+      'Deine Einladung wird verarbeitet. Versuche es in Kürze mit demselben Code erneut.';
+
+  @override
+  String get premiumInviteRateLimited =>
+      'Zu viele Versuche. Versuche es später erneut.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'Einladungscodes können derzeit nicht eingelöst werden. Versuche es später erneut.';
+
+  @override
   String get premiumRestoreEmpty => 'Kein aktives Abo gefunden.';
 
   @override

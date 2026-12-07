@@ -1,3 +1,4 @@
+import 'package:flare/control/flare_invites.dart';
 import 'package:flare/control/flare_membership.dart';
 import 'package:flare/control/learning_store.dart';
 import 'package:flare/data/flare_shared_library.dart';
@@ -16,6 +17,7 @@ import '../domain/fixtures.dart';
 import 'flow_regressions_test.dart' as helpers;
 
 class _TestStore implements MembershipStore {
+  MembershipSnapshot snapshot = const MembershipSnapshot('tester', null);
   MembershipTerm? purchased;
   bool offline = false;
   int offerRequests = 0;
@@ -45,8 +47,7 @@ class _TestStore implements MembershipStore {
   }
 
   @override
-  Future<MembershipSnapshot> refresh() async =>
-      const MembershipSnapshot('tester', null);
+  Future<MembershipSnapshot> refresh() async => snapshot;
 
   @override
   Future<MembershipSnapshot> purchase(MembershipTerm term) async {
@@ -57,6 +58,36 @@ class _TestStore implements MembershipStore {
   @override
   Future<MembershipSnapshot> restore() async =>
       MembershipSnapshot('tester', DateTime.now().add(const Duration(days: 1)));
+}
+
+class _TestInvites implements MembershipInvites {
+  _TestInvites(this.store);
+
+  final _TestStore store;
+  final expires = DateTime.now().toUtc().add(const Duration(days: 3));
+  final redeemed = <(String, String)>[];
+  bool publishOnRetry = false;
+
+  @override
+  Future<InviteReply> redeem(String appUserId, String code) async {
+    redeemed.add((appUserId, code));
+    if (publishOnRetry && redeemed.length == 1) {
+      return (result: InviteResult.pending, expiresAt: null);
+    }
+    store.snapshot = MembershipSnapshot(
+      appUserId,
+      expires.add(const Duration(minutes: 1)),
+      promotional: true,
+    );
+    return (result: InviteResult.active, expiresAt: expires);
+  }
+
+  @override
+  Future<InviteReply> status(String appUserId) async =>
+      (result: InviteResult.active, expiresAt: expires);
+
+  @override
+  void close() {}
 }
 
 void _withBottomSystemInset(WidgetTester tester) {
@@ -92,6 +123,131 @@ void main() {
   final previousShared = FlareShared.current;
   setUpAll(() async => FlareShared.current = await FlareShared.load());
   tearDownAll(() => FlareShared.current = previousShared);
+
+  testWidgets(
+    'invite retry activates membership details for the same identity',
+    (tester) async {
+      await helpers.phoneSize(tester);
+      final store = _TestStore();
+      final invites = _TestInvites(store)..publishOnRetry = true;
+      final membership = FlareMembership(store, invites: invites);
+      await tester.pumpWidget(
+        helpers.testApp(
+          FlareMembershipPage(
+            membership: membership,
+            catalog: loadCatalogFixture(includeFlarePlans: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      const code = 'ABCD-EFGH-JKMN-PQRS';
+      await helpers.tapVisible(
+        tester,
+        find.byKey(const ValueKey('premium-invite-entry')),
+      );
+      await tester.pumpAndSettle();
+      final input = find.byKey(const ValueKey('premium-invite-code'));
+      final submit = find.byKey(const ValueKey('premium-invite-redeem'));
+      await tester.enterText(input, code);
+      await tester.pump();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('稍后用同一个'), findsOneWidget);
+      expect(membership.isPremium, isFalse);
+
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(input, findsNothing);
+      expect(find.textContaining('邀请试用 ·'), findsOneWidget);
+      expect(find.byKey(const ValueKey('premium-subscribe')), findsNothing);
+      expect(invites.redeemed, [('tester', code), ('tester', code)]);
+      expect(membership.activeAppUserId, 'tester');
+      expect(membership.inviteExpiresAt, invites.expires);
+      expect(store.purchased, isNull);
+      helpers.assertNoFlutterError(tester);
+      await tester.pumpWidget(const SizedBox());
+      membership.dispose();
+    },
+  );
+
+  test('an existing store subscription skips the redemption request', () async {
+    final store = _TestStore()
+      ..snapshot = MembershipSnapshot(
+        'tester',
+        DateTime.now().add(const Duration(days: 1)),
+      );
+    final invites = _TestInvites(store);
+    final membership = FlareMembership(store, invites: invites);
+    addTearDown(membership.dispose);
+
+    expect(
+      await membership.redeemInvite('ABCD-EFGH-JKMN-PQRS'),
+      InviteResult.alreadyMember,
+    );
+    expect(invites.redeemed, isEmpty);
+    expect(membership.isPremium, isTrue);
+    expect(membership.inviteExpiresAt, isNull);
+  });
+
+  testWidgets('active invite opens membership details from settings', (
+    tester,
+  ) async {
+    await helpers.phoneSize(tester);
+    final catalog = loadCatalogFixture(includeFlarePlans: true);
+    final store = LearningStore(
+      catalog: catalog,
+      storage: helpers.MemoryStateStorage(),
+    );
+    await store.initialize();
+    await store.acknowledgeSafety();
+    final scene = SceneController(commandSink: (_) {});
+    final purchases = _TestStore();
+    final invites = _TestInvites(purchases);
+    purchases.snapshot = MembershipSnapshot(
+      'tester',
+      invites.expires,
+      promotional: true,
+    );
+    final membership = FlareMembership(purchases, invites: invites);
+    addTearDown(store.dispose);
+    addTearDown(scene.dispose);
+    try {
+      await membership.refresh();
+      await tester.pumpWidget(
+        helpers.testApp(
+          FlareShell(
+            catalog: catalog,
+            store: store,
+            sceneController: scene,
+            membership: membership,
+            enableScene: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('home-menu-chip')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('more-settings')));
+      await tester.pumpAndSettle();
+      await helpers.tapVisible(
+        tester,
+        find.byKey(const ValueKey('settings-membership')),
+      );
+      await tester.pumpAndSettle();
+      final details = find.byType(FlareMembershipPage);
+      expect(details, findsOneWidget);
+      expect(
+        find.descendant(of: details, matching: find.textContaining('邀请试用 ·')),
+        findsOneWidget,
+      );
+      expect(invites.redeemed, isEmpty);
+      helpers.assertNoFlutterError(tester);
+    } finally {
+      await tester.pumpWidget(const SizedBox());
+      membership.dispose();
+    }
+  });
 
   testWidgets('offline prices stay visible and subscribe retries the store', (
     tester,

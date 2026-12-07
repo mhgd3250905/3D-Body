@@ -216,6 +216,41 @@ class AppLocalizationsPt extends AppLocalizations {
   String get premiumUnavailable => 'A loja está indisponível. Tente novamente.';
 
   @override
+  String get premiumInviteEntry => 'Insira um código de convite';
+
+  @override
+  String get premiumInviteRedeem => 'Resgatar';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'Teste por convite · Expira em $date';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'O acesso gratuito termina automaticamente e não é renovado.';
+
+  @override
+  String get premiumInviteInvalid =>
+      'Não foi possível usar este código de convite.';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'Você já resgatou este código de convite.';
+
+  @override
+  String get premiumInvitePending =>
+      'Seu convite está sendo processado. Em instantes, tente novamente com o mesmo código.';
+
+  @override
+  String get premiumInviteRateLimited =>
+      'Muitas tentativas. Tente novamente mais tarde.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'O resgate de códigos de convite está indisponível no momento. Tente novamente mais tarde.';
+
+  @override
   String get premiumRestoreEmpty => 'Nenhuma assinatura ativa foi encontrada.';
 
   @override

@@ -469,6 +469,60 @@ abstract class AppLocalizations {
   /// **'暂时无法连接商店，请重试。'**
   String get premiumUnavailable;
 
+  /// No description provided for @premiumInviteEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入邀请码'**
+  String get premiumInviteEntry;
+
+  /// No description provided for @premiumInviteRedeem.
+  ///
+  /// In zh, this message translates to:
+  /// **'兑换'**
+  String get premiumInviteRedeem;
+
+  /// No description provided for @premiumInviteActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'邀请试用 · {date} 到期'**
+  String premiumInviteActive(String date);
+
+  /// No description provided for @premiumInviteFree.
+  ///
+  /// In zh, this message translates to:
+  /// **'免费使用资格到期后自动结束，不会续订。'**
+  String get premiumInviteFree;
+
+  /// No description provided for @premiumInviteInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'此邀请码无法使用。'**
+  String get premiumInviteInvalid;
+
+  /// No description provided for @premiumInviteAlreadyUsed.
+  ///
+  /// In zh, this message translates to:
+  /// **'你已兑换过此邀请码。'**
+  String get premiumInviteAlreadyUsed;
+
+  /// No description provided for @premiumInvitePending.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在处理你的邀请，请稍后用同一个邀请码重试。'**
+  String get premiumInvitePending;
+
+  /// No description provided for @premiumInviteRateLimited.
+  ///
+  /// In zh, this message translates to:
+  /// **'尝试次数过多，请稍后再试。'**
+  String get premiumInviteRateLimited;
+
+  /// No description provided for @premiumInviteUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法兑换邀请码，请稍后再试。'**
+  String get premiumInviteUnavailable;
+
   /// No description provided for @premiumRestoreEmpty.
   ///
   /// In zh, this message translates to:

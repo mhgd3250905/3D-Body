@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../control/flare_invites.dart';
 import '../control/flare_membership.dart';
 import '../data/catalog.dart';
 import 'components.dart';
@@ -44,6 +45,18 @@ void showMembershipMessage(BuildContext context, String message) =>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+
+String flareMembershipStatus(BuildContext context, FlareMembership membership) {
+  final s = context.strings;
+  final inviteEnd = membership.inviteExpiresAt;
+  if (inviteEnd != null) {
+    final date = MaterialLocalizations.of(
+      context,
+    ).formatMediumDate(inviteEnd.toLocal());
+    return s.premiumInviteActive(date);
+  }
+  return membership.isPremium ? s.premiumActive : s.premiumInactive;
+}
 
 Future<void> manageFlareSubscription(BuildContext context) =>
     openMembershipLink(
@@ -406,6 +419,44 @@ class _FlareMembershipPageState extends State<FlareMembershipPage> {
           body: ListenableBuilder(
             listenable: widget.membership,
             builder: (context, _) {
+              if (widget.membership.isPremium) {
+                return ListView(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    16,
+                    flareNavInset(context),
+                    16,
+                    8,
+                  ),
+                  children: [
+                    _PremiumHero(widget.catalog),
+                    const SizedBox(height: 16),
+                    FlareListGroup(
+                      children: [
+                        FlareListRow(
+                          leading: const FlareRowIcon(
+                            Icons.workspace_premium_outlined,
+                          ),
+                          title: s.premiumStatus,
+                          subtitle: flareMembershipStatus(
+                            context,
+                            widget.membership,
+                          ),
+                        ),
+                        if (widget.membership.inviteExpiresAt == null)
+                          FlareListRow(
+                            leading: const FlareRowIcon(
+                              Icons.receipt_long_outlined,
+                            ),
+                            title: s.premiumManage,
+                            onTap: () => manageFlareSubscription(context),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const _PremiumBenefits(),
+                  ],
+                );
+              }
               final offers = {
                 for (final offer in widget.membership.fallbackOffers)
                   offer.term: offer,
@@ -453,6 +504,18 @@ class _FlareMembershipPageState extends State<FlareMembershipPage> {
                 ),
                 children: [
                   _PremiumHero(widget.catalog),
+                  if (widget.membership.canRedeemInvite)
+                    TextButton(
+                      key: const ValueKey('premium-invite-entry'),
+                      onPressed: widget.membership.busy
+                          ? null
+                          : () => showDialog<void>(
+                              context: context,
+                              builder: (_) =>
+                                  _InviteCodeDialog(widget.membership),
+                            ),
+                      child: Text(s.premiumInviteEntry),
+                    ),
                   const SizedBox(height: 16),
                   const _PremiumBenefits(),
                   const SizedBox(height: 16),
@@ -561,6 +624,113 @@ class _FlareMembershipPageState extends State<FlareMembershipPage> {
     onPressed: action,
     child: Text(label),
   );
+}
+
+class _InviteCodeDialog extends StatefulWidget {
+  const _InviteCodeDialog(this.membership);
+
+  final FlareMembership membership;
+
+  @override
+  State<_InviteCodeDialog> createState() => _InviteCodeDialogState();
+}
+
+class _InviteCodeDialogState extends State<_InviteCodeDialog> {
+  final _code = TextEditingController();
+  bool _submitting = false;
+  InviteResult? _result;
+
+  bool get _canSubmit => !_submitting && _code.text.trim().isNotEmpty;
+
+  Future<void> _redeem() async {
+    if (!_canSubmit) return;
+    setState(() {
+      _submitting = true;
+      _result = null;
+    });
+    final result = await widget.membership.redeemInvite(_code.text);
+    if (!mounted) return;
+    if (widget.membership.isPremium &&
+        (result == InviteResult.active ||
+            result == InviteResult.alreadyMember ||
+            result == InviteResult.activeInvite)) {
+      Navigator.pop(context);
+      return;
+    }
+    setState(() {
+      _submitting = false;
+      _result = result;
+    });
+  }
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final feedback = switch (_result) {
+      InviteResult.invalid => s.premiumInviteInvalid,
+      InviteResult.alreadyRedeemed => s.premiumInviteAlreadyUsed,
+      InviteResult.alreadyMember => s.premiumActive,
+      InviteResult.activeInvite ||
+      InviteResult.pending ||
+      InviteResult.active => s.premiumInvitePending,
+      InviteResult.rateLimited => s.premiumInviteRateLimited,
+      InviteResult.inactive ||
+      InviteResult.unavailable => s.premiumInviteUnavailable,
+      null => null,
+    };
+    return AlertDialog(
+      scrollable: true,
+      title: Text(s.premiumInviteEntry),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s.premiumInviteFree),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('premium-invite-code'),
+            controller: _code,
+            autofocus: true,
+            readOnly: _submitting,
+            autocorrect: false,
+            enableSuggestions: false,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.done,
+            maxLength: 32,
+            decoration: InputDecoration(
+              labelText: s.premiumInviteEntry,
+              counterText: '',
+            ),
+            onChanged: (_) => setState(() => _result = null),
+            onSubmitted: (_) => _redeem(),
+          ),
+          if (feedback != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Semantics(liveRegion: true, child: Text(feedback)),
+            ),
+          if (_submitting) const LinearProgressIndicator(),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          key: const ValueKey('premium-invite-redeem'),
+          onPressed: _canSubmit ? _redeem : null,
+          child: Text(s.premiumInviteRedeem),
+        ),
+      ],
+    );
+  }
 }
 
 const _flareOrange = Color(0xFFFF6A3D);

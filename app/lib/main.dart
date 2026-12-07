@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:ugk_coach/ugk_coach.dart' as coach;
 import 'package:ugk_trainer_runtime/ugk_trainer_runtime.dart' as sdk;
+import 'coach/flare_invite_gateway.dart';
 import 'control/learning_store.dart';
 import 'control/flare_membership.dart';
 import 'data/catalog.dart';
@@ -85,13 +86,21 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
         const String.fromEnvironment('FLARE_REVENUECAT_ANDROID_KEY'),
       ),
       offerStorage: SharedPreferencesLocalStateStorage(),
+      invites: _membershipInvites(),
     ),
     (false, TargetPlatform.iOS) => FlareMembership(
       FlareRevenueCat(const String.fromEnvironment('FLARE_REVENUECAT_IOS_KEY')),
       offerStorage: SharedPreferencesLocalStateStorage(),
+      invites: _membershipInvites(),
     ),
     _ => null,
   };
+
+  FlareInviteGateway? _membershipInvites() => FlareInviteGateway.forPlatform(
+    platform: defaultTargetPlatform,
+    debug: kDebugMode,
+    web: kIsWeb,
+  );
   late Future<(Catalog, LearningStore)> _loading;
   LearningStore? _store;
   String _themeMode = 'system';

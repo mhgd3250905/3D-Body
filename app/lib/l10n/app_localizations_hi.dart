@@ -215,6 +215,40 @@ class AppLocalizationsHi extends AppLocalizations {
   String get premiumUnavailable => 'स्टोर उपलब्ध नहीं है। फिर कोशिश करें।';
 
   @override
+  String get premiumInviteEntry => 'आमंत्रण कोड डालें';
+
+  @override
+  String get premiumInviteRedeem => 'रिडीम करें';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'आमंत्रण वाला ट्रायल · $date को समाप्त होगा';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'मुफ़्त ऐक्सेस अपने आप खत्म हो जाता है और उसका नवीनीकरण नहीं होता।';
+
+  @override
+  String get premiumInviteInvalid => 'इस आमंत्रण कोड का इस्तेमाल नहीं हो सका।';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'आप इस आमंत्रण कोड को पहले ही रिडीम कर चुके हैं।';
+
+  @override
+  String get premiumInvitePending =>
+      'आपके आमंत्रण पर कार्रवाई हो रही है। थोड़ी देर बाद इसी कोड से फिर कोशिश करें।';
+
+  @override
+  String get premiumInviteRateLimited =>
+      'बहुत ज़्यादा कोशिशें की गई हैं। बाद में फिर कोशिश करें।';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'फ़िलहाल आमंत्रण कोड रिडीम नहीं किए जा सकते। बाद में फिर कोशिश करें।';
+
+  @override
   String get premiumRestoreEmpty => 'कोई सक्रिय सदस्यता नहीं मिली।';
 
   @override

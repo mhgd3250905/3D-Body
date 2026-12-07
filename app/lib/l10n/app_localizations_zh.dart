@@ -207,6 +207,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumUnavailable => '暂时无法连接商店，请重试。';
 
   @override
+  String get premiumInviteEntry => '输入邀请码';
+
+  @override
+  String get premiumInviteRedeem => '兑换';
+
+  @override
+  String premiumInviteActive(String date) {
+    return '邀请试用 · $date 到期';
+  }
+
+  @override
+  String get premiumInviteFree => '免费使用资格到期后自动结束，不会续订。';
+
+  @override
+  String get premiumInviteInvalid => '此邀请码无法使用。';
+
+  @override
+  String get premiumInviteAlreadyUsed => '你已兑换过此邀请码。';
+
+  @override
+  String get premiumInvitePending => '正在处理你的邀请，请稍后用同一个邀请码重试。';
+
+  @override
+  String get premiumInviteRateLimited => '尝试次数过多，请稍后再试。';
+
+  @override
+  String get premiumInviteUnavailable => '暂时无法兑换邀请码，请稍后再试。';
+
+  @override
   String get premiumRestoreEmpty => '未找到有效订阅。';
 
   @override
@@ -1821,6 +1850,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get premiumUnavailable => '暫時無法連線至商店，請再試一次。';
+
+  @override
+  String get premiumInviteEntry => '輸入邀請碼';
+
+  @override
+  String get premiumInviteRedeem => '兌換';
+
+  @override
+  String premiumInviteActive(String date) {
+    return '邀請試用 · $date 到期';
+  }
+
+  @override
+  String get premiumInviteFree => '免費使用資格到期後自動結束，不會續訂。';
+
+  @override
+  String get premiumInviteInvalid => '此邀請碼無法使用。';
+
+  @override
+  String get premiumInviteAlreadyUsed => '你已兌換過此邀請碼。';
+
+  @override
+  String get premiumInvitePending => '正在處理你的邀請，請稍後用同一個邀請碼再試一次。';
+
+  @override
+  String get premiumInviteRateLimited => '嘗試次數過多，請稍後再試。';
+
+  @override
+  String get premiumInviteUnavailable => '暫時無法兌換邀請碼，請稍後再試。';
 
   @override
   String get premiumRestoreEmpty => '找不到有效的訂閱。';

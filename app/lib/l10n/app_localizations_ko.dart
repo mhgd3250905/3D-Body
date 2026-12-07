@@ -211,6 +211,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get premiumUnavailable => '스토어에 연결할 수 없습니다. 다시 시도하세요.';
 
   @override
+  String get premiumInviteEntry => '초대 코드 입력';
+
+  @override
+  String get premiumInviteRedeem => '등록';
+
+  @override
+  String premiumInviteActive(String date) {
+    return '초대 체험 · $date에 만료';
+  }
+
+  @override
+  String get premiumInviteFree => '무료 이용은 자동으로 종료되며 갱신되지 않습니다.';
+
+  @override
+  String get premiumInviteInvalid => '이 초대 코드를 사용할 수 없습니다.';
+
+  @override
+  String get premiumInviteAlreadyUsed => '이미 등록한 초대 코드입니다.';
+
+  @override
+  String get premiumInvitePending => '초대를 처리하고 있습니다. 잠시 후 같은 코드로 다시 시도하세요.';
+
+  @override
+  String get premiumInviteRateLimited => '시도 횟수가 너무 많습니다. 나중에 다시 시도하세요.';
+
+  @override
+  String get premiumInviteUnavailable => '현재 초대 코드를 등록할 수 없습니다. 나중에 다시 시도하세요.';
+
+  @override
   String get premiumRestoreEmpty => '활성 구독을 찾을 수 없습니다.';
 
   @override

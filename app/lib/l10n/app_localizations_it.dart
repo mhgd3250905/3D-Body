@@ -216,6 +216,40 @@ class AppLocalizationsIt extends AppLocalizations {
   String get premiumUnavailable => 'Lo store non è disponibile. Riprova.';
 
   @override
+  String get premiumInviteEntry => 'Inserisci un codice di invito';
+
+  @override
+  String get premiumInviteRedeem => 'Riscatta';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'Prova su invito · Scade il $date';
+  }
+
+  @override
+  String get premiumInviteFree =>
+      'L’accesso gratuito termina automaticamente e non si rinnova.';
+
+  @override
+  String get premiumInviteInvalid =>
+      'Non è stato possibile usare questo codice di invito.';
+
+  @override
+  String get premiumInviteAlreadyUsed =>
+      'Hai già riscattato questo codice di invito.';
+
+  @override
+  String get premiumInvitePending =>
+      'Il tuo invito è in fase di elaborazione. Riprova tra poco con lo stesso codice.';
+
+  @override
+  String get premiumInviteRateLimited => 'Troppi tentativi. Riprova più tardi.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'Al momento non è possibile riscattare i codici di invito. Riprova più tardi.';
+
+  @override
   String get premiumRestoreEmpty =>
       'Non è stato trovato un abbonamento attivo.';
 

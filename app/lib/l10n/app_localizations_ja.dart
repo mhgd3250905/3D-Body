@@ -211,6 +211,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get premiumUnavailable => 'ストアに接続できません。もう一度お試しください。';
 
   @override
+  String get premiumInviteEntry => '招待コードを入力';
+
+  @override
+  String get premiumInviteRedeem => '引き換える';
+
+  @override
+  String premiumInviteActive(String date) {
+    return '招待トライアル · $dateに終了';
+  }
+
+  @override
+  String get premiumInviteFree => '無料利用期間は自動的に終了し、更新されません。';
+
+  @override
+  String get premiumInviteInvalid => 'この招待コードは利用できませんでした。';
+
+  @override
+  String get premiumInviteAlreadyUsed => 'この招待コードはすでに引き換え済みです。';
+
+  @override
+  String get premiumInvitePending => '招待を処理しています。しばらくしてから同じコードでもう一度お試しください。';
+
+  @override
+  String get premiumInviteRateLimited => '試行回数が多すぎます。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get premiumInviteUnavailable =>
+      '現在、招待コードを引き換えられません。しばらくしてからもう一度お試しください。';
+
+  @override
   String get premiumRestoreEmpty => '有効なサブスクリプションが見つかりませんでした。';
 
   @override

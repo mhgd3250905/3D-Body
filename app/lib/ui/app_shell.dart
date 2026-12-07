@@ -2688,10 +2688,8 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
               key: const ValueKey('settings-membership'),
               leading: const FlareRowIcon(Icons.workspace_premium_outlined),
               title: s.premiumStatus,
-              subtitle: membership.isPremium
-                  ? s.premiumActive
-                  : s.premiumInactive,
-              onTap: membership.isPremium ? null : _openMembership,
+              subtitle: flareMembershipStatus(context, membership),
+              onTap: _openMembership,
             ),
             FlareListRow(
               key: const ValueKey('settings-restore-purchases'),

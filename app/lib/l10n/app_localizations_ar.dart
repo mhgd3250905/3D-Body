@@ -213,6 +213,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get premiumUnavailable => 'المتجر غير متاح. حاول مرة أخرى.';
 
   @override
+  String get premiumInviteEntry => 'أدخل رمز دعوة';
+
+  @override
+  String get premiumInviteRedeem => 'استرداد';
+
+  @override
+  String premiumInviteActive(String date) {
+    return 'تجربة عبر دعوة · تنتهي في $date';
+  }
+
+  @override
+  String get premiumInviteFree => 'ينتهي الوصول المجاني تلقائيًا ولا يتجدد.';
+
+  @override
+  String get premiumInviteInvalid => 'تعذّر استخدام رمز الدعوة هذا.';
+
+  @override
+  String get premiumInviteAlreadyUsed => 'سبق لك استرداد رمز الدعوة هذا.';
+
+  @override
+  String get premiumInvitePending =>
+      'تجري معالجة دعوتك. جرّب الرمز نفسه بعد قليل.';
+
+  @override
+  String get premiumInviteRateLimited =>
+      'محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get premiumInviteUnavailable =>
+      'استرداد رموز الدعوة غير متاح حاليًا. حاول مرة أخرى لاحقًا.';
+
+  @override
   String get premiumRestoreEmpty => 'لم يتم العثور على اشتراك نشط.';
 
   @override
