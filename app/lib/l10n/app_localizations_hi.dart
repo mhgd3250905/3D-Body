@@ -1594,6 +1594,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'bench': 'व्यायाम बेंच',
       'barbell': 'बारबेल',
       'clamp_pad': 'छोटा पैड',
+      'door_anchor': 'दरवाज़े का एंकर',
+      'ankle_strap': 'टखने का स्ट्रैप',
+      'countertop': 'मज़बूत काउंटर',
+      'ab_wheel': 'एब व्हील',
+      'stable_table': 'मज़बूत मेज़',
+      'sofa_bed_anchor': 'मज़बूत सोफ़े या बिस्तर पर बाँधने की जगह',
+      'stairs': 'सीढ़ियाँ',
+      'table': 'मेज़ या काउंटर',
       'other': '',
     });
     return '$_temp0';

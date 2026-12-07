@@ -1622,6 +1622,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'bench': 'Panca da allenamento',
       'barbell': 'Bilanciere',
       'clamp_pad': 'Cuscinetto piccolo',
+      'door_anchor': 'Ancoraggio per porta',
+      'ankle_strap': 'Cavigliera',
+      'countertop': 'Piano di lavoro stabile',
+      'ab_wheel': 'Ruota per addominali',
+      'stable_table': 'Tavolo stabile',
+      'sofa_bed_anchor': 'Punto di ancoraggio su un divano o letto stabile',
+      'stairs': 'Scale',
+      'table': 'Tavolo o piano di lavoro',
       'other': '',
     });
     return '$_temp0';

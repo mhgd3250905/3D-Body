@@ -1646,6 +1646,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'bench': 'Тренировочная скамья',
       'barbell': 'Штанга',
       'clamp_pad': 'Маленькая подушка',
+      'door_anchor': 'Дверной анкер',
+      'ankle_strap': 'Манжета для щиколотки',
+      'countertop': 'Прочная столешница',
+      'ab_wheel': 'Ролик для пресса',
+      'stable_table': 'Устойчивый стол',
+      'sofa_bed_anchor': 'Точка крепления на устойчивом диване или кровати',
+      'stairs': 'Лестница',
+      'table': 'Стол или столешница',
       'other': '',
     });
     return '$_temp0';

@@ -1629,6 +1629,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'bench': 'Banco de pesas',
       'barbell': 'Barra de pesas',
       'clamp_pad': 'Almohadilla pequeña',
+      'door_anchor': 'Anclaje para puerta',
+      'ankle_strap': 'Correa de tobillo',
+      'countertop': 'Encimera firme',
+      'ab_wheel': 'Rueda abdominal',
+      'stable_table': 'Mesa firme',
+      'sofa_bed_anchor': 'Punto de anclaje en un sofá o una cama firme',
+      'stairs': 'Escaleras',
+      'table': 'Mesa o encimera',
       'other': '',
     });
     return '$_temp0';

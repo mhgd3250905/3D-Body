@@ -1613,6 +1613,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'bench': 'Weight bench',
       'barbell': 'Barbell',
       'clamp_pad': 'Small pad',
+      'door_anchor': 'Door anchor',
+      'ankle_strap': 'Ankle strap',
+      'countertop': 'Sturdy countertop',
+      'ab_wheel': 'Ab wheel',
+      'stable_table': 'Sturdy table',
+      'sofa_bed_anchor': 'Secure anchor point on a sofa or bed',
+      'stairs': 'Stairs',
+      'table': 'Table or countertop',
       'other': '',
     });
     return '$_temp0';

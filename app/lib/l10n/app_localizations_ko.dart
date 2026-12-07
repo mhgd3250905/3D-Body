@@ -1558,6 +1558,14 @@ class AppLocalizationsKo extends AppLocalizations {
       'bench': '웨이트 벤치',
       'barbell': '바벨',
       'clamp_pad': '작은 패드',
+      'door_anchor': '도어 앵커',
+      'ankle_strap': '발목 스트랩',
+      'countertop': '튼튼한 조리대',
+      'ab_wheel': '복근 롤러',
+      'stable_table': '튼튼한 테이블',
+      'sofa_bed_anchor': '튼튼한 소파나 침대의 고정 지점',
+      'stairs': '계단',
+      'table': '테이블 또는 조리대',
       'other': '',
     });
     return '$_temp0';

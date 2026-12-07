@@ -1544,6 +1544,14 @@ class AppLocalizationsZh extends AppLocalizations {
       'bench': '训练凳',
       'barbell': '杠铃',
       'clamp_pad': '夹垫',
+      'door_anchor': '门锚',
+      'ankle_strap': '脚踝绑带',
+      'countertop': '稳固台面',
+      'ab_wheel': '健腹轮',
+      'stable_table': '稳固桌子',
+      'sofa_bed_anchor': '稳固沙发或床的固定点',
+      'stairs': '台阶',
+      'table': '桌子或台面',
       'other': '',
     });
     return '$_temp0';
@@ -3190,6 +3198,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'bench': '訓練椅',
       'barbell': '槓鈴',
       'clamp_pad': '夾墊',
+      'door_anchor': '門錨',
+      'ankle_strap': '腳踝綁帶',
+      'countertop': '穩固檯面',
+      'ab_wheel': '健腹輪',
+      'stable_table': '穩固桌子',
+      'sofa_bed_anchor': '穩固沙發或床的固定點',
+      'stairs': '台階',
+      'table': '桌子或檯面',
       'other': '',
     });
     return '$_temp0';

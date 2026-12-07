@@ -1619,6 +1619,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'bench': 'مقعد تمارين الأثقال',
       'barbell': 'قضيب أثقال',
       'clamp_pad': 'وسادة صغيرة',
+      'door_anchor': 'مرساة للباب',
+      'ankle_strap': 'حزام للكاحل',
+      'countertop': 'سطح ثابت',
+      'ab_wheel': 'عجلة تمارين البطن',
+      'stable_table': 'طاولة ثابتة',
+      'sofa_bed_anchor': 'نقطة تثبيت في أريكة أو سرير ثابت',
+      'stairs': 'درج',
+      'table': 'طاولة أو سطح ثابت',
       'other': '',
     });
     return '$_temp0';

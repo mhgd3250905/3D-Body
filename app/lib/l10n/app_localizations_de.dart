@@ -1630,6 +1630,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'bench': 'Hantelbank',
       'barbell': 'Langhantel',
       'clamp_pad': 'Kleines Polster',
+      'door_anchor': 'Türanker',
+      'ankle_strap': 'Fußschlaufe',
+      'countertop': 'Stabile Arbeitsplatte',
+      'ab_wheel': 'Bauchroller',
+      'stable_table': 'Stabiler Tisch',
+      'sofa_bed_anchor': 'Befestigungspunkt an stabilem Sofa oder Bett',
+      'stairs': 'Treppe',
+      'table': 'Tisch oder Arbeitsplatte',
       'other': '',
     });
     return '$_temp0';

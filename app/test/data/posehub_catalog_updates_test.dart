@@ -53,7 +53,7 @@ void main() {
       }
 
       // The fixture switches from the 21 unsectioned rows in bundled r3 to
-      // the split warm-up, including all seven activations supported by r2-v40.
+      // the split warm-up, including all seven activations in the bundled catalog.
       final initial = (await loadFlareBundledPlanSnapshot(warmupR3: true))!;
       final next = await warmupSectionsSnapshot(
         await File('test/fixtures/warmup_sections.json').readAsString(),
@@ -173,7 +173,7 @@ void main() {
         expect(completed.receivedBytes, completed.totalBytes);
         expect(http.requests, hasLength(distinctArtwork.length + 3));
         expect(http.requests, containsAll(distinctArtwork.values));
-        expect(artwork, hasLength(600));
+        expect(artwork, hasLength(published.allActions.length * 2));
         expect(
           http.requests.where(
             (uri) => !uri.path.endsWith('.json') && !uri.path.endsWith('.webp'),
@@ -223,7 +223,7 @@ void main() {
 
         // A later catalogue adds one new display file. Invalid bytes must
         // keep the active pack intact and leave the new transfer retryable.
-        const failedPack = 'r2-v41';
+        const failedPack = 'r2-v45';
         final newArtwork = await artwork.values.first.readAsBytes();
         final bytes = Uint8List.fromList([...newArtwork, 0]);
         final descriptor = {

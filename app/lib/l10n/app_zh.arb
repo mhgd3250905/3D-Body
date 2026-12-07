@@ -816,7 +816,7 @@
   "libraryDose": "{sets} 组 × {amount}",
   "@libraryDose": {"placeholders": {"sets": {"type": "int"}, "amount": {"type": "String"}}},
   "planEquipmentNeeded": "需要：",
-  "planEquipmentNameForId": "{id, select, mat{瑜伽垫} chair{椅子} band{弹力带} dumbbell{哑铃} wall{墙} cable{绳索训练机} block{瑜伽砖} pullup_bar{单杠} parallettes{俯卧撑架} dip_bars{双杠} slider{滑盘} rings{吊环} landmine{地雷杆} swiss_ball{健身球} roman_chair{罗马椅} kettlebell{壶铃} reverse_hyper{反向挺身机} ghd{臀腿训练器} hip_abductor_machine{髋外展机} leg_extension_machine{腿屈伸机} foam_roller{泡沫轴} towel{毛巾} doorframe{门框} bench{训练凳} barbell{杠铃} clamp_pad{夹垫} other{}}",
+  "planEquipmentNameForId": "{id, select, mat{瑜伽垫} chair{椅子} band{弹力带} dumbbell{哑铃} wall{墙} cable{绳索训练机} block{瑜伽砖} pullup_bar{单杠} parallettes{俯卧撑架} dip_bars{双杠} slider{滑盘} rings{吊环} landmine{地雷杆} swiss_ball{健身球} roman_chair{罗马椅} kettlebell{壶铃} reverse_hyper{反向挺身机} ghd{臀腿训练器} hip_abductor_machine{髋外展机} leg_extension_machine{腿屈伸机} foam_roller{泡沫轴} towel{毛巾} doorframe{门框} bench{训练凳} barbell{杠铃} clamp_pad{夹垫} door_anchor{门锚} ankle_strap{脚踝绑带} countertop{稳固台面} ab_wheel{健腹轮} stable_table{稳固桌子} sofa_bed_anchor{稳固沙发或床的固定点} stairs{台阶} table{桌子或台面} other{}}",
   "@planEquipmentNameForId": {
     "description": "Individual equipment labels by catalog ID. Keep select keys unchanged. An empty other branch hides unrecognized equipment.",
     "placeholders": {

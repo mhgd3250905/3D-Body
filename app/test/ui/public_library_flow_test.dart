@@ -372,8 +372,8 @@ void main() {
       shared: shared,
       executionTiming: shared.sessionBuilder().executionTiming,
     );
-    expect(bundled.allActions, hasLength(300));
-    expect(packIds, hasLength(299));
+    expect(bundled.allActions, hasLength(340));
+    expect(packIds, hasLength(339));
     expect(packIds, contains('n-thomas-test'));
     expect(scopedIds, hasLength(258));
     expect(aiIds, unorderedEquals(packIds));

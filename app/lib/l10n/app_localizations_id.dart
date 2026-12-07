@@ -1605,6 +1605,14 @@ class AppLocalizationsId extends AppLocalizations {
       'bench': 'Bangku latihan',
       'barbell': 'Barbel',
       'clamp_pad': 'Bantalan kecil',
+      'door_anchor': 'Jangkar pintu',
+      'ankle_strap': 'Tali pergelangan kaki',
+      'countertop': 'Meja dapur yang kokoh',
+      'ab_wheel': 'Roda latihan perut',
+      'stable_table': 'Meja yang kokoh',
+      'sofa_bed_anchor': 'Titik pengait pada sofa atau tempat tidur yang kokoh',
+      'stairs': 'Tangga',
+      'table': 'Meja atau meja dapur',
       'other': '',
     });
     return '$_temp0';

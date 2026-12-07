@@ -1633,6 +1633,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'bench': 'Banc de musculation',
       'barbell': 'Barre de musculation',
       'clamp_pad': 'Petit coussin',
+      'door_anchor': 'Ancrage de porte',
+      'ankle_strap': 'Sangle de cheville',
+      'countertop': 'Plan de travail stable',
+      'ab_wheel': 'Roue abdominale',
+      'stable_table': 'Table stable',
+      'sofa_bed_anchor': 'Point d’ancrage sur un canapé ou un lit stable',
+      'stairs': 'Escalier',
+      'table': 'Table ou plan de travail',
       'other': '',
     });
     return '$_temp0';

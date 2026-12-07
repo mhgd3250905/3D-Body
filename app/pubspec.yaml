@@ -30,21 +30,21 @@ dependencies:
   ugk_coach:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: 1776c55f1b064552e78e938cd5f9d7c323977524
+      ref: 3a4318a9ed6a03e98374a3b39554646814989e48
   ugk_trainer_runtime:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: 1776c55f1b064552e78e938cd5f9d7c323977524
+      ref: 3a4318a9ed6a03e98374a3b39554646814989e48
       path: packages/ugk_trainer_runtime
   ugk_coach_ui:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: 1776c55f1b064552e78e938cd5f9d7c323977524
+      ref: 3a4318a9ed6a03e98374a3b39554646814989e48
       path: packages/ugk_coach_ui
   ugk_coach_chat:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: 1776c55f1b064552e78e938cd5f9d7c323977524
+      ref: 3a4318a9ed6a03e98374a3b39554646814989e48
       path: packages/ugk_coach_chat
 
 # Resolve the SDK's sibling Git dependencies with the same commit.
@@ -52,16 +52,16 @@ dependency_overrides:
   ugk_coach:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: 1776c55f1b064552e78e938cd5f9d7c323977524
+      ref: 3a4318a9ed6a03e98374a3b39554646814989e48
   ugk_trainer_runtime:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: 1776c55f1b064552e78e938cd5f9d7c323977524
+      ref: 3a4318a9ed6a03e98374a3b39554646814989e48
       path: packages/ugk_trainer_runtime
   ugk_coach_ui:
     git:
       url: https://github.com/mhgd3250905/ugk-3d-pose-sdk.git
-      ref: 1776c55f1b064552e78e938cd5f9d7c323977524
+      ref: 3a4318a9ed6a03e98374a3b39554646814989e48
       path: packages/ugk_coach_ui
 
 dev_dependencies:
@@ -299,9 +299,9 @@ flutter:
     - assets/public_posters/w-feet-on-chair-bridge.webp
     - assets/public_posters/w-prone-swimmer.webp
     - assets/public_posters/w-wall-sit.webp
-    - assets/public_posters/r2-v40/cover/
-    - assets/public_posters/r2-v40/thumbnail/
-    - assets/public_posters/r2-v40/standing/
+    - assets/public_posters/r2-v44/cover/
+    - assets/public_posters/r2-v44/thumbnail/
+    - assets/public_posters/r2-v44/standing/
     - assets/muscles/
     - assets/plan_resume_muscles/
     - assets/plan_icons/

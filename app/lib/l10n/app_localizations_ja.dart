@@ -1556,6 +1556,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'bench': 'トレーニングベンチ',
       'barbell': 'バーベル',
       'clamp_pad': '小さなパッド',
+      'door_anchor': 'ドアアンカー',
+      'ankle_strap': '足首ストラップ',
+      'countertop': '安定したカウンター',
+      'ab_wheel': '腹筋ローラー',
+      'stable_table': '安定したテーブル',
+      'sofa_bed_anchor': '安定したソファやベッドの固定箇所',
+      'stairs': '階段',
+      'table': 'テーブルまたはカウンター',
       'other': '',
     });
     return '$_temp0';
