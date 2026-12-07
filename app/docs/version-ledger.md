@@ -1,5 +1,15 @@
 # Flare 版本管理台账
 
+<a id="android-invite-voice-2128"></a>
+
+## Android 邀请码与语音正式候选 2128（2026-12-07）
+
+**1.0.21（2128）**，包名 `dev.mhgd.flare`，stable 渠道，内置 r2-v44。构建提交 `f175076e6ca114cc0e341a5a3eec9499a7712de9`，SDK 锁定 `3a4318a9ed6a03e98374a3b39554646814989e48`。版本通过 Android 构建参数设置，沿用原共享版本声明。
+
+AAB 为 `E:/AII-3D/flare-releases/invite-voice-production-20261207/Flare-1.0.21-vc2128-stable-play-upload.aab`，137,744,972 字节，SHA-256 为 `b444cc3e0fbbede5f4ac3bdc7958fbcab6802308b8d7251830ec8b29c85ed016`。[验证记录](verification.md#android-invite-voice-2128)
+
+2026-12-07 19:09（北京时间）提交 Google Play 正式版 #16，Play 提交详情回读为「审核中」。仅送审该版本，覆盖现有 178 个国家和地区，发布比例 100%。自管式发布关闭，获批后自动上线。
+
 <a id="android-counted-intro-outro-2126"></a>
 
 ## Android 计次入拍与末次提醒开发包 2126（2026-12-03）
