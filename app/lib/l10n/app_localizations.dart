@@ -490,7 +490,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumInviteFree.
   ///
   /// In zh, this message translates to:
-  /// **'免费使用资格到期后自动结束，不会续订。'**
+  /// **'免费试用，不会自动续订。'**
   String get premiumInviteFree;
 
   /// No description provided for @premiumInviteInvalid.

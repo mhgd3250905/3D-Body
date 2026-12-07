@@ -1,5 +1,15 @@
 # App 验证记录
 
+## 8 位邀请码与管理台（2026-12-07）
+
+会员页在顶部会员介绍下方放置独立的暖色邀请码卡片。底部兑换面板支持自动转大写、粘贴、8 位输入和旧 16 位码。同一码待确认时保留输入，方便重试。Flutter 静态分析和 13 项专项测试通过，覆盖 7 位不可提交、带连字符的新码、键盘弹起时粘贴旧码，以及已有订阅不消耗邀请码。用随包字体核对了手机宽度下的页面和面板布局。
+
+在本地 Worker 预览中用 Playwright 验证了手机宽度下首次设置密码、登录、填写标签生成 8 位码、查看兑换状态、登出和重新登录。新码明文仅在生成时显示。每码限 1 人，3 天内可兑换，兑换后有效 2 天。
+
+远程隔离 Worker 应用 D1 迁移 `0002_invite_console.sql`，部署版本 `414bed03-c04e-4d24-b75d-904cd3355bbf`。回读确认管理台等待用户首次设置密码，未登录查询返回 401。API 实测 8 位码成功发放 RevenueCat 邀请试用，大小写混输及重复兑换返回同一到期日，D1 仅记录 1 次激活。用户先前的旧码仍显示已兑换。
+
+ARM64 调试包 `Flare Invite 8`，包名 `dev.mhgd.flare.invitetest8`，版本 `1.0.15+65`。用独立包名保留用户已验证的旧版试用。APK v2 验签通过，回读包内 Worker 地址、RevenueCat Test Store SDK Key 和 ARM64 Flutter 引擎。APK 为 165,590,397 字节，SHA-256 为 `58eba683abc1443eea40afbcdd88e333a06cb445e648dbd040807a16a107dbc4`。产物位于本机 [测试包目录](../../output/release-checkpoints/flare-invite-test-20261207/)，新版真机验证由用户远程进行。
+
 ## Flare 邀请试用（2026-12-07）
 
 北京时间约 11:58，Flutter 3.44.6 的依赖锁定校验、14 种语言生成及 `flutter analyze --no-pub` 通过。以下专项测试共 12 项通过。
@@ -21,7 +31,7 @@ flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 
 
 北京时间约 13:18，从 `c2b23583c5e91c8004e6776e8bb88d4b889f1b79` 构建 ARM64 调试 APK，版本 `1.0.15+64`。本机 Gradle 构建覆盖独立应用名 `Flare Invite Test` 和包名 `dev.mhgd.flare.invitetest`，便于与正式 App 同时安装。APK v2 验签通过，包内确认 ARM64 Flutter 引擎、测试 Worker 地址与隔离 Test Store SDK Key。APK 为 165,585,185 字节，SHA-256 为 `9e2e12fa600daec3c3a16ba3b0fa44dc1434ac254ff2b81876e1f7192f25ecdb`。产物位于项目本机 [测试包目录](../../output/release-checkpoints/flare-invite-test-20261207/)。
 
-ARM64 真机兑换与 iOS 实机测试待完成。
+用户确认旧版 ARM64 真机兑换通过，界面显示 12 月 9 日周三到期。iOS 实机测试待完成。
 
 <a id="android-counted-intro-outro-2126"></a>
 

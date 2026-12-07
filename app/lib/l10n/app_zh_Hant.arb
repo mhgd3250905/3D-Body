@@ -60,7 +60,7 @@
   "premiumInviteEntry": "輸入邀請碼",
   "premiumInviteRedeem": "兌換",
   "premiumInviteActive": "邀請試用 · {date} 到期",
-  "premiumInviteFree": "免費使用資格到期後自動結束，不會續訂。",
+  "premiumInviteFree": "免費試用，不會自動續訂。",
   "premiumInviteInvalid": "此邀請碼無法使用。",
   "premiumInviteAlreadyUsed": "你已兌換過此邀請碼。",
   "premiumInvitePending": "正在處理你的邀請，請稍後用同一個邀請碼再試一次。",

@@ -129,7 +129,7 @@
   "premiumInviteEntry": "输入邀请码",
   "premiumInviteRedeem": "兑换",
   "premiumInviteActive": "邀请试用 · {date} 到期",
-  "premiumInviteFree": "免费使用资格到期后自动结束，不会续订。",
+  "premiumInviteFree": "免费试用，不会自动续订。",
   "premiumInviteInvalid": "此邀请码无法使用。",
   "premiumInviteAlreadyUsed": "你已兑换过此邀请码。",
   "premiumInvitePending": "正在处理你的邀请，请稍后用同一个邀请码重试。",

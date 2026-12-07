@@ -11,6 +11,7 @@ import 'package:flare/ui/flare_premium_preview.dart';
 import 'package:flare/ui/page_kit.dart';
 import 'package:flare/ui/plans_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../domain/fixtures.dart';
@@ -141,7 +142,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      const code = 'ABCD-EFGH-JKMN-PQRS';
+      const code = 'ABCD2345';
       await helpers.tapVisible(
         tester,
         find.byKey(const ValueKey('premium-invite-entry')),
@@ -149,8 +150,13 @@ void main() {
       await tester.pumpAndSettle();
       final input = find.byKey(const ValueKey('premium-invite-code'));
       final submit = find.byKey(const ValueKey('premium-invite-redeem'));
-      await tester.enterText(input, code);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.enterText(input, 'abcd234');
       await tester.pump();
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      await tester.enterText(input, ' abcd-2345 ');
+      await tester.pump();
+      expect(tester.widget<TextField>(input).controller?.text, code);
       await tester.tap(submit);
       await tester.pumpAndSettle();
       expect(find.textContaining('稍后用同一个'), findsOneWidget);
@@ -170,6 +176,57 @@ void main() {
       membership.dispose();
     },
   );
+
+  testWidgets('invite sheet pastes a legacy code above the keyboard', (
+    tester,
+  ) async {
+    await helpers.phoneSize(tester);
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') {
+        return {'text': 'abcd-efgh-jkmn-pqrs'};
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final store = _TestStore();
+    final invites = _TestInvites(store);
+    final membership = FlareMembership(store, invites: invites);
+    await tester.pumpWidget(
+      helpers.testApp(
+        FlareMembershipPage(
+          membership: membership,
+          catalog: loadCatalogFixture(includeFlarePlans: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await helpers.tapVisible(
+      tester,
+      find.byKey(const ValueKey('premium-invite-entry')),
+    );
+    tester.view.viewInsets = const FakeViewPadding(bottom: 330);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    final input = find.byKey(const ValueKey('premium-invite-code'));
+    final pasteLabel = MaterialLocalizations.of(
+      tester.element(input),
+    ).pasteButtonLabel;
+    await tester.tap(find.byTooltip(pasteLabel));
+    await tester.pumpAndSettle();
+    final submit = find.byKey(const ValueKey('premium-invite-redeem'));
+    expect(submit.hitTestable(), findsOneWidget);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(invites.redeemed, [('tester', 'ABCDEFGHJKMNPQRS')]);
+    expect(membership.isPremium, isTrue);
+    helpers.assertNoFlutterError(tester);
+    await tester.pumpWidget(const SizedBox());
+    membership.dispose();
+  });
 
   test('an existing store subscription skips the redemption request', () async {
     final store = _TestStore()

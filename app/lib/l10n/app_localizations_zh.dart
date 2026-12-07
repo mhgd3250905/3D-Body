@@ -218,7 +218,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get premiumInviteFree => '免费使用资格到期后自动结束，不会续订。';
+  String get premiumInviteFree => '免费试用，不会自动续订。';
 
   @override
   String get premiumInviteInvalid => '此邀请码无法使用。';
@@ -1863,7 +1863,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get premiumInviteFree => '免費使用資格到期後自動結束，不會續訂。';
+  String get premiumInviteFree => '免費試用，不會自動續訂。';
 
   @override
   String get premiumInviteInvalid => '此邀請碼無法使用。';
