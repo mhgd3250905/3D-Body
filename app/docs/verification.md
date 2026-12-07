@@ -13,7 +13,15 @@ flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 
 
 模拟验收覆盖 Android release 与 iOS debug 的入口条件、iOS 非 debug 与 Web 隐藏、匿名身份的请求格式、同码重试后的会员刷新、到期日、已有订阅时跳过兑换，以及从设置打开已生效的会员详情。现有的离线价格、订阅和训练预览测试同时通过。
 
-隔离 RevenueCat 项目、远程测试 Worker 与 D1 待授权联调。下一轮用隔离 SDK Key 验证无账号兑换、重开 App 仍能回读到期日、失效后锁回会员功能，核对已有会员兑换前后剩余名额，以及网关对邀请 30 次、付费 50 次的 UTC 日限额。Android 与 iOS 的实际构建和设备验证仍待执行。
+本机授权后，建立独立 RevenueCat 项目 `Flare Invite Test` 和测试 Worker `ugk-ai-gateway-flare-invite-test`。D1 迁移 `0001_invites.sql` 在测试库执行成功，回读两张表。测试 Worker 使用真实 RevenueCat 和 D1，模型返回固定测试内容。
+
+北京时间 12:16，独立匿名身份成功兑换免费 `premium`。RevenueCat 返回 `promotional`，到期时间与 Worker 一致。同一码重试保持原时间，D1 记录一次占位和一次生效。第二个匿名身份请求同一人容量的码得到 409。第 1–30 次对话返回测试响应，第 31 次返回 `quota_exceeded` 和 UTC 00:00 的重置时间。另一个有真实 RevenueCat 赠送权益但无 D1 记录的身份返回 402。管理接口实测拒绝无密钥请求，并验证了生成、停用和查询。
+
+付费 50 次、到期和已有会员不占名额已在 Worker 本地模拟验证。x86_64 调试包在 Android 15 模拟器启动并进入首页，日志确认使用隔离 Test Store。按用户要求关闭模拟器，邀请码兑换和订阅的设备端验收交由用户远程测试。
+
+北京时间约 13:18，从 `c2b23583c5e91c8004e6776e8bb88d4b889f1b79` 构建 ARM64 调试 APK，版本 `1.0.15+64`。本机 Gradle 构建覆盖独立应用名 `Flare Invite Test` 和包名 `dev.mhgd.flare.invitetest`，便于与正式 App 同时安装。APK v2 验签通过，包内确认 ARM64 Flutter 引擎、测试 Worker 地址与隔离 Test Store SDK Key。APK 为 165,585,185 字节，SHA-256 为 `9e2e12fa600daec3c3a16ba3b0fa44dc1434ac254ff2b81876e1f7192f25ecdb`。产物位于项目本机 [测试包目录](../../output/release-checkpoints/flare-invite-test-20261207/)。
+
+ARM64 真机兑换与 iOS 实机测试待完成。
 
 <a id="android-counted-intro-outro-2126"></a>
 
