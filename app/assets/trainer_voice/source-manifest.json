@@ -44,7 +44,7 @@
   "licenseBoundary": {
     "generator": "Microsoft Edge read-aloud via edge-tts; zh-CN-XiaoxiaoNeural",
     "sourceNotice": "tools/voice/build_voice.py:31-33",
-    "notice": "Source records unclear commercial-use terms; internal-test provenance only. It calls for official Azure Speech regeneration before store release. This import does not establish a new commercial license."
+    "notice": "开哥 2026-12-07 确认可商用"
   },
   "files": [
     {
@@ -2235,7 +2235,7 @@
     "silenceFilter": "silenceremove=start_periods=1:start_duration=0.01:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_duration=0.01:start_threshold=-45dB:start_silence=0.05,areverse",
     "offline": true,
     "audioPlaybackPerformed": false,
-    "licenseBoundary": "Internal-test generated assets only. No commercial redistribution permission has been verified; offline generation is not a license determination.",
+    "licenseBoundary": "开哥 2026-12-07 确认可商用",
     "qualityBoundary": "Synthesis, decode duration and checksums verified; naturalness and device listening are separate acceptance checks.",
     "originalGeneratorSha256": "1e9376591ecae934115c4aa3dc324a940c52227629aad0de84d5d7012fbfb7f1",
     "originalGeneratorSnapshot": "output/sdk-step1-device-20261023/voice-audit/generator-original-20261023.ps1",
