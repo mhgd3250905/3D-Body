@@ -1,5 +1,13 @@
 # Flare 版本管理台账
 
+<a id="android-muscle-plans-v4-beta"></a>
+
+## Android 肌群计划 v4 Beta（2026-12-08）
+
+独立测试 APK **1.0.15（67）**，包名 `dev.mhgd.flare.muscleplansv4test`，仅 ARM64。构建分支为 `codex/muscle-plans-v4`，源码 `ff9480d0b12ed63e872a9b23176ad0fb280ea1db`，基线 `c2b162684ff1392b0492563f0e1fff5ed8814ea0`。测试包使用 beta r2-v46，包含 34 组入门与专业肌群计划。
+
+APK 路径为 `E:/AII-3D/flare-releases/muscle-plans-v4-beta-20261208/Flare-Muscle-v4-Beta-1.0.15-67-arm64.apk`，174,508,516 字节，SHA-256 为 `a4433bf90ab731fbd1d207ef61080612b29c25f8e304fd755c1d95f6b43ad62c`。真机安装及播放待验。[验证记录](verification.md#android-muscle-plans-v4-beta)
+
 <a id="android-invite-voice-2128"></a>
 
 ## Android 邀请码与语音正式候选 2128（2026-12-07）
