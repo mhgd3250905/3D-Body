@@ -47,42 +47,557 @@
       ]
     },
     {
-      "id": "muscle-deltoids-t1",
+      "id": "muscle-deltoids-beginner",
       "kind": "muscle",
       "target": "deltoids",
-      "tier": 1,
+      "targetZh": "三角肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "前撑、侧撑、后撑来回切换时的全角度肩稳定和推地力量（前、中束为主）：单手换撑不塌肩，能把身体持续顶离地面。",
       "items": [
-        {"drill":"h-wall-angel","sets":2,"reps":10,"restSeconds":30},
-        {"drill":"deltoids-A","sets":3,"reps":8,"restSeconds":45,"perSide":true},
-        {"drill":"rotator-cuff-A","sets":3,"reps":8,"restSeconds":45},
-        {"drill":"h-tabletop","sets":3,"reps":10,"restSeconds":30},
-        {"drill":"h-db-lateral","sets":3,"reps":12,"restSeconds":45,"bodyweight":"scapular-A","bodyweightDose":{"sets":3,"reps":8,"restSeconds":45,"perSide":false}}
+        {"role":"激活","drill":"h-pike-scapular-elevation","sets":2,"reps":6,"restSeconds":45,"perSide":false,"nameZh":"派克位直臂耸肩","equipment":["mat"]},
+        {"role":"主练","drill":"t-pike-hold","sets":3,"seconds":20,"restSeconds":45,"perSide":false,"nameZh":"地面派克支撑","equipment":["mat"]},
+        {"role":"主练","drill":"h-wall-elbow-abduction-hold","sets":3,"seconds":20,"restSeconds":30,"perSide":true,"nameZh":"侧墙屈肘外推静撑","equipment":["wall"],"onlyInV46":true},
+        {"role":"辅助","drill":"deltoids-A","sets":3,"reps":6,"restSeconds":45,"perSide":true,"nameZh":"直臂侧平板沉髋","equipment":["mat"]},
+        {"role":"末端控制","drill":"h-dolphin-pose","sets":2,"seconds":20,"restSeconds":30,"perSide":false,"nameZh":"海豚式","equipment":["mat"],"onlyInV46":true},
+        {"role":"拉伸","drill":"h-crossbody","sets":1,"seconds":30,"restSeconds":15,"perSide":true,"nameZh":"交叉臂肩后侧拉伸","equipment":[]}
       ]
     },
     {
-      "id": "muscle-deltoids-t2",
+      "id": "muscle-deltoids-pro",
       "kind": "muscle",
       "target": "deltoids",
-      "tier": 2,
+      "targetZh": "三角肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "前撑、侧撑、后撑来回切换时的全角度肩稳定和推地力量（前、中束为主）：单手换撑不塌肩，能把身体持续顶离地面。",
       "items": [
-        {"drill":"h-pike-scapular-elevation","sets":2,"reps":6,"restSeconds":45},
-        {"drill":"h-pike-pushup","sets":3,"reps":8,"restSeconds":60},
-        {"drill":"deltoids-A","sets":3,"reps":10,"restSeconds":45,"perSide":true},
-        {"drill":"h-tabletop","sets":3,"reps":12,"restSeconds":30},
-        {"drill":"h-db-press","sets":3,"reps":10,"restSeconds":60,"bodyweight":"chest-A","bodyweightDose":{"sets":3,"reps":10,"restSeconds":60,"perSide":false}}
+        {"role":"激活","drill":"h-pike-scapular-elevation","sets":2,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"派克位直臂耸肩","equipment":["mat"]},
+        {"role":"主练","drill":"h-feet-elevated-pike-pushup","sets":4,"reps":6,"restSeconds":75,"perSide":false,"nameZh":"脚垫高派克俯卧撑","equipment":["chair"]},
+        {"role":"主练","drill":"t-wall-handstand-shift","sets":3,"reps":6,"restSeconds":75,"perSide":true,"nameZh":"靠墙倒立移重","equipment":["wall","mat"]},
+        {"role":"辅助","drill":"t-wall-handstand-hold","sets":3,"seconds":30,"restSeconds":60,"perSide":false,"nameZh":"面墙靠墙倒立","equipment":["wall","mat"]},
+        {"role":"末端控制","drill":"t-straddle-planche","sets":3,"seconds":5,"restSeconds":90,"perSide":false,"nameZh":"分腿俄挺","equipment":["mat"]}
       ]
     },
     {
-      "id": "muscle-deltoids-t3",
+      "id": "muscle-triceps-beginner",
       "kind": "muscle",
-      "target": "deltoids",
-      "tier": 3,
+      "target": "triceps",
+      "targetZh": "肱三头肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "高速换手落撑那一下把肘锁死（刚性），不软屈泄力；同时控制落手时的离心缓冲。",
       "items": [
-        {"drill":"h-pike-scapular-elevation","sets":2,"reps":8,"restSeconds":45},
-        {"drill":"t-tuck-planche","sets":3,"seconds":8,"restSeconds":90},
-        {"drill":"t-flare-side-hold","sets":3,"seconds":10,"restSeconds":75,"perSide":true},
-        {"drill":"h-pike-pushup","sets":3,"reps":10,"restSeconds":60},
-        {"drill":"triceps-B","sets":4,"seconds":20,"restSeconds":75,"bodyweight":"deltoids-A","bodyweightDose":{"sets":3,"reps":8,"restSeconds":60,"perSide":true},"home":"triceps-A","homeDose":{"sets":3,"reps":8,"restSeconds":75,"perSide":false}}
+        {"role":"激活","drill":"h-tabletop","sets":2,"reps":8,"restSeconds":30,"perSide":false,"nameZh":"桌面式后撑抬髋","equipment":["mat"]},
+        {"role":"主练","drill":"h-side-lying-triceps-press","sets":3,"reps":8,"restSeconds":30,"perSide":true,"nameZh":"侧卧单臂三头撑起","equipment":["mat"],"onlyInV46":true},
+        {"role":"主练","drill":"h-push-up-shoulder-tap","sets":2,"reps":6,"restSeconds":60,"perSide":false,"nameZh":"俯卧撑接交替触肩","equipment":["mat"],"onlyInV46":true},
+        {"role":"辅助","drill":"h-sphinx-pushup","sets":2,"reps":4,"restSeconds":60,"perSide":false,"nameZh":"前臂撑起臂屈伸","equipment":["mat"],"onlyInV46":true},
+        {"role":"拉伸","drill":"h-overhead-triceps-stretch","sets":1,"seconds":30,"restSeconds":15,"perSide":true,"nameZh":"站姿过头手臂后侧拉伸","equipment":[]}
+      ]
+    },
+    {
+      "id": "muscle-triceps-pro",
+      "kind": "muscle",
+      "target": "triceps",
+      "targetZh": "肱三头肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "高速换手落撑那一下把肘锁死（刚性），不软屈泄力；同时控制落手时的离心缓冲。",
+      "items": [
+        {"role":"激活","drill":"h-band-triceps-pressdown","sets":2,"reps":15,"restSeconds":30,"perSide":true,"nameZh":"站姿单臂弹力带下压","equipment":["band"]},
+        {"role":"主练","drill":"triceps-A","sets":4,"reps":8,"restSeconds":75,"perSide":false,"nameZh":"窄距俯卧撑（锁肘停顿）","equipment":[]},
+        {"role":"主练","drill":"triceps-B","sets":3,"seconds":20,"restSeconds":60,"perSide":false,"nameZh":"平行杆直臂支撑","equipment":["parallettes"]},
+        {"role":"辅助","drill":"t-lsit-tuck-planche-switch","sets":3,"reps":4,"restSeconds":90,"perSide":false,"nameZh":"L 撑↔团身俄挺往返","equipment":["mat"]},
+        {"role":"末端控制","drill":"t-straddle-hold","sets":3,"seconds":10,"restSeconds":60,"perSide":false,"nameZh":"分腿支撑","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-overhead-triceps-stretch","sets":1,"seconds":45,"restSeconds":15,"perSide":true,"nameZh":"站姿过头手臂后侧拉伸","equipment":[]}
+      ]
+    },
+    {
+      "id": "muscle-serratus-beginner",
+      "kind": "muscle",
+      "target": "serratus",
+      "targetZh": "前锯肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "撑地时把肩胛推开、贴紧胸廓（前伸），防翼状肩胛；是单臂撑不塌肩、把身体持续推离地面的底层力量。",
+      "items": [
+        {"role":"激活","drill":"t-kneeling-scap-pushup","sets":2,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"跪姿肩胛俯卧撑","equipment":["mat"]},
+        {"role":"主练","drill":"serratus-A","sets":3,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"平板撑推地拱背","equipment":[]},
+        {"role":"主练","drill":"h-wall-forearm-slide-lift-off","sets":2,"reps":7,"restSeconds":60,"perSide":false,"nameZh":"面墙前臂滑举顶端离墙","equipment":["wall"]},
+        {"role":"辅助","drill":"h-side-lying-elbow-push-reach","sets":2,"reps":8,"restSeconds":30,"perSide":true,"nameZh":"侧卧肘撑推起开臂","equipment":["mat"],"onlyInV46":true},
+        {"role":"末端控制","drill":"h-bear-plank","sets":3,"seconds":20,"restSeconds":30,"perSide":false,"nameZh":"熊式支撑","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-serratus-pro",
+      "kind": "muscle",
+      "target": "serratus",
+      "targetZh": "前锯肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "撑地时把肩胛推开、贴紧胸廓（前伸），防翼状肩胛；是单臂撑不塌肩、把身体持续推离地面的底层力量。",
+      "items": [
+        {"role":"激活","drill":"serratus-A","sets":2,"reps":12,"restSeconds":30,"perSide":false,"nameZh":"平板撑推地拱背","equipment":[]},
+        {"role":"主练","drill":"t-pushup-plus","sets":4,"reps":10,"restSeconds":60,"perSide":false,"nameZh":"俯卧撑加推","equipment":[]},
+        {"role":"主练","drill":"t-pseudo-planche-pushup","sets":3,"reps":6,"restSeconds":90,"perSide":false,"nameZh":"伪俄挺俯卧撑","equipment":["mat"]},
+        {"role":"辅助","drill":"h-slider-body-saw","sets":3,"reps":8,"restSeconds":60,"perSide":false,"nameZh":"直臂滑盘前后滑","equipment":["slider","mat"]},
+        {"role":"末端控制","drill":"t-planche-lean-hold","sets":3,"seconds":20,"restSeconds":45,"perSide":false,"nameZh":"前倾支撑","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-forearms-beginner",
+      "kind": "muscle",
+      "target": "forearms",
+      "targetZh": "前臂·腕屈伸肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "手掌撑地承受高频旋转剪力和大角度背伸：腕屈伸耐力、前臂抗扭和抓地控稳，撑得久、换手稳、预防腕痛。",
+      "items": [
+        {"role":"激活","drill":"forearms-A","sets":2,"reps":16,"restSeconds":20,"perSide":false,"nameZh":"跪姿多方向腕部摇摆","equipment":["mat"]},
+        {"role":"主练","drill":"t-kneeling-wrist-pushup","sets":3,"reps":8,"restSeconds":30,"perSide":false,"nameZh":"跪姿手腕俯卧撑","equipment":["mat"]},
+        {"role":"主练","drill":"t-quadruped-backhand-press","sets":3,"reps":10,"restSeconds":20,"perSide":false,"nameZh":"跪姿手背撑地挤压","equipment":["mat"]},
+        {"role":"辅助","drill":"t-kneeling-fingertip-plank","sets":2,"seconds":10,"restSeconds":30,"perSide":false,"nameZh":"跪姿指尖平板","equipment":["mat"],"onlyInV46":true},
+        {"role":"拉伸","drill":"h-wall-wrist-flexor-stretch","sets":2,"seconds":20,"restSeconds":15,"perSide":true,"nameZh":"站姿扶墙前臂拉伸","equipment":["wall"]}
+      ]
+    },
+    {
+      "id": "muscle-forearms-pro",
+      "kind": "muscle",
+      "target": "forearms",
+      "targetZh": "前臂·腕屈伸肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "手掌撑地承受高频旋转剪力和大角度背伸：腕屈伸耐力、前臂抗扭和抓地控稳，撑得久、换手稳、预防腕痛。",
+      "items": [
+        {"role":"激活","drill":"forearms-A","sets":2,"reps":20,"restSeconds":20,"perSide":false,"nameZh":"跪姿多方向腕部摇摆","equipment":["mat"]},
+        {"role":"主练","drill":"forearms-B","sets":3,"reps":15,"restSeconds":45,"perSide":true,"nameZh":"坐姿哑铃上下卷腕","equipment":["dumbbell","bench"]},
+        {"role":"主练","drill":"forearms-C","sets":3,"seconds":30,"restSeconds":45,"perSide":true,"nameZh":"壶铃倒握行走","equipment":["kettlebell"]},
+        {"role":"辅助","drill":"h-straight-arm-hang-native","sets":3,"seconds":30,"restSeconds":60,"perSide":false,"nameZh":"单杠直臂悬垂","equipment":["pullup-bar"]},
+        {"role":"末端控制","drill":"t-frog-stand","sets":3,"seconds":15,"restSeconds":60,"perSide":false,"nameZh":"蛙立","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-wall-wrist-flexor-stretch","sets":2,"seconds":30,"restSeconds":15,"perSide":true,"nameZh":"站姿扶墙前臂拉伸","equipment":["wall"]}
+      ]
+    },
+    {
+      "id": "muscle-rotator-cuff-beginner",
+      "kind": "muscle",
+      "target": "rotator-cuff",
+      "targetZh": "肩袖",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "管肱骨头稳定：单臂撑地快速转体（前撑↔侧撑↔后撑）时把肱骨头稳在关节窝中央；外旋/内旋耐力和 90/90 位控制，对抗大量推撑带来的肩前滑。",
+      "items": [
+        {"role":"激活","drill":"h-shoulder-cars","sets":2,"reps":4,"restSeconds":30,"perSide":true,"nameZh":"站姿直臂肩部画圈","equipment":[],"onlyInV46":true},
+        {"role":"主练","drill":"h-side-er","sets":3,"reps":10,"restSeconds":30,"perSide":true,"nameZh":"侧卧手臂向外转","equipment":["mat"]},
+        {"role":"主练","drill":"h-prone-hand-behind-back-lift-off","sets":3,"reps":6,"restSeconds":45,"perSide":true,"nameZh":"俯卧手背离腰","equipment":["mat"]},
+        {"role":"辅助","drill":"h-kneeling-forearm-wiper","sets":2,"reps":10,"restSeconds":30,"perSide":false,"nameZh":"跪撑前臂左右摆","equipment":["mat"],"onlyInV46":true},
+        {"role":"末端控制","drill":"h-bear-shoulder-tap","sets":2,"reps":6,"restSeconds":45,"perSide":true,"nameZh":"熊式支撑交替触肩","equipment":["mat"],"onlyInV46":true}
+      ]
+    },
+    {
+      "id": "muscle-rotator-cuff-pro",
+      "kind": "muscle",
+      "target": "rotator-cuff",
+      "targetZh": "肩袖",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "管肱骨头稳定：单臂撑地快速转体（前撑↔侧撑↔后撑）时把肱骨头稳在关节窝中央；外旋/内旋耐力和 90/90 位控制，对抗大量推撑带来的肩前滑。",
+      "items": [
+        {"role":"激活","drill":"h-side-er","sets":2,"reps":15,"restSeconds":30,"perSide":true,"nameZh":"侧卧手臂向外转","equipment":["mat"]},
+        {"role":"主练","drill":"h-shoulder-height-band-external-rotation","sets":3,"reps":12,"restSeconds":45,"perSide":true,"nameZh":"肩高 90/90 弹力带外旋","equipment":["band","door-anchor"]},
+        {"role":"主练","drill":"h-band-shoulder-ir","sets":3,"reps":15,"restSeconds":30,"perSide":true,"nameZh":"弹力带站姿手臂内转","equipment":["band"]},
+        {"role":"辅助","drill":"deltoids-B","sets":3,"reps":3,"restSeconds":60,"perSide":true,"nameZh":"哑铃半程土耳其起立","equipment":["dumbbell","mat"]},
+        {"role":"末端控制","drill":"rotator-cuff-A","sets":3,"reps":10,"restSeconds":45,"perSide":true,"nameZh":"俯撑交替触肩","equipment":[]}
+      ]
+    },
+    {
+      "id": "muscle-chest-beginner",
+      "kind": "muscle",
+      "target": "chest",
+      "targetZh": "胸大肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "前撑收胸推地、水平内收把肩前侧\"抱住\"，支撑双腿前扫时躯干压稳；同时保持胸前柔韧，避免推撑练多了圆肩。",
+      "items": [
+        {"role":"激活","drill":"h-supine-cactus-chest","sets":2,"reps":5,"restSeconds":15,"perSide":false,"nameZh":"仰卧仙人掌开胸","equipment":["mat"]},
+        {"role":"主练","drill":"h-kneeling-pushup","sets":3,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"跪姿俯卧撑","equipment":["mat"]},
+        {"role":"主练","drill":"h-bear-pushup","sets":3,"reps":6,"restSeconds":60,"perSide":false,"nameZh":"熊式俯卧撑","equipment":["mat"],"onlyInV46":true},
+        {"role":"辅助","drill":"t-seated-shoulder-ext-slide","sets":2,"reps":6,"restSeconds":45,"perSide":false,"nameZh":"后撑肩部滑行","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-wall-pec","sets":1,"seconds":30,"restSeconds":15,"perSide":true,"nameZh":"靠墙单臂胸肌拉伸","equipment":["wall"]}
+      ]
+    },
+    {
+      "id": "muscle-chest-pro",
+      "kind": "muscle",
+      "target": "chest",
+      "targetZh": "胸大肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "前撑收胸推地、水平内收把肩前侧\"抱住\"，支撑双腿前扫时躯干压稳；同时保持胸前柔韧，避免推撑练多了圆肩。",
+      "items": [
+        {"role":"激活","drill":"h-supine-cactus-chest","sets":2,"reps":8,"restSeconds":15,"perSide":false,"nameZh":"仰卧仙人掌开胸","equipment":["mat"]},
+        {"role":"主练","drill":"chest-B","sets":4,"reps":8,"restSeconds":75,"perSide":false,"nameZh":"平行杆深幅俯卧撑","equipment":["parallettes"]},
+        {"role":"主练","drill":"chest-A","sets":3,"reps":6,"restSeconds":60,"perSide":true,"nameZh":"俯卧撑转侧撑","equipment":["mat"]},
+        {"role":"辅助","drill":"h-kneeling-slider-chest-fly","sets":3,"reps":8,"restSeconds":60,"perSide":false,"nameZh":"跪姿滑盘夹胸","equipment":["slider","mat"],"onlyInV46":true},
+        {"role":"末端控制","drill":"t-tuck-planche","sets":3,"seconds":8,"restSeconds":90,"perSide":false,"nameZh":"团身俄挺","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-wall-pec","sets":1,"seconds":45,"restSeconds":15,"perSide":true,"nameZh":"靠墙单臂胸肌拉伸","equipment":["wall"]}
+      ]
+    },
+    {
+      "id": "muscle-lats-beginner",
+      "kind": "muscle",
+      "target": "lats",
+      "targetZh": "背阔肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "直臂下压沉肩、把髋\"提\"离地面：托马斯不擦地、提臀进倒立的核心悬吊力，并在摆腿时稳住上身。",
+      "items": [
+        {"role":"激活","drill":"h-prone-w-raise","sets":2,"reps":10,"restSeconds":30,"perSide":false,"nameZh":"俯卧 W 字上提","equipment":["mat"],"onlyInV46":true},
+        {"role":"主练","drill":"h-prone-lat-pulldown","sets":3,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"俯卧屈肘下拉","equipment":[]},
+        {"role":"主练","drill":"lats-A","sets":3,"reps":8,"restSeconds":45,"perSide":false,"nameZh":"坐姿撑地抬臀","equipment":[]},
+        {"role":"辅助","drill":"h-prone-reverse-snow-angel","sets":2,"reps":8,"restSeconds":45,"perSide":false,"nameZh":"俯卧反向雪天使","equipment":["mat"],"onlyInV46":true},
+        {"role":"拉伸","drill":"o-wall-hip-hinge-stretch","sets":1,"seconds":30,"restSeconds":15,"perSide":false,"nameZh":"扶墙俯身拉背","equipment":["wall"]}
+      ]
+    },
+    {
+      "id": "muscle-lats-pro",
+      "kind": "muscle",
+      "target": "lats",
+      "targetZh": "背阔肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "直臂下压沉肩、把髋\"提\"离地面：托马斯不擦地、提臀进倒立的核心悬吊力，并在摆腿时稳住上身。",
+      "items": [
+        {"role":"激活","drill":"lats-B","sets":2,"reps":15,"restSeconds":30,"perSide":false,"nameZh":"弹力带直臂下拉","equipment":["band"]},
+        {"role":"主练","drill":"h-doorway-bar-full-chin-up","sets":4,"reps":5,"restSeconds":90,"perSide":false,"nameZh":"门框单杠完整反手引体","equipment":["pullup-bar"]},
+        {"role":"主练","drill":"h-tuck-front-lever","sets":4,"seconds":8,"restSeconds":75,"perSide":false,"nameZh":"单杠团身前水平","equipment":["pullup-bar"],"onlyInV46":true},
+        {"role":"辅助","drill":"h-half-kneeling-single-arm-band-pulldown","sets":3,"reps":10,"restSeconds":45,"perSide":true,"nameZh":"半跪单臂屈肘弹力带下拉","equipment":["band","door-anchor"]},
+        {"role":"拉伸","drill":"h-dd-shoulder","sets":1,"seconds":30,"restSeconds":20,"perSide":false,"nameZh":"下犬式压肩","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-scapular-beginner",
+      "kind": "muscle",
+      "target": "scapular",
+      "targetZh": "斜方肌中下部·菱形肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "管肩胛位置：后撑和过头移重时肩胛下压、后缩，抗耸肩代偿（一耸肩腿就掉）；同时抵消大量推撑造成的圆肩塌背。",
+      "items": [
+        {"role":"激活","drill":"h-wall-angel","sets":2,"reps":8,"restSeconds":30,"perSide":false,"nameZh":"靠墙天使","equipment":["wall"]},
+        {"role":"主练","drill":"scapular-A","sets":3,"reps":8,"restSeconds":45,"perSide":false,"nameZh":"俯卧Y-T-W举","equipment":["mat"]},
+        {"role":"主练","drill":"t-prone-t-w","sets":3,"reps":10,"restSeconds":30,"perSide":false,"nameZh":"俯卧 T-W","equipment":["mat"]},
+        {"role":"辅助","drill":"h-horse-stance-arm-opener","sets":2,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"马步双臂开合","equipment":[],"onlyInV46":true},
+        {"role":"拉伸","drill":"h-open-book","sets":1,"reps":6,"restSeconds":20,"perSide":true,"nameZh":"侧卧开书式","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-scapular-pro",
+      "kind": "muscle",
+      "target": "scapular",
+      "targetZh": "斜方肌中下部·菱形肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "管肩胛位置：后撑和过头移重时肩胛下压、后缩，抗耸肩代偿（一耸肩腿就掉）；同时抵消大量推撑造成的圆肩塌背。",
+      "items": [
+        {"role":"激活","drill":"h-band-pull-apart","sets":2,"reps":20,"restSeconds":30,"perSide":false,"nameZh":"弹力带水平拉开","equipment":["band"]},
+        {"role":"主练","drill":"scapular-B","sets":3,"reps":8,"restSeconds":60,"perSide":false,"nameZh":"单杠肩胛引体","equipment":["pullup-bar"]},
+        {"role":"主练","drill":"w-prone-swimmer","sets":3,"reps":8,"restSeconds":45,"perSide":false,"nameZh":"俯卧游泳式","equipment":["mat"]},
+        {"role":"辅助","drill":"h-db-reverse-fly","sets":3,"reps":12,"restSeconds":45,"perSide":false,"nameZh":"哑铃俯身飞鸟","equipment":["dumbbell"]},
+        {"role":"末端控制","drill":"t-chair-support-hold","sets":3,"seconds":20,"restSeconds":60,"perSide":false,"nameZh":"双椅直臂支撑","equipment":["chair"]},
+        {"role":"拉伸","drill":"h-open-book","sets":1,"reps":8,"restSeconds":20,"perSide":true,"nameZh":"侧卧开书式","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-abs-beginner",
+      "kind": "muscle",
+      "target": "abs",
+      "targetZh": "腹直肌（含腹横肌）",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "前扫时把双腿折叠压近胸口（压缩力），高速旋转中骨盆后倾锁紧、躯干不散，把腿的摆动传到上身；也是 L 撑、V 撑的基础。",
+      "items": [
+        {"role":"激活","drill":"w-dead-bug","sets":2,"reps":6,"restSeconds":30,"perSide":true,"nameZh":"死虫式","equipment":["mat"]},
+        {"role":"主练","drill":"h-reverse-crunch","sets":3,"reps":12,"restSeconds":30,"perSide":false,"nameZh":"反向卷腹","equipment":["mat"]},
+        {"role":"主练","drill":"abs-A","sets":3,"seconds":15,"restSeconds":45,"perSide":false,"nameZh":"空心体支撑","equipment":["mat"]},
+        {"role":"末端控制","drill":"h-boat-pose","sets":3,"seconds":15,"restSeconds":30,"perSide":false,"nameZh":"屈膝船式","equipment":["mat"],"onlyInV46":true},
+        {"role":"拉伸","drill":"h-cobra","sets":1,"reps":8,"restSeconds":20,"perSide":false,"nameZh":"眼镜蛇式","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-abs-pro",
+      "kind": "muscle",
+      "target": "abs",
+      "targetZh": "腹直肌（含腹横肌）",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "前扫时把双腿折叠压近胸口（压缩力），高速旋转中骨盆后倾锁紧、躯干不散，把腿的摆动传到上身；也是 L 撑、V 撑的基础。",
+      "items": [
+        {"role":"激活","drill":"abs-A","sets":2,"seconds":30,"restSeconds":45,"perSide":false,"nameZh":"空心体支撑","equipment":["mat"]},
+        {"role":"主练","drill":"t-hanging-leg-raise","sets":4,"reps":8,"restSeconds":60,"perSide":false,"nameZh":"悬垂举腿","equipment":["pullup-bar"]},
+        {"role":"主练","drill":"abs-B","sets":4,"seconds":12,"restSeconds":60,"perSide":false,"nameZh":"平行杆团身 L 撑","equipment":["parallettes"]},
+        {"role":"辅助","drill":"h-towel-slider-pike","sets":3,"reps":8,"restSeconds":60,"perSide":false,"nameZh":"毛巾滑行直腿折体","equipment":["towel"],"onlyInV46":true},
+        {"role":"末端控制","drill":"t-lsit-vsit-circles","sets":3,"reps":4,"restSeconds":60,"perSide":false,"nameZh":"L 撑到 V 撑画圈","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-cobra","sets":1,"reps":10,"restSeconds":20,"perSide":false,"nameZh":"眼镜蛇式","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-obliques-beginner",
+      "kind": "muscle",
+      "target": "obliques",
+      "targetZh": "腹斜肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "把双腿甩动的旋转扭矩从髋部无损耗传到单臂支撑侧：换手时躯干侧向撑住、不塌腰，转髋带腿。",
+      "items": [
+        {"role":"激活","drill":"n-windshield","sets":2,"reps":6,"restSeconds":20,"perSide":true,"nameZh":"仰卧雨刷式","equipment":["mat"]},
+        {"role":"主练","drill":"h-short-side-plank","sets":3,"seconds":20,"restSeconds":30,"perSide":true,"nameZh":"屈膝侧平板","equipment":["mat"]},
+        {"role":"主练","drill":"h-side-lying-oblique-v-up","sets":3,"reps":8,"restSeconds":45,"perSide":true,"nameZh":"侧卧 V 字起","equipment":["mat"],"onlyInV46":true},
+        {"role":"辅助","drill":"h-standing-knee-to-elbow","sets":2,"reps":10,"restSeconds":30,"perSide":true,"nameZh":"站姿提膝碰肘","equipment":[],"onlyInV46":true},
+        {"role":"拉伸","drill":"h-banana","sets":1,"seconds":30,"restSeconds":15,"perSide":true,"nameZh":"仰卧香蕉式侧弯","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-obliques-pro",
+      "kind": "muscle",
+      "target": "obliques",
+      "targetZh": "腹斜肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "把双腿甩动的旋转扭矩从髋部无损耗传到单臂支撑侧：换手时躯干侧向撑住、不塌腰，转髋带腿。",
+      "items": [
+        {"role":"激活","drill":"n-windshield","sets":2,"reps":10,"restSeconds":20,"perSide":true,"nameZh":"仰卧雨刷式","equipment":["mat"]},
+        {"role":"主练","drill":"obliques-A","sets":3,"reps":8,"restSeconds":45,"perSide":true,"nameZh":"熊爬穿腿","equipment":[]},
+        {"role":"主练","drill":"t-straight-arm-side-plank-switch","sets":3,"reps":6,"restSeconds":45,"perSide":true,"nameZh":"直臂侧桥转换","equipment":["mat"]},
+        {"role":"辅助","drill":"h-band-stepout","sets":3,"reps":6,"restSeconds":45,"perSide":true,"nameZh":"弹力带抗旋转侧步","equipment":["band"]},
+        {"role":"末端控制","drill":"t-flare-side-hold","sets":3,"seconds":10,"restSeconds":75,"perSide":true,"nameZh":"托马斯侧撑定格","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-banana","sets":1,"seconds":45,"restSeconds":15,"perSide":true,"nameZh":"仰卧香蕉式侧弯","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-erectors-beginner",
+      "kind": "muscle",
+      "target": "erectors",
+      "targetZh": "竖脊肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "后撑位顶起骨盆、形成高弧度拱桥，避免后半圈掉臀蹭地；同时平衡大量屈髋卷腹训练，保护腰椎。",
+      "items": [
+        {"role":"激活","drill":"h-catcow-quad","sets":1,"reps":8,"restSeconds":20,"perSide":false,"nameZh":"跪撑猫牛式","equipment":["mat"]},
+        {"role":"主练","drill":"h-superman","sets":3,"reps":10,"restSeconds":30,"perSide":false,"nameZh":"俯卧超人式","equipment":["mat"]},
+        {"role":"主练","drill":"erectors-A","sets":3,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"反向平板抬髋","equipment":["mat"]},
+        {"role":"辅助","drill":"w-bird-dog","sets":3,"reps":8,"restSeconds":30,"perSide":true,"nameZh":"鸟狗式","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-knee-hug","sets":1,"seconds":30,"restSeconds":15,"perSide":false,"nameZh":"仰卧抱膝","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-erectors-pro",
+      "kind": "muscle",
+      "target": "erectors",
+      "targetZh": "竖脊肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "后撑位顶起骨盆、形成高弧度拱桥，避免后半圈掉臀蹭地；同时平衡大量屈髋卷腹训练，保护腰椎。",
+      "items": [
+        {"role":"激活","drill":"h-catcow-quad","sets":2,"reps":10,"restSeconds":20,"perSide":false,"nameZh":"跪撑猫牛式","equipment":["mat"]},
+        {"role":"主练","drill":"h-full-bridge-controlled-hold","sets":3,"reps":3,"restSeconds":90,"perSide":false,"nameZh":"全桥后弯（停 3 秒）","equipment":[]},
+        {"role":"主练","drill":"h-prone-y-back-extension-hold","sets":3,"reps":6,"restSeconds":50,"perSide":false,"nameZh":"俯卧 Y 字背伸停顿","equipment":[]},
+        {"role":"末端控制","drill":"t-reverse-plank-hold","sets":3,"seconds":20,"restSeconds":45,"perSide":false,"nameZh":"直腿后撑静态","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-knee-hug","sets":1,"seconds":45,"restSeconds":15,"perSide":false,"nameZh":"仰卧抱膝","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-hip-flexors-beginner",
+      "kind": "muscle",
+      "target": "hip-flexors",
+      "targetZh": "髋屈肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "管主动抬腿与压缩高度：前扫把直腿踢高甩向胸前，分腿大角度下仍能主动把腿抬过撑手平面，L/V 撑的末端力量。",
+      "items": [
+        {"role":"激活","drill":"n-leg-circles","sets":2,"reps":4,"restSeconds":30,"perSide":true,"nameZh":"仰卧直腿画圈","equipment":["mat"]},
+        {"role":"主练","drill":"h-supine-active-straight-leg-raise","sets":3,"reps":6,"restSeconds":30,"perSide":true,"nameZh":"仰卧主动直腿上抬","equipment":[]},
+        {"role":"主练","drill":"h-mountain-climber","sets":3,"reps":8,"restSeconds":45,"perSide":true,"nameZh":"慢速登山跑","equipment":["mat"]},
+        {"role":"辅助","drill":"h-supine-alternating-leg-lower","sets":2,"reps":8,"restSeconds":45,"perSide":true,"nameZh":"仰卧交替直腿下放","equipment":["mat"],"onlyInV46":true},
+        {"role":"拉伸","drill":"s-kneel-hipflex","sets":1,"seconds":30,"restSeconds":15,"perSide":true,"nameZh":"半跪髋前侧拉伸","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-hip-flexors-pro",
+      "kind": "muscle",
+      "target": "hip-flexors",
+      "targetZh": "髋屈肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "管主动抬腿与压缩高度：前扫把直腿踢高甩向胸前，分腿大角度下仍能主动把腿抬过撑手平面，L/V 撑的末端力量。",
+      "items": [
+        {"role":"激活","drill":"n-leg-circles","sets":2,"reps":8,"restSeconds":30,"perSide":true,"nameZh":"仰卧直腿画圈","equipment":["mat"]},
+        {"role":"主练","drill":"hip-flexors-A","sets":3,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"坐姿直腿抬腿","equipment":["mat"]},
+        {"role":"主练","drill":"t-seated-straddle-lifts","sets":3,"reps":8,"restSeconds":45,"perSide":false,"nameZh":"坐姿分腿双腿抬起","equipment":["mat"]},
+        {"role":"辅助","drill":"t-seated-straddle-ext","sets":3,"reps":8,"restSeconds":45,"perSide":false,"nameZh":"分腿坐收腿伸腿","equipment":["mat"]},
+        {"role":"末端控制","drill":"t-lsit-wide","sets":3,"seconds":10,"restSeconds":75,"perSide":false,"nameZh":"宽腿L撑","equipment":["mat"]},
+        {"role":"拉伸","drill":"s-lizard","sets":1,"seconds":45,"restSeconds":15,"perSide":true,"nameZh":"蜥蜴式低弓步","equipment":["block","mat"]}
+      ]
+    },
+    {
+      "id": "muscle-hip-abductors-beginner",
+      "kind": "muscle",
+      "target": "hip-abductors",
+      "targetZh": "臀中肌·髋外展",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "全旋全程主动把双腿往两侧拉开并维持高张力宽分腿，避免空中并腿掉速；单侧支撑时稳住骨盆。",
+      "items": [
+        {"role":"激活","drill":"w-clamshell","sets":2,"reps":12,"restSeconds":30,"perSide":true,"nameZh":"侧卧蚌式开合","equipment":["mat"]},
+        {"role":"主练","drill":"t-side-lying-straight-leg-abduction","sets":3,"reps":10,"restSeconds":30,"perSide":true,"nameZh":"侧卧直腿外展","equipment":["mat"]},
+        {"role":"主练","drill":"w-fire-hydrant","sets":3,"reps":10,"restSeconds":30,"perSide":true,"nameZh":"四足消防栓","equipment":["mat"]},
+        {"role":"辅助","drill":"h-wall-hip-press-hold","sets":2,"seconds":20,"restSeconds":30,"perSide":true,"nameZh":"侧墙单腿顶膝静撑","equipment":["wall"],"onlyInV46":true},
+        {"role":"末端控制","drill":"t-9090-back-knee-lift","sets":2,"reps":8,"restSeconds":20,"perSide":true,"nameZh":"90/90 后腿膝盖抬起","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-hip-abductors-pro",
+      "kind": "muscle",
+      "target": "hip-abductors",
+      "targetZh": "臀中肌·髋外展",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "全旋全程主动把双腿往两侧拉开并维持高张力宽分腿，避免空中并腿掉速；单侧支撑时稳住骨盆。",
+      "items": [
+        {"role":"激活","drill":"w-clamshell","sets":2,"reps":20,"restSeconds":30,"perSide":true,"nameZh":"侧卧蚌式开合","equipment":["mat"]},
+        {"role":"主练","drill":"hip-abductors-A","sets":3,"reps":8,"restSeconds":45,"perSide":true,"nameZh":"侧平板抬腿","equipment":["mat"]},
+        {"role":"主练","drill":"t-straddle-active-lift","sets":3,"reps":8,"restSeconds":45,"perSide":true,"nameZh":"分腿坐姿抬腿","equipment":["mat"]},
+        {"role":"辅助","drill":"hip-abductors-B","sets":3,"reps":20,"restSeconds":30,"perSide":false,"nameZh":"仰卧弹力带V字开腿","equipment":["band","mat"]},
+        {"role":"末端控制","drill":"h-9090-liftoff","sets":3,"reps":6,"restSeconds":30,"perSide":true,"nameZh":"90/90 后腿主动抬起","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-adductors-beginner",
+      "kind": "muscle",
+      "target": "adductors",
+      "targetZh": "内收肌群",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "宽分腿高速甩动时的动态柔韧和末端离心稳控，防分腿过度拉扯；托马斯合腿、交叉摆腿的主动合腿力量。",
+      "items": [
+        {"role":"激活","drill":"h-adductor-rock","sets":2,"reps":8,"restSeconds":30,"perSide":true,"nameZh":"四足单腿侧伸后摇","equipment":["mat"]},
+        {"role":"主练","drill":"h-inner-thigh","sets":3,"reps":12,"restSeconds":30,"perSide":true,"nameZh":"侧卧大腿内侧抬腿","equipment":["mat"]},
+        {"role":"主练","drill":"t-wide-side-squat-shift","sets":3,"reps":5,"restSeconds":30,"perSide":true,"nameZh":"宽距侧蹲左右移重心","equipment":[]},
+        {"role":"辅助","drill":"t-supine-straddle-open-close","sets":2,"reps":8,"restSeconds":30,"perSide":false,"nameZh":"仰卧直腿大分腿慢开合","equipment":["mat"]},
+        {"role":"拉伸","drill":"s-butterfly","sets":1,"seconds":30,"restSeconds":15,"perSide":false,"nameZh":"蝴蝶式","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-adductors-pro",
+      "kind": "muscle",
+      "target": "adductors",
+      "targetZh": "内收肌群",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "宽分腿高速甩动时的动态柔韧和末端离心稳控，防分腿过度拉扯；托马斯合腿、交叉摆腿的主动合腿力量。",
+      "items": [
+        {"role":"激活","drill":"h-adductor-rock","sets":2,"reps":12,"restSeconds":30,"perSide":true,"nameZh":"四足单腿侧伸后摇","equipment":["mat"]},
+        {"role":"主练","drill":"h-long-lever-copenhagen-hold","sets":3,"seconds":10,"restSeconds":60,"perSide":true,"nameZh":"长力臂哥本哈根侧撑","equipment":["chair"]},
+        {"role":"主练","drill":"adductors-A","sets":3,"reps":6,"restSeconds":45,"perSide":true,"nameZh":"哥萨克蹲","equipment":[]},
+        {"role":"辅助","drill":"n-slider-lateral","sets":3,"reps":8,"restSeconds":45,"perSide":true,"nameZh":"滑垫侧向滑","equipment":["slider"]},
+        {"role":"末端控制","drill":"t-lsit-open-close","sets":3,"reps":6,"restSeconds":60,"perSide":false,"nameZh":"L撑开合","equipment":["mat"]},
+        {"role":"拉伸","drill":"n-straddle-fold","sets":1,"seconds":60,"restSeconds":15,"perSide":false,"nameZh":"坐姿分腿体前屈","equipment":["block","mat"]}
+      ]
+    },
+    {
+      "id": "muscle-glute-max-beginner",
+      "kind": "muscle",
+      "target": "glute-max",
+      "targetZh": "臀大肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "管爆发伸髋：后半圈把臀部快速甩向天花板，为接下一圈或上倒立蓄势；并替腰椎分担伸髋负荷。",
+      "items": [
+        {"role":"激活","drill":"h-bridge-overhead","sets":2,"reps":10,"restSeconds":30,"perSide":false,"nameZh":"臀桥过头伸臂","equipment":["mat"]},
+        {"role":"主练","drill":"glute-max-A","sets":3,"reps":10,"restSeconds":45,"perSide":true,"nameZh":"单腿臀桥","equipment":["mat"]},
+        {"role":"主练","drill":"h-donkey-kick","sets":3,"reps":12,"restSeconds":30,"perSide":true,"nameZh":"跪撑屈膝后踢腿","equipment":["mat"]},
+        {"role":"辅助","drill":"h-bridge-march","sets":3,"reps":8,"restSeconds":30,"perSide":true,"nameZh":"臀桥交替踏步","equipment":["mat"]},
+        {"role":"拉伸","drill":"s-figure4","sets":1,"seconds":30,"restSeconds":15,"perSide":true,"nameZh":"仰卧4字臀部拉伸","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-glute-max-pro",
+      "kind": "muscle",
+      "target": "glute-max",
+      "targetZh": "臀大肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "管爆发伸髋：后半圈把臀部快速甩向天花板，为接下一圈或上倒立蓄势；并替腰椎分担伸髋负荷。",
+      "items": [
+        {"role":"激活","drill":"h-bridge-overhead","sets":2,"reps":12,"restSeconds":30,"perSide":false,"nameZh":"臀桥过头伸臂","equipment":["mat"]},
+        {"role":"主练","drill":"h-chair-single-leg-hip-thrust","sets":3,"reps":10,"restSeconds":60,"perSide":true,"nameZh":"肩靠椅单腿臀推","equipment":["chair"]},
+        {"role":"主练","drill":"h-kb-swing","sets":3,"reps":10,"restSeconds":60,"perSide":true,"nameZh":"单臂壶铃摆荡","equipment":["kettlebell"]},
+        {"role":"末端控制","drill":"h-tabletop-fingers-out","sets":3,"reps":8,"restSeconds":45,"perSide":false,"nameZh":"桌面式后撑抬髋（手指朝外）","equipment":["mat"]},
+        {"role":"拉伸","drill":"s-pigeon","sets":1,"seconds":45,"restSeconds":15,"perSide":true,"nameZh":"鸽子式","equipment":["block","mat"]}
+      ]
+    },
+    {
+      "id": "muscle-hamstrings-beginner",
+      "kind": "muscle",
+      "target": "hamstrings",
+      "targetZh": "腘绳肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "管主动柔韧和离心控制：高幅前踢、分腿折叠时的主动长度，以及高速甩腿时的离心刹车，防拉伤。",
+      "items": [
+        {"role":"激活","drill":"h-good-morning","sets":2,"reps":12,"restSeconds":30,"perSide":false,"nameZh":"徒手早安式","equipment":[]},
+        {"role":"主练","drill":"h-tall-kneeling-hip-hinge","sets":3,"reps":10,"restSeconds":45,"perSide":false,"nameZh":"跪立前倾挺髋","equipment":["mat"],"onlyInV46":true},
+        {"role":"主练","drill":"h-prone-cross-ankle-isometric-leg-curl","sets":3,"reps":5,"restSeconds":30,"perSide":true,"nameZh":"俯卧交脚腿弯举","equipment":[],"onlyInV46":true},
+        {"role":"辅助","drill":"h-toy-soldier-kick","sets":2,"reps":8,"restSeconds":30,"perSide":true,"nameZh":"直腿前踢碰手","equipment":[],"onlyInV46":true},
+        {"role":"拉伸","drill":"s-seated-fold","sets":1,"seconds":30,"restSeconds":15,"perSide":false,"nameZh":"坐姿体前屈","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-hamstrings-pro",
+      "kind": "muscle",
+      "target": "hamstrings",
+      "targetZh": "腘绳肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "管主动柔韧和离心控制：高幅前踢、分腿折叠时的主动长度，以及高速甩腿时的离心刹车，防拉伤。",
+      "items": [
+        {"role":"激活","drill":"h-good-morning","sets":2,"reps":15,"restSeconds":30,"perSide":false,"nameZh":"徒手早安式","equipment":[]},
+        {"role":"主练","drill":"h-floor-nordic-hand-reset","sets":3,"reps":5,"restSeconds":90,"perSide":false,"nameZh":"跪姿北欧挺（手撑推回）","equipment":["mat","chair"]},
+        {"role":"主练","drill":"hamstrings-B","sets":3,"reps":8,"restSeconds":60,"perSide":false,"nameZh":"滑盘腿弯举","equipment":["slider"]},
+        {"role":"辅助","drill":"hamstrings-A","sets":3,"reps":8,"restSeconds":45,"perSide":true,"nameZh":"徒手单腿罗马尼亚硬拉","equipment":[]},
+        {"role":"末端控制","drill":"n-seated-straddle-active-fold","sets":3,"reps":8,"restSeconds":30,"perSide":false,"nameZh":"分腿坐主动前屈","equipment":[]},
+        {"role":"拉伸","drill":"n-half-split","sets":1,"seconds":45,"restSeconds":15,"perSide":true,"nameZh":"半跪半劈叉（扶砖）","equipment":["block","mat"]}
+      ]
+    },
+    {
+      "id": "muscle-quadriceps-beginner",
+      "kind": "muscle",
+      "target": "quadriceps",
+      "targetZh": "股四头肌",
+      "variant": "beginner",
+      "variantZh": "入门",
+      "goal": "管末端锁膝：双腿在旋转中始终绷直如棍，股直肌在屈髋位协同直腿抬高；不追求大重量腿围（腿越重甩腿转动惯量越大）。",
+      "items": [
+        {"role":"激活","drill":"h-squat","sets":2,"reps":10,"restSeconds":30,"perSide":false,"nameZh":"徒手深蹲","equipment":[]},
+        {"role":"主练","drill":"w-wall-sit","sets":3,"seconds":20,"restSeconds":45,"perSide":false,"nameZh":"靠墙静蹲","equipment":["wall"]},
+        {"role":"主练","drill":"h-reverse-lunge","sets":3,"reps":6,"restSeconds":60,"perSide":true,"nameZh":"后撤步弓步蹲","equipment":[]},
+        {"role":"末端控制","drill":"t-seated-straddle-lift-1leg","sets":2,"reps":3,"restSeconds":45,"perSide":true,"nameZh":"分腿坐单腿抬起","equipment":["mat"]},
+        {"role":"拉伸","drill":"h-half-kneeling-quad-stretch","sets":1,"seconds":30,"restSeconds":15,"perSide":true,"nameZh":"半跪手拉脚大腿前侧拉伸","equipment":["mat"]}
+      ]
+    },
+    {
+      "id": "muscle-quadriceps-pro",
+      "kind": "muscle",
+      "target": "quadriceps",
+      "targetZh": "股四头肌",
+      "variant": "pro",
+      "variantZh": "专业",
+      "goal": "管末端锁膝：双腿在旋转中始终绷直如棍，股直肌在屈髋位协同直腿抬高；不追求大重量腿围（腿越重甩腿转动惯量越大）。",
+      "items": [
+        {"role":"激活","drill":"quadriceps-B","sets":3,"reps":15,"restSeconds":30,"perSide":true,"nameZh":"弹力带锁直膝盖","equipment":["band"]},
+        {"role":"主练","drill":"quadriceps-A","sets":3,"reps":8,"restSeconds":60,"perSide":false,"nameZh":"跪姿身体后倾","equipment":["mat"]},
+        {"role":"主练","drill":"t-seated-straddle-lift-1leg","sets":3,"reps":6,"restSeconds":45,"perSide":true,"nameZh":"分腿坐单腿抬起","equipment":["mat"]},
+        {"role":"辅助","drill":"h-bulgarian","sets":3,"reps":8,"restSeconds":60,"perSide":true,"nameZh":"椅子保加利亚分腿蹲","equipment":["chair"]},
+        {"role":"拉伸","drill":"h-couch-stretch","sets":1,"seconds":45,"restSeconds":15,"perSide":true,"nameZh":"后脚搭凳沙发拉伸","equipment":["chair","mat"]}
       ]
     },
     {
@@ -335,6 +850,161 @@
         {"drill":"erectors-C","sets":3,"reps":10,"restSeconds":60,"bodyweight":"h-superman","bodyweightDose":{"sets":3,"reps":10,"restSeconds":60,"perSide":false},"home":"h-superman","homeDose":{"sets":3,"reps":10,"restSeconds":60,"perSide":false}},
         {"drill":"obliques-A","sets":3,"reps":8,"restSeconds":60},
         {"drill":"triceps-C","sets":3,"reps":8,"restSeconds":75,"bodyweight":"h-chair-dip","bodyweightDose":{"sets":3,"reps":8,"restSeconds":75,"perSide":false},"home":"h-chair-dip","homeDose":{"sets":3,"reps":8,"restSeconds":75,"perSide":false}}
+      ]
+    },
+    {
+      "id": "general-warmup",
+      "kind": "warmup",
+      "estimatedMinutes": 9,
+      "items": [
+        {"drill":"t-step-jack-arm-circles","sets":1,"restSeconds":0,"seconds":60,"displayName":"低冲击开合踏步 + 双臂大绕环","displayNameEn":"Low-Impact Step Jacks + Large Arm Circles","voiceCue":"不用跳，左右大步点地，后半段掌心朝外大画圈把肩活动开","trainingDrill":"h-step-jack","workSegments":[{"id":"step-jack-side-raise","label":"侧平举","seconds":30},{"id":"step-jack-forward-circles","label":"向前绕环","seconds":15},{"id":"step-jack-backward-circles","label":"向后绕环","seconds":15}]},
+        {"drill":"t-neck-wrist-finger-wakeup","sets":1,"restSeconds":0,"trainingDrill":"warmup-neck-wrist-fingers","seconds":45,"displayName":"站姿颈-腕-指唤醒","displayNameEn":"Standing Neck, Wrist and Finger Warm-Up","voiceCue":"下巴贴胸左右慢滚不仰头，再双手合掌画八字，最后用力张指弹开","workSegments":[{"id":"neck-wakeup","label":"低头左右慢滚","seconds":15},{"id":"wrist-figure-eight","label":"合掌画八字","seconds":15},{"id":"finger-spread","label":"张指弹开","seconds":15}]},
+        {"drill":"t-wide-side-squat-shift","sets":1,"restSeconds":0,"reps":5,"perSide":true,"displayName":"宽距侧蹲左右移重心","displayNameEn":"Wide-Stance Lateral Squat Shifts","voiceCue":"双脚宽开立，重心左右慢移，伸直那条腿脚尖朝天、膝盖锁直","trainingDrill":"n-squat-shift","rhythm":{"kind":"rep_alternate","leadSeconds":1,"perSide":"alternate","repUnit":"left+right","startingSide":"right","phases":"go=1.5s; hold=1s; back=1.5s"}},
+        {"drill":"n-leg-circles","sets":1,"restSeconds":0,"reps":3,"perSide":true,"movement":"bothCircleDirections","voiceCue":"膝盖绷直，骨盆贴垫，用脚尖在空中慢慢画大圆","displayName":"仰卧单腿直腿大画圈","displayNameEn":"Supine Straight-Leg Circles"},
+        {"drill":"w-dead-bug","sets":1,"restSeconds":0,"reps":5,"perSide":true,"voiceCue":"下背压住垫子，呼气慢慢伸远对侧手脚，腰一离地就收回"},
+        {"drill":"s-9090","sets":1,"restSeconds":0,"reps":4,"perSide":true,"movement":"alternatingHipSwitch","voiceCue":"脚跟压稳，双膝翻到另一侧，上身尽量坐直","displayName":"90/90 坐姿换髋","displayNameEn":"90/90 Seated Hip Switches"},
+        {"drill":"t-seated-straddle-lift-1leg","sets":1,"restSeconds":0,"reps":5,"perSide":true,"holdSeconds":1,"voiceCue":"分腿坐稳、双手撑腿旁，膝盖绷直把单腿抬离地面几厘米停一下","displayName":"坐姿分腿单腿抬起","displayNameEn":"Seated Straddle Single-Leg Lift"},
+        {"drill":"forearms-A","sets":1,"restSeconds":0,"seconds":50,"voiceCue":"手臂伸直锁肘，指尖朝前、朝外、朝后慢慢摇，刺痛立刻减力","workSegments":[{"id":"fingers-forward","label":"手指朝前","reps":4,"rhythm":{"kind":"rep_hold","leadSeconds":1,"phases":"go=1.5s; hold=0.25s; back=1.5s"}},{"id":"fingers-sideways","label":"手指朝外","reps":4,"rhythm":{"kind":"rep_hold","leadSeconds":0,"phases":"go=1.5s; hold=0.25s; back=1.5s"}},{"id":"fingers-backward","label":"手指朝后","reps":4,"rhythm":{"kind":"rep_hold","leadSeconds":0,"phases":"go=1.5s; hold=0.25s; back=1.5s"}},{"id":"back-of-hand","label":"手背轻压","seconds":10}]},
+        {"drill":"h-catcow-quad","sets":1,"restSeconds":0,"reps":6,"displayName":"四足猫牛式","displayNameEn":"Quadruped Cat-Cow","voiceCue":"吸气塌腰抬头，呼气推地拱背，跟着呼吸一节一节动"},
+        {"drill":"h-kneeling-thread-needle","sets":1,"restSeconds":0,"reps":4,"perSide":true,"voiceCue":"一手从腋下穿过去滑远，再打开指向天花板，眼睛跟着手走"},
+        {"drill":"t-kneeling-scap-pushup","sets":1,"restSeconds":0,"reps":10,"voiceCue":"手肘不弯，胸口下沉夹肩胛，再用力把地推远"},
+        {"drill":"rotator-cuff-A","sets":1,"restSeconds":0,"reps":4,"perSide":true,"voiceCue":"重心先移到支撑手、肘锁直，另一手慢慢摸对侧肩，骨盆别晃"}
+      ]
+    },
+    {
+      "id": "general-cooldown",
+      "kind": "cooldown",
+      "tier": 1,
+      "estimatedMinutes": 25,
+      "strengtheningRounds": 2,
+      "strengtheningRestSeconds": 10,
+      "strengtheningRoundRestSeconds": 30,
+      "strengtheningItems": [
+        {"drill":"t-kneeling-wrist-pushup","sets":1,"restSeconds":0,"reps":8,"displayName":"跪姿手腕俯卧撑（3 秒慢放）","displayNameEn":"Kneeling Wrist Push-Ups (3-Second Lowering)","rhythm":{"kind":"rep_updown","phases":"go=1.5s; back=3s"},"voiceCue":"五指压实垫子，掌根慢慢抬到指根，再数三秒稳稳放回。","voiceKey":"supplemental.cooldown.strength.1.1","safetyNote":"膝盖往前挪近双手减小前倾承重。","trainingDrill":"h-wall-palm-lift"},
+        {"drill":"t-kneeling-fist-plank","sets":1,"restSeconds":0,"seconds":20,"displayName":"跪姿拳面支撑","displayNameEn":"Kneeling Knuckle Support","voiceCue":"握紧拳头，用食指和中指两个指节压地，手腕保持笔直别弯。","voiceKey":"supplemental.cooldown.strength.1.2","safetyNote":"拳头下面多垫一层折叠瑜伽垫。","trainingDrill":"h-kneeling-pushup"},
+        {"drill":"serratus-A","sets":1,"restSeconds":0,"seconds":20,"displayName":"高平板直臂推肩","displayNameEn":"High Plank Straight-Arm Push-Away","voiceCue":"手肘彻底锁直，用力把地面推远，上背微微顶圆不塌腰。","voiceKey":"supplemental.cooldown.strength.1.3","safetyNote":"双膝跪地做跪姿平板推肩。"},
+        {"drill":"t-prone-t-w","sets":1,"restSeconds":0,"reps":6,"displayName":"俯卧 T-W","displayNameEn":"Prone T-W Raises","repPositions":["T","W"],"holdSeconds":2,"voiceCue":"T 字大拇指朝天收肩胛；W 字肘贴近身体，小臂用力向上抬停两秒。","voiceKey":"supplemental.cooldown.strength.1.4","safetyNote":"只做俯卧 T 字，缩小抬臂幅度。","trainingDrill":"scapular-A"},
+        {"drill":"h-inner-thigh","sets":1,"restSeconds":0,"reps":8,"perSide":true,"displayName":"侧卧下腿内收抬起","displayNameEn":"Side-Lying Bottom-Leg Adduction","voiceCue":"上腿屈膝踩在身前，下腿完全伸直往上抬，慢慢控制放下。","voiceKey":"supplemental.cooldown.strength.1.5","safetyNote":"减小抬腿高度，保持膝盖锁直即可。"},
+        {"drill":"t-side-lying-straight-leg-abduction","sets":1,"restSeconds":0,"reps":10,"perSide":true,"displayName":"侧卧上腿外展","displayNameEn":"Side-Lying Top-Leg Abduction","voiceCue":"脚尖朝正前方，用脚后跟带着直腿往上抬，骨盆别往后翻。","voiceKey":"supplemental.cooldown.strength.1.6","safetyNote":"改为侧卧屈膝蚌式开合。","trainingDrill":"w-clamshell"}
+      ],
+      "items": [
+        {"drill":"t-standing-neck-side-stretch","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"颈侧拉伸","displayNameEn":"Side Neck Stretch","voiceCue":"耳朵轻轻找向同侧肩膀，另一侧肩膀往下沉，别耸肩。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.1","safetyNote":"手仅轻搭头侧借重力，绝不用力硬掰。","trainingDrill":"o-stand-sidebend"},
+        {"drill":"h-overhead-triceps-stretch","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"过头三头 / 背阔侧弯拉伸","displayNameEn":"Overhead Triceps and Lat Side Stretch","voiceCue":"手肘指向天花板，另一手轻扶肘部，上身慢慢向对侧弯。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.2","safetyNote":"肩前夹痛则减小侧弯幅度，手轻放头后即可。"},
+        {"drill":"h-crossbody","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"横臂肩后拉伸","displayNameEn":"Cross-Body Rear Shoulder Stretch","voiceCue":"一条手臂伸直横过胸前，另一手托住上臂轻轻拉近胸口。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.3","safetyNote":"拉肩时保持被拉侧肩膀下沉，不压肘关节。"},
+        {"drill":"t-standing-clasp-chest-opener","sets":1,"restSeconds":0,"seconds":30,"displayName":"背后十指交扣扩胸","displayNameEn":"Clasped-Hands Chest Opener","voiceCue":"双手背后交扣，肩胛往后夹紧，胸口往前顶、手往下拉。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.4","safetyNote":"扣不住手就双手背后虚握，挺胸打开肩前侧。","trainingDrill":"h-wall-pec"},
+        {"drill":"h-standing-wrist-extensor-stretch","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"站姿无负重屈腕 / 伸腕拉伸","displayNameEn":"Standing Wrist Flexion and Extension Stretches","secondaryStretchDrill":"t-standing-wrist-flexor-stretch","voiceCue":"手臂伸直，先手背朝前轻拉指背，再掌心朝前轻拉手指。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.5","safetyNote":"腕背侧痛必须跳过「伸腕位（掌心朝前）」，只极轻拉手背或直接跳过。"},
+        {"drill":"h-dd-shoulder","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"婴儿式侧伸","displayNameEn":"Child’s Pose Side Reach","demoPending":true,"voiceCue":"臀坐脚跟双手爬向一侧","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.6.1","safetyNote":"中高级若练后手腕发酸，退回婴儿式侧伸，手掌不必吃重。"},
+        {"drill":"s-kneel-hipflex","sets":2,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"半跪髋屈肌拉伸","displayNameEn":"Half-Kneeling Hip Flexor Stretch","voiceCue":"收紧后侧臀部，骨盆稳稳往前推，腰别往后反弓。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.7","safetyNote":"膝盖硌痛在下方垫折叠瑜伽垫；抓不到脚踝只做半跪推髋。"},
+        {"drill":"s-butterfly","sets":1,"restSeconds":0,"seconds":30,"displayName":"蝴蝶式","displayNameEn":"Butterfly Stretch","voiceCue":"脚掌相对拉近身体，背挺直，双膝自然放松下沉别上下弹压。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.9","safetyNote":"屁股底下垫折叠瑜伽垫，腰更容易立直。"},
+        {"drill":"s-seated-fold","sets":2,"restSeconds":0,"seconds":30,"displayName":"坐姿并腿体前屈","displayNameEn":"Seated Forward Fold","voiceCue":"双腿并拢伸直，从髋部往前折叠，胸口去找大腿而不是用头够膝盖。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.10","safetyNote":"膝盖可微屈 10° 保护下背，双手扶小腿即可。"},
+        {"drill":"n-straddle-fold","sets":2,"restSeconds":0,"seconds":30,"displayName":"坐姿分腿体前屈 + 侧向够脚","displayNameEn":"Seated Straddle Forward Fold and Side Reaches","voiceCue":"双腿宽分开、膝盖和脚尖朝天，先从髋往前倒，再分别向两侧倾身。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.11","safetyNote":"手撑地面或垫折叠垫子辅助，保持膝盖朝天不内扣。","workSegments":[{"id":"straddle-center","label":"向前折叠","seconds":10},{"id":"straddle-left","label":"向左侧伸","seconds":10},{"id":"straddle-right","label":"向右侧伸","seconds":10}]},
+        {"drill":"s-figure4","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"仰卧 4 字臀部拉伸","displayNameEn":"Supine Figure-Four Glute Stretch","voiceCue":"一脚踝搭在对侧膝盖上，双手抱住下腿大腿后侧慢慢拉近胸口。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.12","safetyNote":"膝盖不适就把下腿放低踩地，只轻推上腿膝盖。"},
+        {"drill":"h-supine-twist","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"仰卧屈膝扭转 + 腹式呼吸","displayNameEn":"Supine Knee-Drop Twist and Belly Breathing","voiceCue":"双肩紧贴垫子，屈膝倒向一侧，鼻吸四秒、慢呼六秒让心率降下来。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.13","safetyNote":"膝盖悬空可在下方垫折叠毛巾或垫角。"}
+      ]
+    },
+    {
+      "id": "general-cooldown-t2",
+      "kind": "cooldown",
+      "tier": 2,
+      "estimatedMinutes": 41,
+      "strengtheningRounds": 3,
+      "strengtheningRestSeconds": 10,
+      "strengtheningRoundRestSeconds": 45,
+      "strengtheningItems": [
+        {"drill":"t-kneeling-wrist-pushup","sets":1,"restSeconds":0,"reps":8,"displayName":"跪姿远距手腕俯卧撑（3 秒慢放）","displayNameEn":"Long-Lever Kneeling Wrist Push-Ups (3-Second Lowering)","rhythm":{"kind":"rep_updown","phases":"go=1.5s; back=3s"},"voiceCue":"膝盖往后退半步增加前倾重量，锁直手肘，抬掌根后数三秒慢放。","voiceKey":"supplemental.cooldown.strength.2.1","safetyNote":"膝盖往前收回标准跪姿版（进阶可选平板位）。","trainingDrill":"h-wall-palm-lift"},
+        {"drill":"t-planche-lean-hold","sets":1,"restSeconds":0,"seconds":12,"displayName":"前倾支撑（手指朝外 45°–90°）","displayNameEn":"Planche Lean (Fingers Turned Out 45°–90°)","recommendedMin":10,"recommendedMax":15,"voiceCue":"手指朝外打开，手肘绝对锁直，肩膀慢慢往前送过手腕推地。","voiceKey":"supplemental.cooldown.strength.2.2","safetyNote":"减小肩膀前倾幅度至手腕无痛。","trainingDrill":"h-pike-pushup"},
+        {"drill":"erectors-A","sets":1,"restSeconds":0,"seconds":20,"displayName":"反向平板","displayNameEn":"Reverse Plank","voiceCue":"手指朝向脚或微朝外，胸口顶高打开，屁股夹紧身体成直线。","voiceKey":"supplemental.cooldown.strength.2.3","safetyNote":"屈膝改为桌面式后撑抬髋。"},
+        {"drill":"t-seated-straddle-lift-1leg","sets":1,"restSeconds":0,"reps":5,"perSide":true,"displayName":"坐姿分腿单腿抬高位停 3 秒","displayNameEn":"Seated Straddle Single-Leg Lift (3-Second Hold)","holdSeconds":3,"voiceCue":"宽分腿坐稳不后倒，直腿抬离垫子后稳稳停住数三秒再放。","voiceKey":"supplemental.cooldown.strength.2.4","safetyNote":"双手往身后稍挪，离地 2 厘米即可。","rhythm":{"kind":"rep_hold","leadSeconds":1,"startingSide":"left","phases":"go=1s; hold=3s; back=2s"}},
+        {"drill":"h-inner-thigh","sets":1,"restSeconds":0,"reps":8,"perSide":true,"displayName":"侧卧内收慢离心（3 秒下 + 停 2 秒）","displayNameEn":"Side-Lying Adduction (3-Second Lowering, 2-Second Hold)","holdSeconds":2,"rhythm":{"kind":"rep_hold","phases":"go=1s; hold=2s; back=3s"},"voiceCue":"下腿绷直抬到最高停两秒，再数三秒慢慢放回，全程不碰地泄力。","voiceKey":"supplemental.cooldown.strength.2.5","safetyNote":"去掉顶端停顿，正常节奏控制。"},
+        {"drill":"scapular-A","sets":1,"restSeconds":0,"reps":6,"displayName":"俯卧 Y-T-W","displayNameEn":"Prone Y-T-W Raises","repPositions":["Y","T","W"],"lastPositionHoldSeconds":2,"voiceCue":"Y 不耸肩、T 夹肩胛；W 时肘向腰侧夹紧，小臂用力向上翻起停两秒。","voiceKey":"supplemental.cooldown.strength.2.6","safetyNote":"退回俯卧 T-W 各 6 次。"},
+        {"drill":"t-forearm-side-plank","sets":1,"restSeconds":0,"seconds":20,"perSide":true,"displayName":"前臂侧桥","displayNameEn":"Forearm Side Plank","voiceCue":"手肘在肩膀正下方把地推远，胯顶高，头到脚后跟一条直线。","voiceKey":"supplemental.cooldown.strength.2.7","safetyNote":"下面腿屈膝跪地做屈膝侧桥。","trainingDrill":"h-short-side-plank"}
+      ],
+      "items": [
+        {"drill":"t-standing-neck-side-stretch","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"颈侧拉伸","displayNameEn":"Side Neck Stretch","voiceCue":"耳朵轻轻找向同侧肩膀，另一侧肩膀往下沉，别耸肩。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.1","safetyNote":"手仅轻搭头侧借重力，绝不用力硬掰。","trainingDrill":"o-stand-sidebend"},
+        {"drill":"h-overhead-triceps-stretch","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"过头三头 / 背阔侧弯拉伸","displayNameEn":"Overhead Triceps and Lat Side Stretch","voiceCue":"手肘指向天花板，另一手轻扶肘部，上身慢慢向对侧弯。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.2","safetyNote":"肩前夹痛则减小侧弯幅度，手轻放头后即可。"},
+        {"drill":"h-crossbody","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"横臂肩后拉伸","displayNameEn":"Cross-Body Rear Shoulder Stretch","voiceCue":"一条手臂伸直横过胸前，另一手托住上臂轻轻拉近胸口。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.3","safetyNote":"拉肩时保持被拉侧肩膀下沉，不压肘关节。"},
+        {"drill":"t-standing-clasp-chest-opener","sets":1,"restSeconds":0,"seconds":45,"displayName":"背后十指交扣扩胸","displayNameEn":"Clasped-Hands Chest Opener","voiceCue":"双手背后交扣，肩胛往后夹紧，胸口往前顶、手往下拉。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.4","safetyNote":"扣不住手就双手背后虚握，挺胸打开肩前侧。","trainingDrill":"h-wall-pec"},
+        {"drill":"h-standing-wrist-extensor-stretch","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"站姿无负重屈腕 / 伸腕拉伸","displayNameEn":"Standing Wrist Flexion and Extension Stretches","secondaryStretchDrill":"t-standing-wrist-flexor-stretch","voiceCue":"手臂伸直，先手背朝前轻拉指背，再掌心朝前轻拉手指。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.5","safetyNote":"腕背侧痛必须跳过「伸腕位（掌心朝前）」，只极轻拉手背或直接跳过。"},
+        {"drill":"h-dd-shoulder","sets":1,"restSeconds":0,"seconds":45,"displayName":"下犬式","displayNameEn":"Downward-Facing Dog","voiceCue":"臀推高胸口下沉，膝盖可微弯。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.6.2","safetyNote":"中高级若练后手腕发酸，退回婴儿式侧伸，手掌不必吃重。"},
+        {"drill":"h-half-kneeling-quad-stretch","sets":2,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"半跪髋屈肌拉伸（抓后脚踝）","displayNameEn":"Half-Kneeling Hip Flexor Stretch with Rear Ankle Hold","voiceCue":"收紧后侧臀部，骨盆稳稳往前推，腰别往后反弓。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.7","safetyNote":"膝盖硌痛在下方垫折叠瑜伽垫；抓不到脚踝只做半跪推髋。"},
+        {"drill":"s-butterfly","sets":1,"restSeconds":0,"seconds":45,"displayName":"蝴蝶式","displayNameEn":"Butterfly Stretch","voiceCue":"脚掌相对拉近身体，背挺直，双膝自然放松下沉别上下弹压。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.9","safetyNote":"屁股底下垫折叠瑜伽垫，腰更容易立直。"},
+        {"drill":"s-seated-fold","sets":2,"restSeconds":0,"seconds":45,"displayName":"坐姿并腿体前屈","displayNameEn":"Seated Forward Fold","voiceCue":"双腿并拢伸直，从髋部往前折叠，胸口去找大腿而不是用头够膝盖。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.10","safetyNote":"膝盖可微屈 10° 保护下背，双手扶小腿即可。"},
+        {"drill":"n-straddle-fold","sets":2,"restSeconds":0,"seconds":45,"displayName":"坐姿分腿体前屈 + 侧向够脚","displayNameEn":"Seated Straddle Forward Fold and Side Reaches","voiceCue":"双腿宽分开、膝盖和脚尖朝天，先从髋往前倒，再分别向两侧倾身。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.11","safetyNote":"手撑地面或垫折叠垫子辅助，保持膝盖朝天不内扣。","workSegments":[{"id":"straddle-center","label":"向前折叠","seconds":15},{"id":"straddle-left","label":"向左侧伸","seconds":15},{"id":"straddle-right","label":"向右侧伸","seconds":15}]},
+        {"drill":"s-figure4","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"仰卧 4 字臀部拉伸","displayNameEn":"Supine Figure-Four Glute Stretch","voiceCue":"一脚踝搭在对侧膝盖上，双手抱住下腿大腿后侧慢慢拉近胸口。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.12","safetyNote":"膝盖不适就把下腿放低踩地，只轻推上腿膝盖。"},
+        {"drill":"h-supine-twist","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"仰卧屈膝扭转 + 腹式呼吸","displayNameEn":"Supine Knee-Drop Twist and Belly Breathing","voiceCue":"双肩紧贴垫子，屈膝倒向一侧，鼻吸四秒、慢呼六秒让心率降下来。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.13","safetyNote":"膝盖悬空可在下方垫折叠毛巾或垫角。"}
+      ]
+    },
+    {
+      "id": "general-cooldown-t3",
+      "kind": "cooldown",
+      "tier": 3,
+      "estimatedMinutes": 38,
+      "strengtheningRounds": 3,
+      "strengtheningRestSeconds": 10,
+      "strengtheningRoundRestSeconds": 45,
+      "strengtheningItems": [
+        {"drill":"t-pseudo-planche-pushup-v2","sets":1,"restSeconds":0,"reps":6,"displayName":"伪俄挺俯卧撑（手指朝外 45°–90°）","displayNameEn":"Pseudo Planche Push-Ups (Fingers Turned Out 45°–90°)","voiceCue":"手放在靠近腰侧、手指朝外，保持身体前倾下压，推起顶峰锁肘推背。","voiceKey":"supplemental.cooldown.strength.3.1","safetyNote":"改为前倾支撑 12–15 秒（已涵盖前倾负荷，删去原重复项）。","trainingDrill":"h-pike-pushup"},
+        {"drill":"t-floor-tuck-hold","sets":1,"restSeconds":0,"seconds":10,"displayName":"地面团身支撑 → L 撑","displayNameEn":"Floor Tuck Support to L-Sit","voiceCue":"肩用力往下压离耳朵，臀部与双脚撑离垫子，膝盖贴近胸口。","voiceKey":"supplemental.cooldown.strength.3.2","safetyNote":"只把臀部撑离地，脚尖轻点垫子辅助。","trainingDrill":"t-lsit-tuck"},
+        {"drill":"t-seated-straddle-lifts","sets":1,"restSeconds":0,"reps":8,"displayName":"坐姿分腿双腿压缩上抬","displayNameEn":"Seated Straddle Compression Lifts","recommendedMin":8,"recommendedMax":10,"voiceCue":"宽分腿坐直、手撑腿间，双腿同时锁直抬离垫子，上身绝不后倒。","voiceKey":"supplemental.cooldown.strength.3.3","safetyNote":"改为单腿交替高位抬起停 3 秒。"},
+        {"drill":"t-supine-straddle-open-close","sets":1,"restSeconds":0,"reps":10,"displayName":"仰卧直腿大分腿慢开合（3 秒慢开停 1 秒）","displayNameEn":"Supine Straight-Leg Straddle Opens (3 Seconds Out, 1-Second Hold)","holdSeconds":1,"rhythm":{"kind":"rep_hold","phases":"go=3s; hold=1s; back=1.5s"},"voiceCue":"双腿朝天锁直，数三秒慢慢往两侧打开到最大幅度停一秒，再用内侧合拢。","voiceKey":"supplemental.cooldown.strength.3.4","safetyNote":"缩小打开幅度，或退回中级侧卧内收慢离心（居家光滑地板可选毛巾侧滑拉回）。","trainingDrill":"h-wall-straddle"},
+        {"drill":"t-straight-arm-side-plank-switch","sets":1,"restSeconds":0,"reps":4,"perSide":true,"displayName":"直臂侧桥转换（左 → 平板 → 右）","displayNameEn":"Straight-Arm Side Plank Transitions","voiceCue":"先锁直支撑臂手肘再稳稳翻身成侧桥，眼睛看撑地手，别甩着转。","voiceKey":"supplemental.cooldown.strength.3.5","safetyNote":"改为前臂侧桥转换，卸载手腕压力。","trainingDrill":"chest-A","rhythm":{"kind":"rep_alternate","leadSeconds":1,"startingSide":"left","repUnit":"left+right","phases":"go=2.2s; hold=0.8s; back=1s"}},
+        {"drill":"scapular-A","sets":1,"restSeconds":0,"reps":6,"displayName":"俯卧 Y-T-W","displayNameEn":"Prone Y-T-W Raises","repPositions":["Y","T","W"],"holdSeconds":2,"voiceCue":"动作放慢不借力，每个姿势顶端稳稳停两秒，W 阶段重点向上翻小臂。","voiceKey":"supplemental.cooldown.strength.3.6","safetyNote":"去掉停顿或退回 T-W 各 6 次。"}
+      ],
+      "items": [
+        {"drill":"t-standing-neck-side-stretch","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"颈侧拉伸","displayNameEn":"Side Neck Stretch","voiceCue":"耳朵轻轻找向同侧肩膀，另一侧肩膀往下沉，别耸肩。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.1","safetyNote":"手仅轻搭头侧借重力，绝不用力硬掰。","trainingDrill":"o-stand-sidebend"},
+        {"drill":"h-overhead-triceps-stretch","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"过头三头 / 背阔侧弯拉伸","displayNameEn":"Overhead Triceps and Lat Side Stretch","voiceCue":"手肘指向天花板，另一手轻扶肘部，上身慢慢向对侧弯。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.2","safetyNote":"肩前夹痛则减小侧弯幅度，手轻放头后即可。"},
+        {"drill":"h-crossbody","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"横臂肩后拉伸","displayNameEn":"Cross-Body Rear Shoulder Stretch","voiceCue":"一条手臂伸直横过胸前，另一手托住上臂轻轻拉近胸口。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.3","safetyNote":"拉肩时保持被拉侧肩膀下沉，不压肘关节。"},
+        {"drill":"t-standing-clasp-chest-opener","sets":1,"restSeconds":0,"seconds":60,"displayName":"背后十指交扣扩胸","displayNameEn":"Clasped-Hands Chest Opener","voiceCue":"双手背后交扣，肩胛往后夹紧，胸口往前顶、手往下拉。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.4","safetyNote":"扣不住手就双手背后虚握，挺胸打开肩前侧。","trainingDrill":"h-wall-pec"},
+        {"drill":"h-standing-wrist-extensor-stretch","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"站姿无负重屈腕 / 伸腕拉伸","displayNameEn":"Standing Wrist Flexion and Extension Stretches","secondaryStretchDrill":"t-standing-wrist-flexor-stretch","voiceCue":"手臂伸直，先手背朝前轻拉指背，再掌心朝前轻拉手指。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.5","safetyNote":"腕背侧痛必须跳过「伸腕位（掌心朝前）」，只极轻拉手背或直接跳过。"},
+        {"drill":"h-dd-shoulder","sets":1,"restSeconds":0,"seconds":60,"displayName":"下犬式","displayNameEn":"Downward-Facing Dog","voiceCue":"臀推高胸口下沉，膝盖可微弯。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.6.2","safetyNote":"中高级若练后手腕发酸，退回婴儿式侧伸，手掌不必吃重。"},
+        {"drill":"h-half-kneeling-quad-stretch","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"半跪髋屈肌拉伸（抓后脚踝）","displayNameEn":"Half-Kneeling Hip Flexor Stretch with Rear Ankle Hold","pnfSeconds":5,"voiceCue":"收紧后侧臀部，骨盆稳稳往前推，腰别往后反弓。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.7","safetyNote":"膝盖硌痛在下方垫折叠瑜伽垫；抓不到脚踝只做半跪推髋。"},
+        {"drill":"s-frog","sets":1,"restSeconds":0,"seconds":60,"displayName":"青蛙式","displayNameEn":"Frog Stretch","voiceCue":"双膝慢慢往两侧滑开，脚踝与膝对齐，臀部轻轻往后坐。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.8","safetyNote":"腹股沟刺痛立刻收回，改回蝴蝶式。"},
+        {"drill":"s-butterfly","sets":1,"restSeconds":0,"seconds":60,"displayName":"蝴蝶式","displayNameEn":"Butterfly Stretch","voiceCue":"脚掌相对拉近身体，背挺直，双膝自然放松下沉别上下弹压。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.9","safetyNote":"屁股底下垫折叠瑜伽垫，腰更容易立直。"},
+        {"drill":"s-seated-fold","sets":1,"restSeconds":0,"seconds":60,"displayName":"坐姿并腿体前屈","displayNameEn":"Seated Forward Fold","pnfSeconds":5,"voiceCue":"双腿并拢伸直，从髋部往前折叠，胸口去找大腿而不是用头够膝盖。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.10","safetyNote":"膝盖可微屈 10° 保护下背，双手扶小腿即可。"},
+        {"drill":"n-straddle-fold","sets":1,"restSeconds":0,"seconds":60,"displayName":"坐姿分腿体前屈 + 侧向够脚","displayNameEn":"Seated Straddle Forward Fold and Side Reaches","pnfSeconds":5,"voiceCue":"双腿宽分开、膝盖和脚尖朝天，先从髋往前倒，再分别向两侧倾身。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.11","safetyNote":"手撑地面或垫折叠垫子辅助，保持膝盖朝天不内扣。","workSegments":[{"id":"straddle-center","label":"向前折叠","seconds":20},{"id":"straddle-left","label":"向左侧伸","seconds":20},{"id":"straddle-right","label":"向右侧伸","seconds":20}]},
+        {"drill":"s-figure4","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"仰卧 4 字臀部拉伸","displayNameEn":"Supine Figure-Four Glute Stretch","voiceCue":"一脚踝搭在对侧膝盖上，双手抱住下腿大腿后侧慢慢拉近胸口。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.12","safetyNote":"膝盖不适就把下腿放低踩地，只轻推上腿膝盖。"},
+        {"drill":"h-supine-twist","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"仰卧屈膝扭转 + 腹式呼吸","displayNameEn":"Supine Knee-Drop Twist and Belly Breathing","voiceCue":"双肩紧贴垫子，屈膝倒向一侧，鼻吸四秒、慢呼六秒让心率降下来。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.13","safetyNote":"膝盖悬空可在下方垫折叠毛巾或垫角。"}
+      ]
+    }
+  ],
+  "legacyMusclePlans": [
+    {
+      "id": "muscle-deltoids-t1",
+      "kind": "muscle",
+      "target": "deltoids",
+      "tier": 1,
+      "items": [
+        {"drill":"h-wall-angel","sets":2,"reps":10,"restSeconds":30},
+        {"drill":"deltoids-A","sets":3,"reps":8,"restSeconds":45,"perSide":true},
+        {"drill":"rotator-cuff-A","sets":3,"reps":8,"restSeconds":45},
+        {"drill":"h-tabletop","sets":3,"reps":10,"restSeconds":30},
+        {"drill":"h-db-lateral","sets":3,"reps":12,"restSeconds":45,"bodyweight":"scapular-A","bodyweightDose":{"sets":3,"reps":8,"restSeconds":45,"perSide":false}}
+      ]
+    },
+    {
+      "id": "muscle-deltoids-t2",
+      "kind": "muscle",
+      "target": "deltoids",
+      "tier": 2,
+      "items": [
+        {"drill":"h-pike-scapular-elevation","sets":2,"reps":6,"restSeconds":45},
+        {"drill":"h-pike-pushup","sets":3,"reps":8,"restSeconds":60},
+        {"drill":"deltoids-A","sets":3,"reps":10,"restSeconds":45,"perSide":true},
+        {"drill":"h-tabletop","sets":3,"reps":12,"restSeconds":30},
+        {"drill":"h-db-press","sets":3,"reps":10,"restSeconds":60,"bodyweight":"chest-A","bodyweightDose":{"sets":3,"reps":10,"restSeconds":60,"perSide":false}}
+      ]
+    },
+    {
+      "id": "muscle-deltoids-t3",
+      "kind": "muscle",
+      "target": "deltoids",
+      "tier": 3,
+      "items": [
+        {"drill":"h-pike-scapular-elevation","sets":2,"reps":8,"restSeconds":45},
+        {"drill":"t-tuck-planche","sets":3,"seconds":8,"restSeconds":90},
+        {"drill":"t-flare-side-hold","sets":3,"seconds":10,"restSeconds":75,"perSide":true},
+        {"drill":"h-pike-pushup","sets":3,"reps":10,"restSeconds":60},
+        {"drill":"triceps-B","sets":4,"seconds":20,"restSeconds":75,"bodyweight":"deltoids-A","bodyweightDose":{"sets":3,"reps":8,"restSeconds":60,"perSide":true},"home":"triceps-A","homeDose":{"sets":3,"reps":8,"restSeconds":75,"perSide":false}}
       ]
     },
     {
@@ -995,120 +1665,6 @@
         {"drill":"h-bulgarian","sets":4,"reps":10,"restSeconds":60,"perSide":true},
         {"drill":"h-goblet-squat","sets":3,"reps":10,"restSeconds":60,"bodyweight":"adductors-A","bodyweightDose":{"sets":3,"reps":10,"restSeconds":60,"perSide":false},"home":"h-squat","homeDose":{"sets":3,"reps":12,"restSeconds":60,"perSide":false}},
         {"drill":"t-lsit-tuck","sets":3,"reps":6,"restSeconds":60}
-      ]
-    },
-    {
-      "id": "general-warmup",
-      "kind": "warmup",
-      "estimatedMinutes": 9,
-      "items": [
-        {"drill":"t-step-jack-arm-circles","sets":1,"restSeconds":0,"seconds":60,"displayName":"低冲击开合踏步 + 双臂大绕环","displayNameEn":"Low-Impact Step Jacks + Large Arm Circles","voiceCue":"不用跳，左右大步点地，后半段掌心朝外大画圈把肩活动开","trainingDrill":"h-step-jack","workSegments":[{"id":"step-jack-side-raise","label":"侧平举","seconds":30},{"id":"step-jack-forward-circles","label":"向前绕环","seconds":15},{"id":"step-jack-backward-circles","label":"向后绕环","seconds":15}]},
-        {"drill":"t-neck-wrist-finger-wakeup","sets":1,"restSeconds":0,"trainingDrill":"warmup-neck-wrist-fingers","seconds":45,"displayName":"站姿颈-腕-指唤醒","displayNameEn":"Standing Neck, Wrist and Finger Warm-Up","voiceCue":"下巴贴胸左右慢滚不仰头，再双手合掌画八字，最后用力张指弹开","workSegments":[{"id":"neck-wakeup","label":"低头左右慢滚","seconds":15},{"id":"wrist-figure-eight","label":"合掌画八字","seconds":15},{"id":"finger-spread","label":"张指弹开","seconds":15}]},
-        {"drill":"t-wide-side-squat-shift","sets":1,"restSeconds":0,"reps":5,"perSide":true,"displayName":"宽距侧蹲左右移重心","displayNameEn":"Wide-Stance Lateral Squat Shifts","voiceCue":"双脚宽开立，重心左右慢移，伸直那条腿脚尖朝天、膝盖锁直","trainingDrill":"n-squat-shift","rhythm":{"kind":"rep_alternate","leadSeconds":1,"perSide":"alternate","repUnit":"left+right","startingSide":"right","phases":"go=1.5s; hold=1s; back=1.5s"}},
-        {"drill":"n-leg-circles","sets":1,"restSeconds":0,"reps":3,"perSide":true,"movement":"bothCircleDirections","voiceCue":"膝盖绷直，骨盆贴垫，用脚尖在空中慢慢画大圆","displayName":"仰卧单腿直腿大画圈","displayNameEn":"Supine Straight-Leg Circles"},
-        {"drill":"w-dead-bug","sets":1,"restSeconds":0,"reps":5,"perSide":true,"voiceCue":"下背压住垫子，呼气慢慢伸远对侧手脚，腰一离地就收回"},
-        {"drill":"s-9090","sets":1,"restSeconds":0,"reps":4,"perSide":true,"movement":"alternatingHipSwitch","voiceCue":"脚跟压稳，双膝翻到另一侧，上身尽量坐直","displayName":"90/90 坐姿换髋","displayNameEn":"90/90 Seated Hip Switches"},
-        {"drill":"t-seated-straddle-lift-1leg","sets":1,"restSeconds":0,"reps":5,"perSide":true,"holdSeconds":1,"voiceCue":"分腿坐稳、双手撑腿旁，膝盖绷直把单腿抬离地面几厘米停一下","displayName":"坐姿分腿单腿抬起","displayNameEn":"Seated Straddle Single-Leg Lift"},
-        {"drill":"forearms-A","sets":1,"restSeconds":0,"seconds":50,"voiceCue":"手臂伸直锁肘，指尖朝前、朝外、朝后慢慢摇，刺痛立刻减力","workSegments":[{"id":"fingers-forward","label":"手指朝前","reps":4,"rhythm":{"kind":"rep_hold","leadSeconds":1,"phases":"go=1.5s; hold=0.25s; back=1.5s"}},{"id":"fingers-sideways","label":"手指朝外","reps":4,"rhythm":{"kind":"rep_hold","leadSeconds":0,"phases":"go=1.5s; hold=0.25s; back=1.5s"}},{"id":"fingers-backward","label":"手指朝后","reps":4,"rhythm":{"kind":"rep_hold","leadSeconds":0,"phases":"go=1.5s; hold=0.25s; back=1.5s"}},{"id":"back-of-hand","label":"手背轻压","seconds":10}]},
-        {"drill":"h-catcow-quad","sets":1,"restSeconds":0,"reps":6,"displayName":"四足猫牛式","displayNameEn":"Quadruped Cat-Cow","voiceCue":"吸气塌腰抬头，呼气推地拱背，跟着呼吸一节一节动"},
-        {"drill":"h-kneeling-thread-needle","sets":1,"restSeconds":0,"reps":4,"perSide":true,"voiceCue":"一手从腋下穿过去滑远，再打开指向天花板，眼睛跟着手走"},
-        {"drill":"t-kneeling-scap-pushup","sets":1,"restSeconds":0,"reps":10,"voiceCue":"手肘不弯，胸口下沉夹肩胛，再用力把地推远"},
-        {"drill":"rotator-cuff-A","sets":1,"restSeconds":0,"reps":4,"perSide":true,"voiceCue":"重心先移到支撑手、肘锁直，另一手慢慢摸对侧肩，骨盆别晃"}
-      ]
-    },
-    {
-      "id": "general-cooldown",
-      "kind": "cooldown",
-      "tier": 1,
-      "estimatedMinutes": 25,
-      "strengtheningRounds": 2,
-      "strengtheningRestSeconds": 10,
-      "strengtheningRoundRestSeconds": 30,
-      "strengtheningItems": [
-        {"drill":"t-kneeling-wrist-pushup","sets":1,"restSeconds":0,"reps":8,"displayName":"跪姿手腕俯卧撑（3 秒慢放）","displayNameEn":"Kneeling Wrist Push-Ups (3-Second Lowering)","rhythm":{"kind":"rep_updown","phases":"go=1.5s; back=3s"},"voiceCue":"五指压实垫子，掌根慢慢抬到指根，再数三秒稳稳放回。","voiceKey":"supplemental.cooldown.strength.1.1","safetyNote":"膝盖往前挪近双手减小前倾承重。","trainingDrill":"h-wall-palm-lift"},
-        {"drill":"t-kneeling-fist-plank","sets":1,"restSeconds":0,"seconds":20,"displayName":"跪姿拳面支撑","displayNameEn":"Kneeling Knuckle Support","voiceCue":"握紧拳头，用食指和中指两个指节压地，手腕保持笔直别弯。","voiceKey":"supplemental.cooldown.strength.1.2","safetyNote":"拳头下面多垫一层折叠瑜伽垫。","trainingDrill":"h-kneeling-pushup"},
-        {"drill":"serratus-A","sets":1,"restSeconds":0,"seconds":20,"displayName":"高平板直臂推肩","displayNameEn":"High Plank Straight-Arm Push-Away","voiceCue":"手肘彻底锁直，用力把地面推远，上背微微顶圆不塌腰。","voiceKey":"supplemental.cooldown.strength.1.3","safetyNote":"双膝跪地做跪姿平板推肩。"},
-        {"drill":"t-prone-t-w","sets":1,"restSeconds":0,"reps":6,"displayName":"俯卧 T-W","displayNameEn":"Prone T-W Raises","repPositions":["T","W"],"holdSeconds":2,"voiceCue":"T 字大拇指朝天收肩胛；W 字肘贴近身体，小臂用力向上抬停两秒。","voiceKey":"supplemental.cooldown.strength.1.4","safetyNote":"只做俯卧 T 字，缩小抬臂幅度。","trainingDrill":"scapular-A"},
-        {"drill":"h-inner-thigh","sets":1,"restSeconds":0,"reps":8,"perSide":true,"displayName":"侧卧下腿内收抬起","displayNameEn":"Side-Lying Bottom-Leg Adduction","voiceCue":"上腿屈膝踩在身前，下腿完全伸直往上抬，慢慢控制放下。","voiceKey":"supplemental.cooldown.strength.1.5","safetyNote":"减小抬腿高度，保持膝盖锁直即可。"},
-        {"drill":"t-side-lying-straight-leg-abduction","sets":1,"restSeconds":0,"reps":10,"perSide":true,"displayName":"侧卧上腿外展","displayNameEn":"Side-Lying Top-Leg Abduction","voiceCue":"脚尖朝正前方，用脚后跟带着直腿往上抬，骨盆别往后翻。","voiceKey":"supplemental.cooldown.strength.1.6","safetyNote":"改为侧卧屈膝蚌式开合。","trainingDrill":"w-clamshell"}
-      ],
-      "items": [
-        {"drill":"t-standing-neck-side-stretch","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"颈侧拉伸","displayNameEn":"Side Neck Stretch","voiceCue":"耳朵轻轻找向同侧肩膀，另一侧肩膀往下沉，别耸肩。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.1","safetyNote":"手仅轻搭头侧借重力，绝不用力硬掰。","trainingDrill":"o-stand-sidebend"},
-        {"drill":"h-overhead-triceps-stretch","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"过头三头 / 背阔侧弯拉伸","displayNameEn":"Overhead Triceps and Lat Side Stretch","voiceCue":"手肘指向天花板，另一手轻扶肘部，上身慢慢向对侧弯。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.2","safetyNote":"肩前夹痛则减小侧弯幅度，手轻放头后即可。"},
-        {"drill":"h-crossbody","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"横臂肩后拉伸","displayNameEn":"Cross-Body Rear Shoulder Stretch","voiceCue":"一条手臂伸直横过胸前，另一手托住上臂轻轻拉近胸口。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.3","safetyNote":"拉肩时保持被拉侧肩膀下沉，不压肘关节。"},
-        {"drill":"t-standing-clasp-chest-opener","sets":1,"restSeconds":0,"seconds":30,"displayName":"背后十指交扣扩胸","displayNameEn":"Clasped-Hands Chest Opener","voiceCue":"双手背后交扣，肩胛往后夹紧，胸口往前顶、手往下拉。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.4","safetyNote":"扣不住手就双手背后虚握，挺胸打开肩前侧。","trainingDrill":"h-wall-pec"},
-        {"drill":"h-standing-wrist-extensor-stretch","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"站姿无负重屈腕 / 伸腕拉伸","displayNameEn":"Standing Wrist Flexion and Extension Stretches","secondaryStretchDrill":"t-standing-wrist-flexor-stretch","voiceCue":"手臂伸直，先手背朝前轻拉指背，再掌心朝前轻拉手指。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.5","safetyNote":"腕背侧痛必须跳过「伸腕位（掌心朝前）」，只极轻拉手背或直接跳过。"},
-        {"drill":"h-dd-shoulder","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"婴儿式侧伸","displayNameEn":"Child’s Pose Side Reach","demoPending":true,"voiceCue":"臀坐脚跟双手爬向一侧","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.6.1","safetyNote":"中高级若练后手腕发酸，退回婴儿式侧伸，手掌不必吃重。"},
-        {"drill":"s-kneel-hipflex","sets":2,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"半跪髋屈肌拉伸","displayNameEn":"Half-Kneeling Hip Flexor Stretch","voiceCue":"收紧后侧臀部，骨盆稳稳往前推，腰别往后反弓。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.7","safetyNote":"膝盖硌痛在下方垫折叠瑜伽垫；抓不到脚踝只做半跪推髋。"},
-        {"drill":"s-butterfly","sets":1,"restSeconds":0,"seconds":30,"displayName":"蝴蝶式","displayNameEn":"Butterfly Stretch","voiceCue":"脚掌相对拉近身体，背挺直，双膝自然放松下沉别上下弹压。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.9","safetyNote":"屁股底下垫折叠瑜伽垫，腰更容易立直。"},
-        {"drill":"s-seated-fold","sets":2,"restSeconds":0,"seconds":30,"displayName":"坐姿并腿体前屈","displayNameEn":"Seated Forward Fold","voiceCue":"双腿并拢伸直，从髋部往前折叠，胸口去找大腿而不是用头够膝盖。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.10","safetyNote":"膝盖可微屈 10° 保护下背，双手扶小腿即可。"},
-        {"drill":"n-straddle-fold","sets":2,"restSeconds":0,"seconds":30,"displayName":"坐姿分腿体前屈 + 侧向够脚","displayNameEn":"Seated Straddle Forward Fold and Side Reaches","voiceCue":"双腿宽分开、膝盖和脚尖朝天，先从髋往前倒，再分别向两侧倾身。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.11","safetyNote":"手撑地面或垫折叠垫子辅助，保持膝盖朝天不内扣。","workSegments":[{"id":"straddle-center","label":"向前折叠","seconds":10},{"id":"straddle-left","label":"向左侧伸","seconds":10},{"id":"straddle-right","label":"向右侧伸","seconds":10}]},
-        {"drill":"s-figure4","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"仰卧 4 字臀部拉伸","displayNameEn":"Supine Figure-Four Glute Stretch","voiceCue":"一脚踝搭在对侧膝盖上，双手抱住下腿大腿后侧慢慢拉近胸口。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.12","safetyNote":"膝盖不适就把下腿放低踩地，只轻推上腿膝盖。"},
-        {"drill":"h-supine-twist","sets":1,"restSeconds":0,"seconds":30,"perSide":true,"displayName":"仰卧屈膝扭转 + 腹式呼吸","displayNameEn":"Supine Knee-Drop Twist and Belly Breathing","voiceCue":"双肩紧贴垫子，屈膝倒向一侧，鼻吸四秒、慢呼六秒让心率降下来。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.13","safetyNote":"膝盖悬空可在下方垫折叠毛巾或垫角。"}
-      ]
-    },
-    {
-      "id": "general-cooldown-t2",
-      "kind": "cooldown",
-      "tier": 2,
-      "estimatedMinutes": 41,
-      "strengtheningRounds": 3,
-      "strengtheningRestSeconds": 10,
-      "strengtheningRoundRestSeconds": 45,
-      "strengtheningItems": [
-        {"drill":"t-kneeling-wrist-pushup","sets":1,"restSeconds":0,"reps":8,"displayName":"跪姿远距手腕俯卧撑（3 秒慢放）","displayNameEn":"Long-Lever Kneeling Wrist Push-Ups (3-Second Lowering)","rhythm":{"kind":"rep_updown","phases":"go=1.5s; back=3s"},"voiceCue":"膝盖往后退半步增加前倾重量，锁直手肘，抬掌根后数三秒慢放。","voiceKey":"supplemental.cooldown.strength.2.1","safetyNote":"膝盖往前收回标准跪姿版（进阶可选平板位）。","trainingDrill":"h-wall-palm-lift"},
-        {"drill":"t-planche-lean-hold","sets":1,"restSeconds":0,"seconds":12,"displayName":"前倾支撑（手指朝外 45°–90°）","displayNameEn":"Planche Lean (Fingers Turned Out 45°–90°)","recommendedMin":10,"recommendedMax":15,"voiceCue":"手指朝外打开，手肘绝对锁直，肩膀慢慢往前送过手腕推地。","voiceKey":"supplemental.cooldown.strength.2.2","safetyNote":"减小肩膀前倾幅度至手腕无痛。","trainingDrill":"h-pike-pushup"},
-        {"drill":"erectors-A","sets":1,"restSeconds":0,"seconds":20,"displayName":"反向平板","displayNameEn":"Reverse Plank","voiceCue":"手指朝向脚或微朝外，胸口顶高打开，屁股夹紧身体成直线。","voiceKey":"supplemental.cooldown.strength.2.3","safetyNote":"屈膝改为桌面式后撑抬髋。"},
-        {"drill":"t-seated-straddle-lift-1leg","sets":1,"restSeconds":0,"reps":5,"perSide":true,"displayName":"坐姿分腿单腿抬高位停 3 秒","displayNameEn":"Seated Straddle Single-Leg Lift (3-Second Hold)","holdSeconds":3,"voiceCue":"宽分腿坐稳不后倒，直腿抬离垫子后稳稳停住数三秒再放。","voiceKey":"supplemental.cooldown.strength.2.4","safetyNote":"双手往身后稍挪，离地 2 厘米即可。","rhythm":{"kind":"rep_hold","leadSeconds":1,"startingSide":"left","phases":"go=1s; hold=3s; back=2s"}},
-        {"drill":"h-inner-thigh","sets":1,"restSeconds":0,"reps":8,"perSide":true,"displayName":"侧卧内收慢离心（3 秒下 + 停 2 秒）","displayNameEn":"Side-Lying Adduction (3-Second Lowering, 2-Second Hold)","holdSeconds":2,"rhythm":{"kind":"rep_hold","phases":"go=1s; hold=2s; back=3s"},"voiceCue":"下腿绷直抬到最高停两秒，再数三秒慢慢放回，全程不碰地泄力。","voiceKey":"supplemental.cooldown.strength.2.5","safetyNote":"去掉顶端停顿，正常节奏控制。"},
-        {"drill":"scapular-A","sets":1,"restSeconds":0,"reps":6,"displayName":"俯卧 Y-T-W","displayNameEn":"Prone Y-T-W Raises","repPositions":["Y","T","W"],"lastPositionHoldSeconds":2,"voiceCue":"Y 不耸肩、T 夹肩胛；W 时肘向腰侧夹紧，小臂用力向上翻起停两秒。","voiceKey":"supplemental.cooldown.strength.2.6","safetyNote":"退回俯卧 T-W 各 6 次。"},
-        {"drill":"t-forearm-side-plank","sets":1,"restSeconds":0,"seconds":20,"perSide":true,"displayName":"前臂侧桥","displayNameEn":"Forearm Side Plank","voiceCue":"手肘在肩膀正下方把地推远，胯顶高，头到脚后跟一条直线。","voiceKey":"supplemental.cooldown.strength.2.7","safetyNote":"下面腿屈膝跪地做屈膝侧桥。","trainingDrill":"h-short-side-plank"}
-      ],
-      "items": [
-        {"drill":"t-standing-neck-side-stretch","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"颈侧拉伸","displayNameEn":"Side Neck Stretch","voiceCue":"耳朵轻轻找向同侧肩膀，另一侧肩膀往下沉，别耸肩。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.1","safetyNote":"手仅轻搭头侧借重力，绝不用力硬掰。","trainingDrill":"o-stand-sidebend"},
-        {"drill":"h-overhead-triceps-stretch","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"过头三头 / 背阔侧弯拉伸","displayNameEn":"Overhead Triceps and Lat Side Stretch","voiceCue":"手肘指向天花板，另一手轻扶肘部，上身慢慢向对侧弯。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.2","safetyNote":"肩前夹痛则减小侧弯幅度，手轻放头后即可。"},
-        {"drill":"h-crossbody","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"横臂肩后拉伸","displayNameEn":"Cross-Body Rear Shoulder Stretch","voiceCue":"一条手臂伸直横过胸前，另一手托住上臂轻轻拉近胸口。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.3","safetyNote":"拉肩时保持被拉侧肩膀下沉，不压肘关节。"},
-        {"drill":"t-standing-clasp-chest-opener","sets":1,"restSeconds":0,"seconds":45,"displayName":"背后十指交扣扩胸","displayNameEn":"Clasped-Hands Chest Opener","voiceCue":"双手背后交扣，肩胛往后夹紧，胸口往前顶、手往下拉。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.4","safetyNote":"扣不住手就双手背后虚握，挺胸打开肩前侧。","trainingDrill":"h-wall-pec"},
-        {"drill":"h-standing-wrist-extensor-stretch","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"站姿无负重屈腕 / 伸腕拉伸","displayNameEn":"Standing Wrist Flexion and Extension Stretches","secondaryStretchDrill":"t-standing-wrist-flexor-stretch","voiceCue":"手臂伸直，先手背朝前轻拉指背，再掌心朝前轻拉手指。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.5","safetyNote":"腕背侧痛必须跳过「伸腕位（掌心朝前）」，只极轻拉手背或直接跳过。"},
-        {"drill":"h-dd-shoulder","sets":1,"restSeconds":0,"seconds":45,"displayName":"下犬式","displayNameEn":"Downward-Facing Dog","voiceCue":"臀推高胸口下沉，膝盖可微弯。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.6.2","safetyNote":"中高级若练后手腕发酸，退回婴儿式侧伸，手掌不必吃重。"},
-        {"drill":"h-half-kneeling-quad-stretch","sets":2,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"半跪髋屈肌拉伸（抓后脚踝）","displayNameEn":"Half-Kneeling Hip Flexor Stretch with Rear Ankle Hold","voiceCue":"收紧后侧臀部，骨盆稳稳往前推，腰别往后反弓。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.7","safetyNote":"膝盖硌痛在下方垫折叠瑜伽垫；抓不到脚踝只做半跪推髋。"},
-        {"drill":"s-butterfly","sets":1,"restSeconds":0,"seconds":45,"displayName":"蝴蝶式","displayNameEn":"Butterfly Stretch","voiceCue":"脚掌相对拉近身体，背挺直，双膝自然放松下沉别上下弹压。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.9","safetyNote":"屁股底下垫折叠瑜伽垫，腰更容易立直。"},
-        {"drill":"s-seated-fold","sets":2,"restSeconds":0,"seconds":45,"displayName":"坐姿并腿体前屈","displayNameEn":"Seated Forward Fold","voiceCue":"双腿并拢伸直，从髋部往前折叠，胸口去找大腿而不是用头够膝盖。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.10","safetyNote":"膝盖可微屈 10° 保护下背，双手扶小腿即可。"},
-        {"drill":"n-straddle-fold","sets":2,"restSeconds":0,"seconds":45,"displayName":"坐姿分腿体前屈 + 侧向够脚","displayNameEn":"Seated Straddle Forward Fold and Side Reaches","voiceCue":"双腿宽分开、膝盖和脚尖朝天，先从髋往前倒，再分别向两侧倾身。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.11","safetyNote":"手撑地面或垫折叠垫子辅助，保持膝盖朝天不内扣。","workSegments":[{"id":"straddle-center","label":"向前折叠","seconds":15},{"id":"straddle-left","label":"向左侧伸","seconds":15},{"id":"straddle-right","label":"向右侧伸","seconds":15}]},
-        {"drill":"s-figure4","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"仰卧 4 字臀部拉伸","displayNameEn":"Supine Figure-Four Glute Stretch","voiceCue":"一脚踝搭在对侧膝盖上，双手抱住下腿大腿后侧慢慢拉近胸口。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.12","safetyNote":"膝盖不适就把下腿放低踩地，只轻推上腿膝盖。"},
-        {"drill":"h-supine-twist","sets":1,"restSeconds":0,"seconds":45,"perSide":true,"displayName":"仰卧屈膝扭转 + 腹式呼吸","displayNameEn":"Supine Knee-Drop Twist and Belly Breathing","voiceCue":"双肩紧贴垫子，屈膝倒向一侧，鼻吸四秒、慢呼六秒让心率降下来。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.13","safetyNote":"膝盖悬空可在下方垫折叠毛巾或垫角。"}
-      ]
-    },
-    {
-      "id": "general-cooldown-t3",
-      "kind": "cooldown",
-      "tier": 3,
-      "estimatedMinutes": 38,
-      "strengtheningRounds": 3,
-      "strengtheningRestSeconds": 10,
-      "strengtheningRoundRestSeconds": 45,
-      "strengtheningItems": [
-        {"drill":"t-pseudo-planche-pushup-v2","sets":1,"restSeconds":0,"reps":6,"displayName":"伪俄挺俯卧撑（手指朝外 45°–90°）","displayNameEn":"Pseudo Planche Push-Ups (Fingers Turned Out 45°–90°)","voiceCue":"手放在靠近腰侧、手指朝外，保持身体前倾下压，推起顶峰锁肘推背。","voiceKey":"supplemental.cooldown.strength.3.1","safetyNote":"改为前倾支撑 12–15 秒（已涵盖前倾负荷，删去原重复项）。","trainingDrill":"h-pike-pushup"},
-        {"drill":"t-floor-tuck-hold","sets":1,"restSeconds":0,"seconds":10,"displayName":"地面团身支撑 → L 撑","displayNameEn":"Floor Tuck Support to L-Sit","voiceCue":"肩用力往下压离耳朵，臀部与双脚撑离垫子，膝盖贴近胸口。","voiceKey":"supplemental.cooldown.strength.3.2","safetyNote":"只把臀部撑离地，脚尖轻点垫子辅助。","trainingDrill":"t-lsit-tuck"},
-        {"drill":"t-seated-straddle-lifts","sets":1,"restSeconds":0,"reps":8,"displayName":"坐姿分腿双腿压缩上抬","displayNameEn":"Seated Straddle Compression Lifts","recommendedMin":8,"recommendedMax":10,"voiceCue":"宽分腿坐直、手撑腿间，双腿同时锁直抬离垫子，上身绝不后倒。","voiceKey":"supplemental.cooldown.strength.3.3","safetyNote":"改为单腿交替高位抬起停 3 秒。"},
-        {"drill":"t-supine-straddle-open-close","sets":1,"restSeconds":0,"reps":10,"displayName":"仰卧直腿大分腿慢开合（3 秒慢开停 1 秒）","displayNameEn":"Supine Straight-Leg Straddle Opens (3 Seconds Out, 1-Second Hold)","holdSeconds":1,"rhythm":{"kind":"rep_hold","phases":"go=3s; hold=1s; back=1.5s"},"voiceCue":"双腿朝天锁直，数三秒慢慢往两侧打开到最大幅度停一秒，再用内侧合拢。","voiceKey":"supplemental.cooldown.strength.3.4","safetyNote":"缩小打开幅度，或退回中级侧卧内收慢离心（居家光滑地板可选毛巾侧滑拉回）。","trainingDrill":"h-wall-straddle"},
-        {"drill":"t-straight-arm-side-plank-switch","sets":1,"restSeconds":0,"reps":4,"perSide":true,"displayName":"直臂侧桥转换（左 → 平板 → 右）","displayNameEn":"Straight-Arm Side Plank Transitions","voiceCue":"先锁直支撑臂手肘再稳稳翻身成侧桥，眼睛看撑地手，别甩着转。","voiceKey":"supplemental.cooldown.strength.3.5","safetyNote":"改为前臂侧桥转换，卸载手腕压力。","trainingDrill":"chest-A","rhythm":{"kind":"rep_alternate","leadSeconds":1,"startingSide":"left","repUnit":"left+right","phases":"go=2.2s; hold=0.8s; back=1s"}},
-        {"drill":"scapular-A","sets":1,"restSeconds":0,"reps":6,"displayName":"俯卧 Y-T-W","displayNameEn":"Prone Y-T-W Raises","repPositions":["Y","T","W"],"holdSeconds":2,"voiceCue":"动作放慢不借力，每个姿势顶端稳稳停两秒，W 阶段重点向上翻小臂。","voiceKey":"supplemental.cooldown.strength.3.6","safetyNote":"去掉停顿或退回 T-W 各 6 次。"}
-      ],
-      "items": [
-        {"drill":"t-standing-neck-side-stretch","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"颈侧拉伸","displayNameEn":"Side Neck Stretch","voiceCue":"耳朵轻轻找向同侧肩膀，另一侧肩膀往下沉，别耸肩。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.1","safetyNote":"手仅轻搭头侧借重力，绝不用力硬掰。","trainingDrill":"o-stand-sidebend"},
-        {"drill":"h-overhead-triceps-stretch","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"过头三头 / 背阔侧弯拉伸","displayNameEn":"Overhead Triceps and Lat Side Stretch","voiceCue":"手肘指向天花板，另一手轻扶肘部，上身慢慢向对侧弯。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.2","safetyNote":"肩前夹痛则减小侧弯幅度，手轻放头后即可。"},
-        {"drill":"h-crossbody","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"横臂肩后拉伸","displayNameEn":"Cross-Body Rear Shoulder Stretch","voiceCue":"一条手臂伸直横过胸前，另一手托住上臂轻轻拉近胸口。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.3","safetyNote":"拉肩时保持被拉侧肩膀下沉，不压肘关节。"},
-        {"drill":"t-standing-clasp-chest-opener","sets":1,"restSeconds":0,"seconds":60,"displayName":"背后十指交扣扩胸","displayNameEn":"Clasped-Hands Chest Opener","voiceCue":"双手背后交扣，肩胛往后夹紧，胸口往前顶、手往下拉。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.4","safetyNote":"扣不住手就双手背后虚握，挺胸打开肩前侧。","trainingDrill":"h-wall-pec"},
-        {"drill":"h-standing-wrist-extensor-stretch","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"站姿无负重屈腕 / 伸腕拉伸","displayNameEn":"Standing Wrist Flexion and Extension Stretches","secondaryStretchDrill":"t-standing-wrist-flexor-stretch","voiceCue":"手臂伸直，先手背朝前轻拉指背，再掌心朝前轻拉手指。","posture":"standing","voiceKey":"supplemental.cooldown.stretch.5","safetyNote":"腕背侧痛必须跳过「伸腕位（掌心朝前）」，只极轻拉手背或直接跳过。"},
-        {"drill":"h-dd-shoulder","sets":1,"restSeconds":0,"seconds":60,"displayName":"下犬式","displayNameEn":"Downward-Facing Dog","voiceCue":"臀推高胸口下沉，膝盖可微弯。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.6.2","safetyNote":"中高级若练后手腕发酸，退回婴儿式侧伸，手掌不必吃重。"},
-        {"drill":"h-half-kneeling-quad-stretch","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"半跪髋屈肌拉伸（抓后脚踝）","displayNameEn":"Half-Kneeling Hip Flexor Stretch with Rear Ankle Hold","pnfSeconds":5,"voiceCue":"收紧后侧臀部，骨盆稳稳往前推，腰别往后反弓。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.7","safetyNote":"膝盖硌痛在下方垫折叠瑜伽垫；抓不到脚踝只做半跪推髋。"},
-        {"drill":"s-frog","sets":1,"restSeconds":0,"seconds":60,"displayName":"青蛙式","displayNameEn":"Frog Stretch","voiceCue":"双膝慢慢往两侧滑开，脚踝与膝对齐，臀部轻轻往后坐。","posture":"kneeling","voiceKey":"supplemental.cooldown.stretch.8","safetyNote":"腹股沟刺痛立刻收回，改回蝴蝶式。"},
-        {"drill":"s-butterfly","sets":1,"restSeconds":0,"seconds":60,"displayName":"蝴蝶式","displayNameEn":"Butterfly Stretch","voiceCue":"脚掌相对拉近身体，背挺直，双膝自然放松下沉别上下弹压。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.9","safetyNote":"屁股底下垫折叠瑜伽垫，腰更容易立直。"},
-        {"drill":"s-seated-fold","sets":1,"restSeconds":0,"seconds":60,"displayName":"坐姿并腿体前屈","displayNameEn":"Seated Forward Fold","pnfSeconds":5,"voiceCue":"双腿并拢伸直，从髋部往前折叠，胸口去找大腿而不是用头够膝盖。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.10","safetyNote":"膝盖可微屈 10° 保护下背，双手扶小腿即可。"},
-        {"drill":"n-straddle-fold","sets":1,"restSeconds":0,"seconds":60,"displayName":"坐姿分腿体前屈 + 侧向够脚","displayNameEn":"Seated Straddle Forward Fold and Side Reaches","pnfSeconds":5,"voiceCue":"双腿宽分开、膝盖和脚尖朝天，先从髋往前倒，再分别向两侧倾身。","posture":"seated","voiceKey":"supplemental.cooldown.stretch.11","safetyNote":"手撑地面或垫折叠垫子辅助，保持膝盖朝天不内扣。","workSegments":[{"id":"straddle-center","label":"向前折叠","seconds":20},{"id":"straddle-left","label":"向左侧伸","seconds":20},{"id":"straddle-right","label":"向右侧伸","seconds":20}]},
-        {"drill":"s-figure4","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"仰卧 4 字臀部拉伸","displayNameEn":"Supine Figure-Four Glute Stretch","voiceCue":"一脚踝搭在对侧膝盖上，双手抱住下腿大腿后侧慢慢拉近胸口。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.12","safetyNote":"膝盖不适就把下腿放低踩地，只轻推上腿膝盖。"},
-        {"drill":"h-supine-twist","sets":1,"restSeconds":0,"seconds":60,"perSide":true,"displayName":"仰卧屈膝扭转 + 腹式呼吸","displayNameEn":"Supine Knee-Drop Twist and Belly Breathing","voiceCue":"双肩紧贴垫子，屈膝倒向一侧，鼻吸四秒、慢呼六秒让心率降下来。","posture":"supine","voiceKey":"supplemental.cooldown.stretch.13","safetyNote":"膝盖悬空可在下方垫折叠毛巾或垫角。"}
       ]
     }
   ]

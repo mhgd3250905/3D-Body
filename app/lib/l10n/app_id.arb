@@ -514,6 +514,8 @@
   "planTierBeginner": "Pemula",
   "planTierIntermediate": "Menengah",
   "planTierAdvanced": "Lanjutan",
+  "planVariantBeginner": "Pemula",
+  "planVariantPro": "Pro",
   "planActiveMuscles": "Otot yang bekerja",
   "planExercises": "Gerakan",
   "planDosePerSide": "{dose} · tiap sisi",

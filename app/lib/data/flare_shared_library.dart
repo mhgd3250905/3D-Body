@@ -65,14 +65,14 @@ class FlareShared {
   trainer.TrainingLibraryConfig libraryFor(
     BuildContext context, {
     String? planActionId,
-    bool fromWarmup = false,
+    bool fromAuthoredPlan = false,
   }) {
     final locale = Localizations.localeOf(context);
     // Authored routines can inspect their extra actions outside the general
     // library and Coach action allowlist.
     final detailScope =
         planActionId != null &&
-            (fromWarmup ||
+            (fromAuthoredPlan ||
                 planActionId == flareWarmupPushupId ||
                 flareSupplementalActionIds.contains(planActionId)) &&
             catalog[planActionId] != null
@@ -141,7 +141,7 @@ class FlareShared {
   }) => trainingPlanFromFlarePlan(
     plan: plan,
     title: title ?? plan.id,
-    sceneTier: scene,
+    sceneTier: plan.sceneFor(scene),
     catalog: presentation,
     sourceCatalog: catalog,
     rhythms: rhythms,
@@ -163,18 +163,22 @@ class FlareShared {
     }
   }
 
-  Set<String> authoredPlanEquipment(flare.FlarePlan plan, String scene) => {
-    if (!plan.isSupplemental)
-      for (final item in plan.items)
-        for (final tool
-            in catalog[item.drillForScene(scene)]?.equipment ??
-                const <String>[])
-          switch ((item.drillForScene(scene), tool, scene)) {
-            ('forearms-B', 'bench', 'B') => 'chair',
-            ('rotator-cuff-B', 'block', _) => 'clamp-pad',
-            _ => tool,
-          },
-  };
+  Set<String> authoredPlanEquipment(flare.FlarePlan plan, String scene) {
+    final planScene = plan.sceneFor(scene);
+    return {
+      if (!plan.isSupplemental)
+        for (final item in plan.items)
+          for (final tool
+              in catalog[item.drillForScene(planScene)]?.equipment ??
+                  const <String>[])
+            switch ((item.drillForScene(planScene), tool, planScene)) {
+              ('forearms-B', 'bench', 'B') => 'chair',
+              ('rotator-cuff-B', 'block', _) when plan.variant == null =>
+                'clamp-pad',
+              _ => tool,
+            },
+    };
+  }
 
   static Future<FlareShared> load({
     AssetBundle? bundle,
@@ -271,6 +275,7 @@ class FlareShared {
     String id, {
     bool soundEnabled = true,
     bool autoPlay = false,
+    bool fromAuthoredPlan = false,
   }) async {
     final shared = current;
     final policy = FlarePublicMedia.of(context);
@@ -280,7 +285,7 @@ class FlareShared {
     final config = shared.libraryFor(
       context,
       planActionId: id,
-      fromWarmup: autoPlay,
+      fromAuthoredPlan: autoPlay || fromAuthoredPlan,
     );
     if (autoPlay) {
       final action = config

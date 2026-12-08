@@ -109,23 +109,31 @@ void main() {
               'groupId': 'triceps',
             });
             await tester.pumpAndSettle();
-            expect(
-              tester.takeException(),
-              isNull,
-              reason: 'muscle plan',
-            );
+            expect(tester.takeException(), isNull, reason: 'muscle plan');
             final plan = find.byType(FlarePlanDetailPage);
             expect(plan, findsOneWidget);
             expect(
-              tester.widget<FlarePlanDetailPage>(plan).plans.first.id,
-              'muscle-triceps-t1',
-            );
-            final exercise = find.byKey(
-              const ValueKey('flare-plan-item-0-forearms-A'),
+              tester
+                  .widget<FlarePlanDetailPage>(plan)
+                  .plans
+                  .map((variant) => variant.id),
+              ['muscle-triceps-beginner', 'muscle-triceps-pro'],
             );
             final planScroll = find.descendant(
               of: plan,
               matching: find.byType(Scrollable),
+            );
+            final pro = find.descendant(
+              of: find.byKey(const ValueKey('flare-plan-tier')),
+              matching: find.text('专业'),
+            );
+            await tester.scrollUntilVisible(pro, 180, scrollable: planScroll);
+            await Scrollable.ensureVisible(tester.element(pro), alignment: .35);
+            await tester.pumpAndSettle();
+            await tester.tap(pro);
+            await tester.pumpAndSettle();
+            final exercise = find.byKey(
+              const ValueKey('flare-plan-item-1-triceps-A'),
             );
             await tester.scrollUntilVisible(
               exercise,

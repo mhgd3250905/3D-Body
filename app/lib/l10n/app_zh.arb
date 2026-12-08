@@ -630,6 +630,8 @@
   "planTierBeginner": "初级",
   "planTierIntermediate": "中级",
   "planTierAdvanced": "高级",
+  "planVariantBeginner": "入门",
+  "planVariantPro": "专业",
   "planActiveMuscles": "发力肌群",
   "planExercises": "动作",
   "planDosePerSide": "{dose} · 每侧",

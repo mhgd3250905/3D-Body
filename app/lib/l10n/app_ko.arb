@@ -514,6 +514,8 @@
   "planTierBeginner": "초급",
   "planTierIntermediate": "중급",
   "planTierAdvanced": "고급",
+  "planVariantBeginner": "입문",
+  "planVariantPro": "프로",
   "planActiveMuscles": "사용하는 근육",
   "planExercises": "운동 동작",
   "planDosePerSide": "{dose} · 한쪽당",

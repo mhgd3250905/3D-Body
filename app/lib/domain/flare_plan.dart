@@ -1,5 +1,14 @@
 enum FlarePlanKind { angle, muscle, warmup, cooldown }
 
+enum FlarePlanVariant {
+  beginner(1),
+  pro(3);
+
+  const FlarePlanVariant(this.tier);
+
+  final int tier;
+}
+
 enum FlareWarmupSection { stretch, activation }
 
 enum FlareStretchPosture { standing, kneeling, seated, supine }
@@ -12,6 +21,7 @@ class FlarePlan {
     required this.target,
     required List<int> mirrors,
     required this.tier,
+    this.variant,
     this.estimatedMinutes,
     this.selectedSection,
     required List<FlarePlanItem> items,
@@ -32,6 +42,7 @@ class FlarePlan {
   String? get groupId => kind == FlarePlanKind.muscle ? target as String : null;
   final List<int> mirrors;
   final int tier;
+  final FlarePlanVariant? variant;
   final int? estimatedMinutes;
   final FlareWarmupSection? selectedSection;
 
@@ -41,6 +52,11 @@ class FlarePlan {
       selectedSection == null ? id : '$id#${selectedSection!.name}';
   bool get isSupplemental =>
       kind == FlarePlanKind.warmup || kind == FlarePlanKind.cooldown;
+
+  /// Plans with a fixed prescription use the existing scene token in logs.
+  String sceneFor(String preferred) =>
+      isSupplemental || variant != null ? 'A' : preferred;
+
   final List<FlarePlanItem> items;
 
   final List<FlarePlanItem> strengtheningItems;
@@ -127,7 +143,15 @@ class FlarePlan {
     final mirrors = json['mirrors'] ?? const [];
     final supplemental =
         kind == FlarePlanKind.warmup || kind == FlarePlanKind.cooldown;
-    final tier = supplemental ? json['tier'] ?? 1 : json['tier'];
+    final variant = switch (json['variant']) {
+      null => null,
+      'beginner' => FlarePlanVariant.beginner,
+      'pro' => FlarePlanVariant.pro,
+      _ => throw FormatException('Unknown Flare plan variant: $id'),
+    };
+    final authoredTier = json['tier'];
+    final tier =
+        variant?.tier ?? (supplemental ? authoredTier ?? 1 : authoredTier);
     final estimatedMinutes = json['estimatedMinutes'];
     final items = json['items'];
     final strengtheningItems = json['strengtheningItems'] ?? const [];
@@ -143,6 +167,10 @@ class FlarePlan {
         mirrors is! List ||
         mirrors.any((value) => value is! int) ||
         (kind != FlarePlanKind.angle && mirrors.isNotEmpty) ||
+        (variant != null &&
+            (kind != FlarePlanKind.muscle ||
+                (authoredTier != null &&
+                    (authoredTier is! int || authoredTier != variant.tier)))) ||
         (supplemental &&
             (target != null ||
                 (kind == FlarePlanKind.warmup && json['tier'] != null) ||
@@ -173,6 +201,7 @@ class FlarePlan {
       target: target,
       mirrors: mirrors.cast<int>(),
       tier: tier,
+      variant: variant,
       estimatedMinutes: estimatedMinutes as int?,
       items: [
         for (final (index, item) in items.indexed)

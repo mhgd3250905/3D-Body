@@ -1206,6 +1206,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planTierAdvanced => '高级';
 
   @override
+  String get planVariantBeginner => '入门';
+
+  @override
+  String get planVariantPro => '专业';
+
+  @override
   String get planActiveMuscles => '发力肌群';
 
   @override
@@ -2858,6 +2864,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get planTierAdvanced => '高級';
+
+  @override
+  String get planVariantBeginner => '入門';
+
+  @override
+  String get planVariantPro => '專業';
 
   @override
   String get planActiveMuscles => '發力肌群';

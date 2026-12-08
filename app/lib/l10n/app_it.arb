@@ -514,6 +514,8 @@
   "planTierBeginner": "Principiante",
   "planTierIntermediate": "Intermedio",
   "planTierAdvanced": "Avanzato",
+  "planVariantBeginner": "Principiante",
+  "planVariantPro": "Pro",
   "planActiveMuscles": "Muscoli coinvolti",
   "planExercises": "Esercizi",
   "planDosePerSide": "{dose} · per lato",

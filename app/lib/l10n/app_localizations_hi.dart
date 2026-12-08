@@ -1252,6 +1252,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get planTierAdvanced => 'उन्नत';
 
   @override
+  String get planVariantBeginner => 'शुरुआती';
+
+  @override
+  String get planVariantPro => 'प्रो';
+
+  @override
   String get planActiveMuscles => 'सक्रिय मांसपेशियाँ';
 
   @override

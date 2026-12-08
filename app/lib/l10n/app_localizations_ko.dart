@@ -1220,6 +1220,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get planTierAdvanced => '고급';
 
   @override
+  String get planVariantBeginner => '입문';
+
+  @override
+  String get planVariantPro => '프로';
+
+  @override
   String get planActiveMuscles => '사용하는 근육';
 
   @override

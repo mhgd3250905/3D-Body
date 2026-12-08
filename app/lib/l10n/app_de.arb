@@ -514,6 +514,8 @@
   "planTierBeginner": "Einsteiger",
   "planTierIntermediate": "Mittelstufe",
   "planTierAdvanced": "Fortgeschritten",
+  "planVariantBeginner": "Einsteiger",
+  "planVariantPro": "Profi",
   "planActiveMuscles": "Beanspruchte Muskeln",
   "planExercises": "Übungen",
   "planDosePerSide": "{dose} · pro Seite",

@@ -1234,7 +1234,12 @@ void main() {
         find.byType(FlarePlanDetailPage),
       );
       expect(muscle.title, catalog.groupById('deltoids')!.label);
-      expect(muscle.plans.first.id, 'muscle-deltoids-t1');
+      expect(muscle.plans.map((plan) => plan.id), [
+        'muscle-deltoids-beginner',
+        'muscle-deltoids-pro',
+      ]);
+      expect(_tier('入门'), findsOneWidget);
+      expect(_tier('专业'), findsOneWidget);
       await _expectScrollNavFade(tester, find.byType(FlarePlanDetailPage));
       await back(tester);
       await back(tester);
@@ -1292,14 +1297,40 @@ void main() {
           final detail = tester.widget<FlarePlanDetailPage>(
             find.byType(FlarePlanDetailPage),
           );
-          expect(detail.plans.first.id, 'muscle-deltoids-t1');
+          expect(detail.plans.map((plan) => plan.id), [
+            'muscle-deltoids-beginner',
+            'muscle-deltoids-pro',
+          ]);
+          final (beginner, pro) = (detail.plans.first, detail.plans.last);
+          expect(detail.selectedTier, beginner.tier);
           expect(find.text('发力肌群'), findsNothing);
-          _expectPlanMinutes(tester);
-          for (final label in ['中级', '高级']) {
-            await tester.tap(_tier(label));
-            await tester.pumpAndSettle();
-            _expectPlanMinutes(tester);
+          expect(_tier('入门'), findsOneWidget);
+          expect(_tier('专业'), findsOneWidget);
+          for (final sceneLabel in [
+            strings.planBodyweightScene,
+            strings.sceneHome,
+            strings.sceneGym,
+          ]) {
+            expect(find.text(sceneLabel), findsNothing);
           }
+          await _revealPlanContent(
+            tester,
+            _key('flare-plan-item-1-${beginner.items[1].drill}'),
+          );
+          await _showPlanTop(tester);
+          await tester.tap(_tier('专业'));
+          await tester.pumpAndSettle();
+          expect(
+            tester
+                .widget<FlarePlanDetailPage>(find.byType(FlarePlanDetailPage))
+                .selectedTier,
+            pro.tier,
+          );
+          _expectPlanMinutes(tester);
+          await _revealPlanContent(
+            tester,
+            _key('flare-plan-item-1-${pro.items[1].drill}'),
+          );
         } else {
           final detail = tester.widget<FlarePlanDetailPage>(
             find.byType(FlarePlanDetailPage),
@@ -1515,7 +1546,7 @@ void main() {
     }
   });
 
-  testWidgets('premium member completes an authored plan in the SDK', (
+  testWidgets('premium member completes a Pro muscle plan in the SDK', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -1536,6 +1567,10 @@ void main() {
         _hubPlanAction(tester, catalog.groupById('deltoids')!.label),
       );
       await tester.pumpAndSettle();
+      // The bundled test catalog has all Pro movements. Beginner also uses
+      // movements that become available after installing the beta catalog.
+      await tester.tap(_tier('专业'));
+      await tester.pumpAndSettle();
       await tester.tap(_key('flare-plan-start'));
       final playerFinder = find.byType(sdk.TrainerPlayer);
       for (
@@ -1550,7 +1585,10 @@ void main() {
       }
       expect(find.byType(FlareMembershipPage), findsNothing);
       final player = tester.widget<sdk.TrainerPlayer>(playerFinder);
-      final authored = catalog.plansForMuscle('deltoids').first;
+      final authored = catalog
+          .plansForMuscle('deltoids')
+          .singleWhere((plan) => plan.id == 'muscle-deltoids-pro');
+      expect(player.plan.templateId, authored.id);
       expect(
         player.plan.items.map((item) => item.exerciseId),
         authored.items.map((item) => item.drillForScene('A')),

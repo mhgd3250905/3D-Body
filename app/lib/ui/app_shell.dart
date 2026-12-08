@@ -665,7 +665,11 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
     _syncSceneVisibility();
   }
 
-  void _openFlarePlanDrill(String id, {bool autoPlay = false}) {
+  void _openFlarePlanDrill(
+    String id, {
+    bool autoPlay = false,
+    bool fromMuscleVariant = false,
+  }) {
     if (catalog.drillById(id) case final drill?) {
       _openDrill(drill);
     } else {
@@ -675,6 +679,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
           id,
           soundEnabled: store.settings.sound,
           autoPlay: autoPlay,
+          fromAuthoredPlan: fromMuscleVariant,
         ),
       );
     }
@@ -959,7 +964,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
     sdk.PoseHubPlanSnapshot? planSnapshot,
   }) async {
     if (_trainingOpen) return;
-    final sceneTier = plan.isSupplemental ? 'A' : store.settings.tier;
+    final sceneTier = plan.sceneFor(store.settings.tier);
     try {
       final shared = FlareShared.current ?? await FlareShared.load();
       if (!mounted) return;
@@ -1654,6 +1659,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
           onDrill: (id) => _openFlarePlanDrill(
             id,
             autoPlay: supplemental?.kind == FlarePlanKind.warmup,
+            fromMuscleVariant: plans.firstOrNull?.variant != null,
           ),
           onBack: _back,
           onOpenWarmup: warmup == null

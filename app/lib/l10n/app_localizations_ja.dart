@@ -1218,6 +1218,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planTierAdvanced => '上級';
 
   @override
+  String get planVariantBeginner => '入門';
+
+  @override
+  String get planVariantPro => 'プロ';
+
+  @override
   String get planActiveMuscles => '使う筋肉';
 
   @override

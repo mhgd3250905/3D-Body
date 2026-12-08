@@ -42,6 +42,7 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               theme: flareTheme(brightness),
+              locale: const Locale('en'),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: FlarePlanDetailPage(
@@ -64,6 +65,25 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
+
+          final tiers = find.byKey(const ValueKey('flare-plan-tier'));
+          for (final label in [
+            'Beginner',
+            if (angle) ...['Intermediate', 'Advanced'] else 'Pro',
+          ]) {
+            expect(
+              find.descendant(of: tiers, matching: find.text(label)),
+              findsOneWidget,
+            );
+          }
+          final strings = AppLocalizations.of(tester.element(tiers));
+          for (final label in [
+            strings.planBodyweightScene,
+            strings.sceneHome,
+            strings.sceneGym,
+          ]) {
+            expect(find.text(label), angle ? findsOneWidget : findsNothing);
+          }
 
           final nav = tester.widget<FlareScrollNav>(
             find.byType(FlareScrollNav),
