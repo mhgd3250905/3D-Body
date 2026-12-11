@@ -58,6 +58,7 @@ class _FlareActionPickerPageState extends State<_FlareActionPickerPage>
     duration: const Duration(milliseconds: 150),
   );
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   final _scroll = ScrollController();
   final _tags = ScrollController();
   final _picked = <String>{};
@@ -69,6 +70,7 @@ class _FlareActionPickerPageState extends State<_FlareActionPickerPage>
   void dispose() {
     _listFade.dispose();
     _search.dispose();
+    _searchFocus.dispose();
     _scroll.dispose();
     _tags.dispose();
     super.dispose();
@@ -314,46 +316,83 @@ class _FlareActionPickerPageState extends State<_FlareActionPickerPage>
   Widget _searchBox(BuildContext context) {
     final s = context.strings;
     final p = FlareColors.palette;
-    const radius = BorderRadius.all(Radius.circular(22));
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: SizedBox(
-        height: 44,
-        child: TextField(
-          key: const ValueKey('picker-search'),
-          controller: _search,
-          textAlignVertical: TextAlignVertical.center,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: p.surface,
-            isDense: true,
-            hintText: s.pickerSearchHint,
-            prefixIcon: const Icon(Icons.search_rounded, size: 20),
-            prefixIconConstraints: const BoxConstraints(minWidth: 40),
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: s.clearSearch,
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                    onPressed: () {
-                      _search.clear();
-                      setState(() => _query = '');
-                    },
-                  ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            border: const OutlineInputBorder(borderRadius: radius),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: radius,
-              borderSide: BorderSide(color: p.hairline),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: ListenableBuilder(
+        listenable: _searchFocus,
+        builder: (context, child) => SizedBox(
+          height: 48,
+          child: DecoratedBox(
+            key: const ValueKey('picker-search-control'),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+              border: Border.all(
+                color: _searchFocus.hasFocus ? p.accent : p.hairline,
+                width: _searchFocus.hasFocus ? 1.5 : 1,
+              ),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: radius,
-              borderSide: BorderSide(color: p.accentInk),
+            child: child,
+          ),
+        ),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: _searchFocus.requestFocus,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+            child: Row(
+              children: [
+                Icon(Icons.search_rounded, size: 20, color: p.secondary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('picker-search'),
+                    controller: _search,
+                    focusNode: _searchFocus,
+                    textAlignVertical: TextAlignVertical.center,
+                    textInputAction: TextInputAction.search,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w400,
+                      color: p.text,
+                    ),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      contentPadding: EdgeInsets.zero,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      hintText: s.pickerSearchHint,
+                      hintStyle: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: p.secondary,
+                      ),
+                      filled: false,
+                    ),
+                    onChanged: (value) => setState(() => _query = value),
+                    onSubmitted: (_) => _searchFocus.unfocus(),
+                  ),
+                ),
+                if (_query.isNotEmpty)
+                  SizedBox.square(
+                    dimension: 44,
+                    child: IconButton(
+                      tooltip: s.clearSearch,
+                      padding: EdgeInsets.zero,
+                      iconSize: 18,
+                      color: p.secondary,
+                      icon: const Icon(Icons.cancel_rounded),
+                      onPressed: () {
+                        _search.clear();
+                        setState(() => _query = '');
+                      },
+                    ),
+                  ),
+              ],
             ),
           ),
-          onChanged: (value) => setState(() => _query = value),
-          onSubmitted: (_) => FocusScope.of(context).unfocus(),
         ),
       ),
     );

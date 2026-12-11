@@ -10,6 +10,7 @@ import 'package:flare/data/posehub_catalog_updates.dart';
 import 'package:flare/l10n/app_localizations.dart';
 import 'package:flare/trainer/training_plan_adapter.dart';
 import 'package:flare/ui/flare_action_picker_page.dart';
+import 'package:flare/ui/page_kit.dart' show FlareNavBar;
 import 'package:flare/ui/theme.dart';
 import 'package:flare/ui/flare_plan_detail_page.dart' show FlarePlanTag;
 import 'package:flutter/material.dart';
@@ -74,6 +75,101 @@ void main() {
     await cache.delete(recursive: true);
   });
 
+  for (final brightness in Brightness.values) {
+    testWidgets('search geometry and focus in $brightness', (tester) async {
+      await phoneSize(tester);
+      addTearDown(() => FlareColors.use(Brightness.dark));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: flareTheme(brightness),
+          locale: const Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) {
+            FlareColors.use(Theme.of(context).brightness);
+            return child!;
+          },
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDrillPicker(context, catalog: catalog),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      final control = _key('picker-search-control');
+      final search = _key('picker-search');
+      final mode = _key('picker-mode');
+      final icon = find.descendant(
+        of: control,
+        matching: find.byIcon(Icons.search_rounded),
+      );
+      final editable = find.descendant(
+        of: search,
+        matching: find.byType(EditableText),
+      );
+      final clear = find.widgetWithIcon(IconButton, Icons.cancel_rounded);
+      final rect = tester.getRect(control);
+      final modeRect = tester.getRect(mode);
+      final iconRect = tester.getRect(icon);
+      final editableRect = tester.getRect(editable);
+      expect(rect.height, 48);
+      expect(rect.left, 16);
+      expect(rect.right, modeRect.right);
+      expect(rect.left, modeRect.left);
+      expect(rect.top - tester.getRect(find.byType(FlareNavBar)).bottom, 12);
+      expect(modeRect.top - rect.bottom, 12);
+      expect(tester.getRect(_key('picker-all')).top - modeRect.bottom, 12);
+      expect(iconRect.size, const Size.square(20));
+      expect(iconRect.left - rect.left, 16);
+      expect(editableRect.left - iconRect.right, 10);
+      expect(editableRect.center.dy, closeTo(rect.center.dy, .5));
+      expect(clear, findsNothing);
+
+      BoxDecoration decoration() =>
+          tester.widget<DecoratedBox>(control).decoration as BoxDecoration;
+      final p = FlareColors.palette;
+      final field = tester.widget<TextField>(search);
+      expect(decoration().color, p.surface);
+      expect(
+        decoration().borderRadius,
+        const BorderRadius.all(Radius.circular(14)),
+      );
+      expect(decoration().border, Border.all(color: p.hairline));
+      expect(field.style!.fontSize, 16);
+      expect(field.style!.fontWeight, FontWeight.w400);
+      expect(field.decoration!.hintText, '搜索动作');
+      expect(field.decoration!.hintStyle!.fontSize, 16);
+      expect(field.decoration!.hintStyle!.color, p.secondary);
+
+      await tester.tap(icon);
+      await tester.pumpAndSettle();
+      expect(field.focusNode!.hasFocus, isTrue);
+      expect(decoration().border, Border.all(color: p.accent, width: 1.5));
+      await tester.enterText(search, 'abcd');
+      await tester.pumpAndSettle();
+      final clearRect = tester.getRect(clear);
+      expect(clearRect.size, const Size.square(44));
+      expect(rect.right - clearRect.right, 8);
+      expect(
+        tester.getSize(find.byIcon(Icons.cancel_rounded)),
+        const Size.square(18),
+      );
+      expect(tester.widget<IconButton>(clear).color, p.secondary);
+      await tester.tap(clear);
+      await tester.pumpAndSettle();
+      expect(field.controller!.text, isEmpty);
+      expect(clear, findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets(
     'filters only authored actions and keeps selections after switching',
     (tester) async {
@@ -96,7 +192,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.text('共 55 个动作'), findsOneWidget);
-      expect(tester.getSize(_key('picker-search')).height, 44);
+      expect(tester.getSize(_key('picker-search-control')).height, 48);
       expect(tester.getSize(_key('picker-mode')).height, 44);
       final scope = FlareActionPickerScope.fromCatalog(catalog);
       final firstId = scope.angles.first.actionIds.first;
