@@ -1260,6 +1260,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get planTierAdvanced => 'Lanjutan';
 
   @override
+  String get planVariantBeginner => 'Pemula';
+
+  @override
+  String get planVariantPro => 'Pro';
+
+  @override
   String get planActiveMuscles => 'Otot yang bekerja';
 
   @override

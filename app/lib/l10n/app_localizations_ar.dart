@@ -1242,6 +1242,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planTierAdvanced => 'متقدم';
 
   @override
+  String get planVariantBeginner => 'مبتدئ';
+
+  @override
+  String get planVariantPro => 'محترف';
+
+  @override
   String get planActiveMuscles => 'العضلات المستخدمة';
 
   @override

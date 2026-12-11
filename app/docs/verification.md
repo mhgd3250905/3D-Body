@@ -10,6 +10,16 @@ Flutter 3.44.6 下 `flutter pub get --offline --enforce-lockfile` 和 `flutter a
 
 15:39（北京时间）完成 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.22 --build-number=2130 --dart-define-from-file=<本机正式配置>`。Manifest 回读通过，正式上传证书与 2129 一致，APK v2 签名和 ZIP 对齐通过，4 个 ARM64 原生库通过 16 KiB 检查。包内训练计划、动作、r2-v44 回退目录和语音来源清单与构建源码一致。按任务范围跳过真机走查和截图。[包体与哈希](version-ledger.md#android-plan-detail-state-2130)
 
+<a id="android-muscle-plans-v4-beta"></a>
+
+## 肌群计划 v4 Beta（2026-12-08）
+
+按定稿 `draft-v4.json` 接入 17 个肌群各自的入门和专业处方。定稿 SHA-256 为 `89b9ffdc1c7b3e4307705c73bb11a46da408239fc12e786f70e2781cf3695163`。34 个 ID 完整，其中 24 组各 5 条、10 组各 6 条，共 180 条、159 个不同动作。21 个角度计划、4 个补充计划、51 个基础动作和点名保留的媒体与基线一致。原 51 组肌群处方保留用于已有训练续练。
+
+beta 指针回读为 r2-v46。目录 SHA-256 为 `0ad8e2bf9147cdd1acb0fb97ddfcc511124e038d835427a4deb7f159fc0606a3`。159 个动作均可训练，25 个只在 v46，159 个视频地址均返回 HTTP 200，大小与目录一致。用真实目录运行 App 适配和 SDK，34 组都进入首个训练动作，逐项核对了顺序、组数、次数或时长、休息和侧别。真机画面和播放待验。
+
+Flutter 3.44.6 执行 `flutter pub get --offline --enforce-lockfile`、`flutter analyze --no-pub` 均通过。用 `FLARE_V4_BETA_CATALOG` 指向 r2-v46 目录执行 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=beta --concurrency=1 --reporter expanded`，543 项通过，1 项按默认开关跳过。APK 使用 beta，ARM64 和 v2 签名回读通过。首次安装需联网获取 beta 目录。[安装包记录](version-ledger.md#android-muscle-plans-v4-beta)
+
 <a id="android-invite-voice-2128"></a>
 
 ## Android 邀请码与语音正式候选 2128（2026-12-07）

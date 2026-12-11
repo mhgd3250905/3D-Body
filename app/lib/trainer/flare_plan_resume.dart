@@ -351,6 +351,7 @@ _Target? _resolveTarget({
       : sourceId.substring(0, sourceId.lastIndexOf('#'));
   final packPlan = pinnedSnapshot == null
       ? catalog.bundledSupplementalPlanById(packPlanId) ??
+            catalog.legacyMusclePlanById(packPlanId) ??
             [
               ...catalog.flarePlanAngles.expand(catalog.plansForAngle),
               ...catalog.flarePlanMuscles.expand(catalog.plansForMuscle),
@@ -362,9 +363,7 @@ _Target? _resolveTarget({
           for (final item in origin.items) item.exerciseId,
         });
   if (authored != null) {
-    final scenes = authored.isSupplemental
-        ? const ['A']
-        : identity.sceneTier != null
+    final scenes = identity.sceneTier != null
         ? [identity.sceneTier!]
         : {
             if (const ['A', 'B', 'C'].contains(preferredSceneTier))
@@ -374,7 +373,7 @@ _Target? _resolveTarget({
             'C',
           };
     final candidates = [
-      for (final scene in scenes) ...[
+      for (final scene in scenes.map(authored.sceneFor).toSet()) ...[
         (scene, false),
         if (authored.kind == FlarePlanKind.cooldown) (scene, true),
       ],

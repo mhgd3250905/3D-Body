@@ -141,7 +141,7 @@ class FlareShared {
   }) => trainingPlanFromFlarePlan(
     plan: plan,
     title: title ?? plan.id,
-    sceneTier: scene,
+    sceneTier: plan.sceneFor(scene),
     catalog: presentation,
     sourceCatalog: catalog,
     rhythms: rhythms,
@@ -163,18 +163,22 @@ class FlareShared {
     }
   }
 
-  Set<String> authoredPlanEquipment(flare.FlarePlan plan, String scene) => {
-    if (!plan.isSupplemental)
-      for (final item in plan.items)
-        for (final tool
-            in catalog[item.drillForScene(scene)]?.equipment ??
-                const <String>[])
-          switch ((item.drillForScene(scene), tool, scene)) {
-            ('forearms-B', 'bench', 'B') => 'chair',
-            ('rotator-cuff-B', 'block', _) => 'clamp-pad',
-            _ => tool,
-          },
-  };
+  Set<String> authoredPlanEquipment(flare.FlarePlan plan, String scene) {
+    final planScene = plan.sceneFor(scene);
+    return {
+      if (!plan.isSupplemental)
+        for (final item in plan.items)
+          for (final tool
+              in catalog[item.drillForScene(planScene)]?.equipment ??
+                  const <String>[])
+            switch ((item.drillForScene(planScene), tool, planScene)) {
+              ('forearms-B', 'bench', 'B') => 'chair',
+              ('rotator-cuff-B', 'block', _) when plan.variant == null =>
+                'clamp-pad',
+              _ => tool,
+            },
+    };
+  }
 
   static Future<FlareShared> load({
     AssetBundle? bundle,

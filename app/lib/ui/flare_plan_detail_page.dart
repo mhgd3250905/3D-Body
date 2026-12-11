@@ -120,9 +120,9 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
     final openWarmup = isSupplemental || warmupMinutes == null
         ? null
         : widget.onOpenWarmup;
-    final scene = isSupplemental
-        ? 'A'
-        : widget.selectedScene ?? widget.store.settings.tier;
+    final scene = plan.sceneFor(
+      widget.selectedScene ?? widget.store.settings.tier,
+    );
     final minutes = isCooldown || plan.selectedSection != null
         ? shared?.authoredPlanMinutes(plan, catalog, scene) ??
               plan.estimatedMinutes
@@ -237,12 +237,20 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                             selected: plan.tier,
                             labels: [
                               for (final option in plans)
-                                (option.tier, tiers[option.tier - 1]),
+                                (
+                                  option.tier,
+                                  switch (option.variant) {
+                                    FlarePlanVariant.beginner =>
+                                      s.planVariantBeginner,
+                                    FlarePlanVariant.pro => s.planVariantPro,
+                                    null => tiers[option.tier - 1],
+                                  },
+                                ),
                             ],
                             onChanged: widget.onTierChanged,
                           ),
                         ),
-                      if (!isSupplemental)
+                      if (!isSupplemental && plan.variant == null)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
                             _gutter,

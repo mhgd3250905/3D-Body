@@ -27,12 +27,14 @@ void main() {
     expect(estimates.length, greaterThan(1));
   });
 
-  test('every bodyweight and home plan uses only allowed equipment', () {
+  test('angle and legacy plans keep their scene equipment limits', () {
     const bodyweight = {'mat', 'wall', 'chair', 'towel', 'clamp-pad'};
     const home = {...bodyweight, 'band', 'dumbbell', 'slider'};
     final plans = [
       ...catalog.flarePlanAngles.expand(catalog.plansForAngle),
-      ...catalog.flarePlanMuscles.expand(catalog.plansForMuscle),
+      for (final group in catalog.groups)
+        for (final tier in [1, 2, 3])
+          catalog.legacyMusclePlanById('muscle-${group.id}-t$tier')!,
     ];
     for (final plan in plans) {
       for (final (scene, allowed) in [('A', bodyweight), ('B', home)]) {
@@ -44,7 +46,7 @@ void main() {
         );
       }
     }
-    final wrists = catalog.plansForMuscle('forearms')[1];
+    final wrists = catalog.legacyMusclePlanById('muscle-forearms-t2')!;
     expect(
       shared.authoredPlanEquipment(wrists, 'B'),
       containsAll(['chair', 'dumbbell']),
@@ -53,7 +55,7 @@ void main() {
   });
 
   test('advanced towel pulldown has matching bodyweight and home doses', () {
-    final plan = catalog.plansForMuscle('lats').last;
+    final plan = catalog.legacyMusclePlanById('muscle-lats-t3')!;
     for (final scene in ['A', 'B']) {
       final exercise = shared
           .authoredPlan(plan, catalog, scene)

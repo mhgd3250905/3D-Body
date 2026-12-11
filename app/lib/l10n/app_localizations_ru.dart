@@ -1261,6 +1261,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planTierAdvanced => 'Продвинутый';
 
   @override
+  String get planVariantBeginner => 'Начальный';
+
+  @override
+  String get planVariantPro => 'Профи';
+
+  @override
   String get planActiveMuscles => 'Работающие мышцы';
 
   @override

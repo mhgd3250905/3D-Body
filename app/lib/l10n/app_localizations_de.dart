@@ -1267,6 +1267,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get planTierAdvanced => 'Fortgeschritten';
 
   @override
+  String get planVariantBeginner => 'Einsteiger';
+
+  @override
+  String get planVariantPro => 'Profi';
+
+  @override
   String get planActiveMuscles => 'Beanspruchte Muskeln';
 
   @override

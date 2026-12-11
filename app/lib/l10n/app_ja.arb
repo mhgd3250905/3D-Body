@@ -514,6 +514,8 @@
   "planTierBeginner": "初級",
   "planTierIntermediate": "中級",
   "planTierAdvanced": "上級",
+  "planVariantBeginner": "入門",
+  "planVariantPro": "プロ",
   "planActiveMuscles": "使う筋肉",
   "planExercises": "種目",
   "planDosePerSide": "{dose} · 左右それぞれ",

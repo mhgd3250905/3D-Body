@@ -514,6 +514,8 @@
   "planTierBeginner": "Начальный",
   "planTierIntermediate": "Средний",
   "planTierAdvanced": "Продвинутый",
+  "planVariantBeginner": "Начальный",
+  "planVariantPro": "Профи",
   "planActiveMuscles": "Работающие мышцы",
   "planExercises": "Упражнения",
   "planDosePerSide": "{dose} · на каждую сторону",

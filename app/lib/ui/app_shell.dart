@@ -1665,7 +1665,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
           onStart: (plan) => _startFlarePlan(
             title,
             plan,
-            sceneTier: target.selectedScene,
+            sceneTier: plan.sceneFor(target.selectedScene),
             phaseSource: phaseSource,
             planSnapshot: planSnapshot,
           ),
@@ -1673,7 +1673,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
               ? (plan) => _startFlarePlan(
                   title,
                   plan,
-                  sceneTier: target.selectedScene,
+                  sceneTier: plan.sceneFor(target.selectedScene),
                   skipStrengthening: true,
                   planSnapshot: planSnapshot,
                 )

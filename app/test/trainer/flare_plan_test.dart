@@ -81,14 +81,16 @@ void main() {
         rhythms: rhythms,
       );
 
-  Iterable<FlarePlan> allPlans() => [
+  Iterable<FlarePlan> sceneBasedPlans() => [
     ...catalog.flarePlanAngles.expand(catalog.plansForAngle),
-    ...catalog.flarePlanMuscles.expand(catalog.plansForMuscle),
+    for (final group in catalog.groups)
+      for (final tier in [1, 2, 3])
+        catalog.legacyMusclePlanById('muscle-${group.id}-t$tier')!,
   ];
 
-  test('bundled plans cover every phase and muscle in all three tiers', () {
+  test('bundled angle tiers and muscle variants are complete', () {
     expect(catalog.flarePlanCounts, (
-      plans: 72,
+      plans: 55,
       angles: 8,
       muscles: 17,
       tiers: 3,
@@ -106,11 +108,23 @@ void main() {
       );
     }
     for (final group in catalog.groups) {
-      expect(catalog.plansForMuscle(group.id).map((plan) => plan.tier), [
-        1,
-        2,
-        3,
+      final plans = catalog.plansForMuscle(group.id);
+      expect(plans.map((plan) => (plan.id, plan.variant, plan.tier)), [
+        ('muscle-${group.id}-beginner', FlarePlanVariant.beginner, 1),
+        ('muscle-${group.id}-pro', FlarePlanVariant.pro, 3),
       ], reason: group.id);
+      for (final plan in plans) {
+        expect(plan.items.length, inInclusiveRange(5, 6), reason: plan.id);
+        expect(plan.sceneFor('B'), 'A', reason: plan.id);
+        expect(plan.sceneFor('C'), 'A', reason: plan.id);
+        expect(plan.items.map((item) => item.home), everyElement(isNull));
+        expect(plan.items.map((item) => item.bodyweight), everyElement(isNull));
+        expect(plan.items.map((item) => item.homeDose), everyElement(isNull));
+        expect(
+          plan.items.map((item) => item.bodyweightDose),
+          everyElement(isNull),
+        );
+      }
     }
     final angle = catalog.plansForAngle(11);
     final muscle = catalog.plansForMuscle('deltoids');
@@ -939,8 +953,8 @@ void main() {
     },
   );
 
-  test('every scene uses an available, scoped drill and exact dose', () {
-    final plans = allPlans();
+  test('legacy scenes keep scoped drills and exact doses', () {
+    final plans = sceneBasedPlans();
     expect(plans, hasLength(72));
     for (final plan in plans) {
       for (final scene in ['A', 'B', 'C']) {
@@ -1052,7 +1066,7 @@ void main() {
   });
 
   test('bundled prescriptions preserve timed holds and simultaneous reps', () {
-    final abs = catalog.plansForMuscle('abs').singleWhere((p) => p.tier == 3);
+    final abs = catalog.legacyMusclePlanById('muscle-abs-t3')!;
     final bodyweight = training(abs, 'A');
     final holds = bodyweight.items.where(
       (item) => const ['abs-A', 'h-bear-plank'].contains(item.exerciseId),
@@ -1082,8 +1096,8 @@ void main() {
     expect(work.map((p) => p.side), everyElement(isNull));
   });
 
-  test('every scene resolves unique drills in each of the 72 plans', () {
-    final plans = allPlans();
+  test('every scene resolves unique drills in angle and legacy plans', () {
+    final plans = sceneBasedPlans();
     expect(plans, hasLength(72));
     for (final plan in plans) {
       for (final scene in ['A', 'B', 'C']) {

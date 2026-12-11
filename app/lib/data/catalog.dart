@@ -33,6 +33,7 @@ class Catalog {
     required List<Drill> drills,
     required List<CourseStage> stages,
     required List<FlarePlan> flarePlans,
+    required Map<String, FlarePlan> legacyMusclePlans,
     required List<PhaseKey> phaseKeys,
     required Map<String, String> tiers,
     required this.note,
@@ -49,6 +50,7 @@ class Catalog {
        drills = List.unmodifiable(drills),
        stages = List.unmodifiable(stages),
        _flarePlans = List.unmodifiable(flarePlans),
+       _legacyMusclePlans = Map.unmodifiable(legacyMusclePlans),
        _snapshotPlans = snapshotPlans == null
            ? null
            : List.unmodifiable(snapshotPlans),
@@ -77,6 +79,7 @@ class Catalog {
   final Drill straightLegFlare;
   final List<CourseStage> stages;
   final List<FlarePlan> _flarePlans;
+  final Map<String, FlarePlan> _legacyMusclePlans;
   final List<FlarePlan>? _snapshotPlans;
   final PoseHubPlanSnapshot? planSnapshot;
   final List<PhaseKey> phaseKeys;
@@ -214,6 +217,7 @@ class Catalog {
           .toList(),
       phaseKeys: phaseKeys,
       flarePlans: _flarePlans,
+      legacyMusclePlans: _legacyMusclePlans,
       planSnapshot: planSnapshot,
       snapshotPlans: _snapshotPlans,
       tiers: tiers.map((key, value) => MapEntry(key, t(value))),
@@ -244,6 +248,9 @@ class Catalog {
       .where((plan) => plan.isSupplemental && plan.id == id)
       .firstOrNull;
 
+  /// Resolve the original prescription captured by an unfinished session.
+  FlarePlan? legacyMusclePlanById(String id) => _legacyMusclePlans[id];
+
   Catalog withPlanSnapshot(PoseHubPlanSnapshot? snapshot) {
     if (snapshot?.id == planSnapshot?.id) return this;
     return Catalog._(
@@ -253,6 +260,7 @@ class Catalog {
       drills: drills,
       stages: stages,
       flarePlans: _flarePlans,
+      legacyMusclePlans: _legacyMusclePlans,
       phaseKeys: phaseKeys,
       tiers: tiers,
       note: note,
@@ -544,6 +552,15 @@ class Catalog {
       stages: stages,
       phaseKeys: keys,
       flarePlans: _readFlarePlans(flarePlans, sources, ids),
+      legacyMusclePlans: {
+        for (final plan in _readFlarePlans(
+          flarePlans,
+          sources,
+          ids,
+          legacy: true,
+        ))
+          plan.id: plan,
+      },
       tiers: Map<String, String>.from(
         (drillLibrary['meta'] as Map)['tiers'] as Map,
       ),
@@ -557,10 +574,12 @@ class Catalog {
   static List<FlarePlan> _readFlarePlans(
     Map<String, dynamic>? json,
     Set<int> phaseSources,
-    Set<String> groupIds,
-  ) {
+    Set<String> groupIds, {
+    bool legacy = false,
+  }) {
     if (json == null) return const [];
-    final rows = json['plans'];
+    final rows = json[legacy ? 'legacyMusclePlans' : 'plans'];
+    if (legacy && rows == null) return const [];
     if ((json['version'] != 1 && json['version'] != 2) || rows is! List) {
       throw const FormatException('Unknown Flare plan data version');
     }
@@ -578,7 +597,9 @@ class Catalog {
         FlarePlanKind.warmup ||
         FlarePlanKind.cooldown => supplementalSlots.add((plan.kind, plan.tier)),
       };
-      if (!validTarget ||
+      if ((legacy &&
+              (plan.kind != FlarePlanKind.muscle || plan.variant != null)) ||
+          !validTarget ||
           !ids.add(plan.id) ||
           (!plan.isSupplemental &&
               ![

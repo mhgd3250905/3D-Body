@@ -514,6 +514,8 @@
   "planTierBeginner": "शुरुआती",
   "planTierIntermediate": "मध्यम",
   "planTierAdvanced": "उन्नत",
+  "planVariantBeginner": "शुरुआती",
+  "planVariantPro": "प्रो",
   "planActiveMuscles": "सक्रिय मांसपेशियाँ",
   "planExercises": "व्यायाम",
   "planDosePerSide": "{dose} · हर तरफ़",

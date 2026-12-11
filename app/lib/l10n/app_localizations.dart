@@ -2365,6 +2365,18 @@ abstract class AppLocalizations {
   /// **'高级'**
   String get planTierAdvanced;
 
+  /// No description provided for @planVariantBeginner.
+  ///
+  /// In zh, this message translates to:
+  /// **'入门'**
+  String get planVariantBeginner;
+
+  /// No description provided for @planVariantPro.
+  ///
+  /// In zh, this message translates to:
+  /// **'专业'**
+  String get planVariantPro;
+
   /// No description provided for @planActiveMuscles.
   ///
   /// In zh, this message translates to:
