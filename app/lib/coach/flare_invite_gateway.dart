@@ -82,6 +82,8 @@ class FlareInviteGateway implements MembershipInvites {
       }
     }
     final result = switch ((status, payload)) {
+      (200, {'status': 'inactive', 'regularAccess': true}) =>
+        InviteResult.alreadyMember,
       (200, {'status': 'inactive'}) => InviteResult.inactive,
       (202, {'status': 'pending'}) => InviteResult.pending,
       (429, _) => InviteResult.rateLimited,

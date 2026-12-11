@@ -4,8 +4,10 @@ import 'package:purchases_flutter/purchases_flutter.dart' as rc;
 
 import '../control/flare_membership.dart';
 
-class FlareRevenueCat implements MembershipStore {
+class FlareRevenueCat implements MembershipStore, CachedMembershipStore {
   FlareRevenueCat(this.publicKey);
+
+  static const _androidMembership = MethodChannel('dev.mhgd.flare/membership');
 
   final String publicKey;
   Future<void>? _configuration;
@@ -24,22 +26,76 @@ class FlareRevenueCat implements MembershipStore {
     }
   }
 
-  Future<MembershipSnapshot> _snapshot(rc.CustomerInfo info) async {
-    final uid = await rc.Purchases.appUserID;
+  @override
+  Future<String> currentAppUserId() async {
+    await _configure();
+    final id = await rc.Purchases.appUserID;
+    if (id.isEmpty) throw const MembershipStoreUnavailable();
+    return id;
+  }
+
+  Future<MembershipSnapshot> _snapshot(String uid, rc.CustomerInfo info) async {
+    if (await currentAppUserId() != uid ||
+        info.entitlements.verification ==
+            rc.VerificationResult.verifiedOnDevice ||
+        info.entitlements.verification == rc.VerificationResult.failed) {
+      throw const MembershipStoreUnavailable();
+    }
     final entitlement = info.entitlements.active['premium'];
-    final expiration = entitlement?.expirationDate;
+    if (entitlement == null) return MembershipSnapshot(uid, null);
+    final expiration = DateTime.tryParse(entitlement.expirationDate ?? '');
+    if (expiration == null) throw const MembershipStoreUnavailable();
     return MembershipSnapshot(
       uid,
-      expiration == null ? null : DateTime.tryParse(expiration),
-      promotional: entitlement?.store == rc.Store.promotional,
+      expiration,
+      promotional: entitlement.store == rc.Store.promotional,
     );
   }
 
   @override
+  Future<MembershipSnapshot?> cachedMembership() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return null;
+    return _readAndroidMembership(cacheOnly: true);
+  }
+
+  @override
   Future<MembershipSnapshot> refresh() async {
-    await _configure();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final snapshot = await _readAndroidMembership(cacheOnly: false);
+      if (snapshot == null) throw const MembershipStoreUnavailable();
+      return snapshot;
+    }
+    final id = await currentAppUserId();
     await rc.Purchases.invalidateCustomerInfoCache();
-    return _snapshot(await rc.Purchases.getCustomerInfo());
+    return _snapshot(id, await rc.Purchases.getCustomerInfo());
+  }
+
+  Future<MembershipSnapshot?> _readAndroidMembership({
+    required bool cacheOnly,
+  }) async {
+    final id = await currentAppUserId();
+    final data = await _androidMembership.invokeMapMethod<String, Object?>(
+      cacheOnly ? 'cachedMembership' : 'refreshMembership',
+      {'appUserId': id},
+    );
+    if (await currentAppUserId() != id) {
+      throw const MembershipStoreUnavailable();
+    }
+    if (data == null) return null;
+    if (data case {
+      'appUserId': final String responseId,
+      'expiresAtMs': final int? expiresAt,
+      'promotional': final bool promotional,
+    } when responseId == id) {
+      return MembershipSnapshot(
+        id,
+        expiresAt == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(expiresAt, isUtc: true),
+        promotional: promotional,
+      );
+    }
+    throw const MembershipStoreUnavailable();
   }
 
   @override
@@ -135,14 +191,14 @@ class FlareRevenueCat implements MembershipStore {
 
   @override
   Future<MembershipSnapshot?> purchase(MembershipTerm term) async {
-    await _configure();
+    final id = await currentAppUserId();
     final package = _packages[term];
     if (package == null) throw const MembershipStoreUnavailable();
     try {
       final result = await rc.Purchases.purchase(
         rc.PurchaseParams.package(package),
       );
-      return _snapshot(result.customerInfo);
+      return _snapshot(id, result.customerInfo);
     } on PlatformException catch (error) {
       if (rc.PurchasesErrorHelper.getErrorCode(error) ==
           rc.PurchasesErrorCode.purchaseCancelledError) {
@@ -154,8 +210,8 @@ class FlareRevenueCat implements MembershipStore {
 
   @override
   Future<MembershipSnapshot> restore() async {
-    await _configure();
-    return _snapshot(await rc.Purchases.restorePurchases());
+    final id = await currentAppUserId();
+    return _snapshot(id, await rc.Purchases.restorePurchases());
   }
 }
 

@@ -39,6 +39,11 @@ class MembershipSnapshot {
   final bool promotional;
   final DateTime? inviteExpiresAt;
 
+  // Keep the invite source on an inactive record so a promotional snapshot
+  // cannot override an explicit invite revocation.
+  bool get _tracksInvite =>
+      inviteExpiresAt != null || (promotional && expiresAt == null);
+
   bool isActiveAt(DateTime time) =>
       appUserId.isNotEmpty && (expiresAt?.isAfter(time) ?? false);
 
@@ -61,12 +66,21 @@ abstract interface class MembershipStore {
   Future<MembershipSnapshot> restore();
 }
 
+/// Previous SDK releases kept their entitlement in the SDK's on-device cache.
+/// Only read the current identity and cache here; refresh is a separate call.
+abstract interface class CachedMembershipStore {
+  Future<String> currentAppUserId();
+  Future<MembershipSnapshot?> cachedMembership();
+}
+
 /// One lifetime owner for subscription operations and the current RC identity.
 class FlareMembership extends ChangeNotifier {
   FlareMembership(
     this._store, {
     DateTime Function()? now,
     this._offerStorage,
+    this._entitlementStorage,
+    this._refreshTimeout = const Duration(seconds: 15),
     this._invites,
   }) : _now = now ?? DateTime.now;
 
@@ -89,15 +103,21 @@ class FlareMembership extends ChangeNotifier {
   ];
 
   static const _offerCacheKey = 'flare.membership.offer-prices.v1';
+  static const _entitlementCacheKey = 'flare.membership.entitlement.v1';
+  static const _cacheTimeout = Duration(seconds: 3);
 
   final MembershipStore _store;
   final DateTime Function() _now;
   final LocalStateStorage? _offerStorage;
+  final LocalStateStorage? _entitlementStorage;
+  final Duration _refreshTimeout;
   final MembershipInvites? _invites;
   List<MembershipOffer>? _cachedOffers;
   Future<List<MembershipOffer>>? _offersRequest;
   MembershipSnapshot? _snapshot;
   Future<bool>? _refresh;
+  Future<void>? _cacheLoad;
+  Future<void> _entitlementWrites = Future.value();
   Timer? _expiryTimer;
   int _generation = 0;
   bool _disposed = false;
@@ -193,18 +213,90 @@ class FlareMembership extends ChangeNotifier {
     return null;
   }
 
+  Future<void> loadCached() => _cacheLoad ??= _restoreEntitlement();
+
+  Future<void> _restoreEntitlement() async {
+    final store = _store;
+    final storage = _entitlementStorage;
+    if (store is! CachedMembershipStore || storage == null) return;
+    final cachedStore = store as CachedMembershipStore;
+    final generation = _generation;
+    try {
+      final savedJson = await storage
+          .read(_entitlementCacheKey)
+          .timeout(_cacheTimeout);
+      final uid = await cachedStore.currentAppUserId().timeout(_cacheTimeout);
+      if (_disposed || generation != _generation || uid.isEmpty) return;
+      if (savedJson != null) {
+        final saved = _decodeEntitlement(savedJson);
+        if (saved.appUserId == uid) {
+          // An expired or explicitly inactive decision also takes precedence
+          // over a possibly older SDK cache for this same identity.
+          _publish(saved);
+          return;
+        }
+      }
+
+      final legacy = await cachedStore.cachedMembership().timeout(
+        _cacheTimeout,
+      );
+      if (legacy == null ||
+          legacy.appUserId != uid ||
+          !legacy.isActiveAt(_now())) {
+        return;
+      }
+      final migrated = legacy.promotional
+          ? legacy.withInviteExpiry(legacy.inviteExpiresAt ?? legacy.expiresAt!)
+          : legacy;
+      await _commit(generation, migrated);
+    } on Object {
+      // An unreadable local decision must not block startup or a live check.
+    }
+  }
+
+  MembershipSnapshot _decodeEntitlement(String raw) {
+    final data = jsonDecode(raw);
+    if (data case {
+      'appUserId': final String uid,
+      'expiresAt': final String? expiration,
+      'promotional': final bool promotional,
+      'inviteExpiresAt': final String? inviteExpiration,
+    } when uid.isNotEmpty) {
+      final expires = expiration == null ? null : DateTime.parse(expiration);
+      final invite = inviteExpiration == null
+          ? null
+          : DateTime.parse(inviteExpiration);
+      if ((expires == null || expires.isUtc) &&
+          (invite == null ||
+              (invite.isUtc && expires != null && !invite.isAfter(expires)))) {
+        return MembershipSnapshot(
+          uid,
+          expires,
+          promotional: promotional,
+          inviteExpiresAt: invite,
+        );
+      }
+    }
+    throw const FormatException('Invalid membership entitlement cache');
+  }
+
   Future<bool> refresh() {
-    if (_busy) return Future.value(isPremium);
+    if (_busy || _disposed) return Future.value(isPremium);
     return _refresh ??= _load().whenComplete(() => _refresh = null);
   }
 
+  Future<MembershipSnapshot> _refreshFromStore() =>
+      _store.refresh().timeout(_refreshTimeout);
+
   Future<bool> _load() async {
+    await loadCached();
+    if (_busy || _disposed) return isPremium;
     final generation = _generation;
     try {
-      final snapshot = await _withInviteStatus(await _store.refresh());
-      if (generation == _generation) _publish(snapshot);
+      final snapshot = await _withInviteStatus(await _refreshFromStore());
+      await _commit(generation, snapshot);
     } on Exception {
-      if (generation == _generation) _publish(null);
+      // A failed refresh gives us no new decision. Keep the local expiry.
     }
     return isPremium;
   }
@@ -223,35 +315,35 @@ class FlareMembership extends ChangeNotifier {
     var outcome = InviteResult.unavailable;
     try {
       await _transact(() async {
-        final before = await _store.refresh();
+        final before = await _refreshFromStore();
         if (before.isActiveAt(_now()) && !before.promotional) {
           outcome = InviteResult.alreadyMember;
           return before;
         }
-        if (before.appUserId.isEmpty) return before;
+        if (before.appUserId.isEmpty) return null;
         final reply = await invites.redeem(before.appUserId, input);
         outcome = reply.result;
         if (outcome == InviteResult.alreadyMember ||
             outcome == InviteResult.activeInvite) {
-          return _store.refresh();
+          return _refreshFromStore();
         }
+        if (outcome != InviteResult.active) return before;
+
         final end = reply.expiresAt;
-        if (outcome != InviteResult.active || end == null) return before;
-        if (!end.isAfter(_now())) {
+        if (end == null || !end.isAfter(_now())) {
           outcome = InviteResult.unavailable;
           return before;
         }
-
-        outcome = InviteResult.pending;
-        final after = await _store.refresh();
-        if (after.appUserId != before.appUserId || !after.isActiveAt(_now())) {
-          return after;
-        }
-        outcome = InviteResult.active;
-        return after.promotional ? after.withInviteExpiry(end) : after;
+        // The Worker returns active only after verifying the RC grant.
+        return MembershipSnapshot(
+          before.appUserId,
+          end,
+          promotional: true,
+          inviteExpiresAt: end,
+        );
       });
     } on Exception {
-      // A successful grant can precede RevenueCat's refreshed client snapshot.
+      // An unavailable backend does not replace the last verified decision.
     }
     return outcome;
   }
@@ -259,6 +351,15 @@ class FlareMembership extends ChangeNotifier {
   Future<MembershipSnapshot> _withInviteStatus(
     MembershipSnapshot snapshot,
   ) async {
+    final previous = _snapshot;
+    final previousInvite =
+        previous?.appUserId == snapshot.appUserId &&
+            (previous?._tracksInvite ?? false)
+        ? previous
+        : null;
+    if (previousInvite != null && !snapshot.isActiveAt(_now())) {
+      return MembershipSnapshot(snapshot.appUserId, null, promotional: true);
+    }
     final invites = _invites;
     if (invites == null ||
         !snapshot.promotional ||
@@ -266,25 +367,28 @@ class FlareMembership extends ChangeNotifier {
         !snapshot.isActiveAt(_now())) {
       return snapshot;
     }
-    final previous = _snapshot;
-    final status = await invites.status(snapshot.appUserId);
-    final end = status.expiresAt;
-    if (status.result == InviteResult.active &&
-        end != null &&
-        end.isAfter(_now())) {
-      return snapshot.withInviteExpiry(end);
+    try {
+      final status = await invites
+          .status(snapshot.appUserId)
+          .timeout(_refreshTimeout);
+      final end = status.expiresAt;
+      if (status.result == InviteResult.active &&
+          end != null &&
+          end.isAfter(_now())) {
+        return snapshot.withInviteExpiry(end);
+      }
+      if (status.result == InviteResult.inactive && previousInvite != null) {
+        return MembershipSnapshot(snapshot.appUserId, null, promotional: true);
+      }
+      if (status.result == InviteResult.alreadyMember) return snapshot;
+    } on Exception {
+      // An invite check may fail independently of RevenueCat.
     }
-    final previousEnd = previous?.inviteExpiresAt;
-    if (status.result == InviteResult.unavailable &&
-        previous?.appUserId == snapshot.appUserId &&
-        previousEnd != null &&
-        previousEnd.isAfter(_now())) {
-      return snapshot.withInviteExpiry(previousEnd);
-    }
-    return snapshot;
+    return previousInvite ?? snapshot;
   }
 
   Future<bool> _transact(Future<MembershipSnapshot?> Function() action) async {
+    await loadCached();
     if (_busy || _disposed) return false;
     _busy = true;
     final generation = ++_generation;
@@ -292,8 +396,7 @@ class FlareMembership extends ChangeNotifier {
     try {
       final snapshot = await action();
       if (generation == _generation && snapshot != null) {
-        final resolved = await _withInviteStatus(snapshot);
-        if (generation == _generation) _publish(resolved);
+        await _commit(generation, await _withInviteStatus(snapshot));
       }
       return isPremium;
     } finally {
@@ -304,8 +407,44 @@ class FlareMembership extends ChangeNotifier {
 
   /// The Worker can reject a cached RC decision after expiry or revocation.
   void rejectPremium() {
-    _generation++;
-    _publish(null);
+    final current = _snapshot;
+    if (current == null) return;
+    unawaited(
+      _commit(
+        ++_generation,
+        MembershipSnapshot(
+          current.appUserId,
+          null,
+          promotional: current._tracksInvite,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _commit(int generation, MembershipSnapshot snapshot) async {
+    if (_disposed || generation != _generation || snapshot.appUserId.isEmpty) {
+      return;
+    }
+    final storage = _entitlementStorage;
+    if (storage != null) {
+      final encoded = jsonEncode({
+        'appUserId': snapshot.appUserId,
+        'expiresAt': snapshot.expiresAt?.toUtc().toIso8601String(),
+        'promotional': snapshot.promotional,
+        'inviteExpiresAt': snapshot.inviteExpiresAt?.toUtc().toIso8601String(),
+      });
+      // Queue writes in decision order, including revocations, so a slower
+      // write for an older decision can never replace a newer one on disk.
+      _entitlementWrites = _entitlementWrites.then((_) async {
+        try {
+          await storage.write(_entitlementCacheKey, encoded);
+        } on Object {
+          // A storage error must not discard the verified in-memory decision.
+        }
+      });
+    }
+    _publish(snapshot);
+    await _entitlementWrites;
   }
 
   void _publish(MembershipSnapshot? snapshot) {
