@@ -1,5 +1,13 @@
 # Flare 版本管理台账
 
+<a id="android-plan-detail-state-2130"></a>
+
+## Android 计划详情返回状态测试包 2130（2026-12-11）
+
+**1.0.22（2130）**，包名 `dev.mhgd.flare`，正式签名 `arm64-v8a`，使用 stable 渠道并内置 r2-v44。构建源码为 `27eb24e4b72d392ff22775d5f6acc8607e3417bf`，分支 `codex/flare-plan-detail-state` 从 `c2b162684ff1392b0492563f0e1fff5ed8814ea0` 拉出，SDK 锁定 `3a4318a9ed6a03e98374a3b39554646814989e48`。
+
+APK 位于 `E:/AII-3D/flare-releases/plan-detail-state-2130-20261211/Flare-1.0.22-vc2130-stable-release-arm64.apk`，95,645,770 字节，SHA-256 为 `4754ff044c3d6ddbe3eb5b4c98f04726ec22a2442bcf9108a8b71f8afb03ae97`。仅交付 APK，跳过真机走查和截图，未提交 Google Play。[验证记录](verification.md#android-plan-detail-state-2130)
+
 <a id="android-invite-voice-2128"></a>
 
 ## Android 邀请码与语音正式候选 2128（2026-12-07）

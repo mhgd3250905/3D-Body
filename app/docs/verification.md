@@ -1,5 +1,15 @@
 # App 验证记录
 
+<a id="android-plan-detail-state-2130"></a>
+
+## Android 计划详情返回状态测试包 2130（2026-12-11）
+
+计划详情的动作统一打开 SDK 底部弹层。针对「第二侧支撑」的回归测试核对跪姿多方向腕部摇摆和屈膝侧平板使用同一种弹层，并核对关闭弹层、从热身及训练返回时保留列表位置、难度和器械状态。
+
+Flutter 3.44.6 下 `flutter pub get --offline --enforce-lockfile` 和 `flutter analyze --no-pub` 均通过。`flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1 test/ui/flare_plans_flow_test.dart test/ui/ios_layout_test.dart test/ui/public_library_flow_test.dart test/ui/flare_plan_bottom_bar_test.dart test/ui/flare_plan_rows_animation_test.dart` 的 56 项测试全部通过。
+
+15:39（北京时间）完成 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.22 --build-number=2130 --dart-define-from-file=<本机正式配置>`。Manifest 回读通过，正式上传证书与 2129 一致，APK v2 签名和 ZIP 对齐通过，4 个 ARM64 原生库通过 16 KiB 检查。包内训练计划、动作、r2-v44 回退目录和语音来源清单与构建源码一致。按任务范围跳过真机走查和截图。[包体与哈希](version-ledger.md#android-plan-detail-state-2130)
+
 <a id="android-invite-voice-2128"></a>
 
 ## Android 邀请码与语音正式候选 2128（2026-12-07）
