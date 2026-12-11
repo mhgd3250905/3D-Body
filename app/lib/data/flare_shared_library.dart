@@ -65,14 +65,14 @@ class FlareShared {
   trainer.TrainingLibraryConfig libraryFor(
     BuildContext context, {
     String? planActionId,
-    bool fromWarmup = false,
+    bool fromAuthoredPlan = false,
   }) {
     final locale = Localizations.localeOf(context);
     // Authored routines can inspect their extra actions outside the general
     // library and Coach action allowlist.
     final detailScope =
         planActionId != null &&
-            (fromWarmup ||
+            (fromAuthoredPlan ||
                 planActionId == flareWarmupPushupId ||
                 flareSupplementalActionIds.contains(planActionId)) &&
             catalog[planActionId] != null
@@ -271,6 +271,7 @@ class FlareShared {
     String id, {
     bool soundEnabled = true,
     bool autoPlay = false,
+    bool fromAuthoredPlan = false,
   }) async {
     final shared = current;
     final policy = FlarePublicMedia.of(context);
@@ -280,7 +281,7 @@ class FlareShared {
     final config = shared.libraryFor(
       context,
       planActionId: id,
-      fromWarmup: autoPlay,
+      fromAuthoredPlan: autoPlay || fromAuthoredPlan,
     );
     if (autoPlay) {
       final action = config

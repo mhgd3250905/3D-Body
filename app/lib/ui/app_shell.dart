@@ -645,11 +645,11 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
   }
 
   void _openAnglePlan(Phase phase) {
-    _openFlarePlan(_FlarePlanTarget.angle(phase.source));
+    _openFlarePlan(_FlarePlanTarget.angle(phase.source, store.settings.tier));
   }
 
   void _openMusclePlan(MuscleGroup group) {
-    _openFlarePlan(_FlarePlanTarget.muscle(group.id));
+    _openFlarePlan(_FlarePlanTarget.muscle(group.id, store.settings.tier));
   }
 
   void _openSupplementalPlan(FlarePlan plan) {
@@ -666,18 +666,15 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
   }
 
   void _openFlarePlanDrill(String id, {bool autoPlay = false}) {
-    if (catalog.drillById(id) case final drill?) {
-      _openDrill(drill);
-    } else {
-      unawaited(
-        FlareShared.openDetail(
-          context,
-          id,
-          soundEnabled: store.settings.sound,
-          autoPlay: autoPlay,
-        ),
-      );
-    }
+    unawaited(
+      FlareShared.openDetail(
+        context,
+        id,
+        soundEnabled: store.settings.sound,
+        autoPlay: autoPlay,
+        fromAuthoredPlan: true,
+      ),
+    );
   }
 
   /// Content, dose and saving stay with Flare; the SDK launcher owns poster
@@ -954,12 +951,12 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
   Future<void> _startFlarePlan(
     String title,
     FlarePlan plan, {
+    required String sceneTier,
     int? phaseSource,
     bool skipStrengthening = false,
     sdk.PoseHubPlanSnapshot? planSnapshot,
   }) async {
     if (_trainingOpen) return;
-    final sceneTier = plan.isSupplemental ? 'A' : store.settings.tier;
     try {
       final shared = FlareShared.current ?? await FlareShared.load();
       if (!mounted) return;
@@ -1643,6 +1640,12 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
               : target.selectedTier,
           catalog: catalog,
           store: store,
+          scrollStorage: target.scrollStorage,
+          selectedScene: target.selectedScene,
+          onSceneChanged: (value) {
+            setState(() => target.selectedScene = value);
+            unawaited(store.updateSettings(tier: value));
+          },
           onTierChanged: (value) {
             if (cooldown) {
               unawaited(store.updateSettings(cooldownTier: value));
@@ -1662,6 +1665,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
           onStart: (plan) => _startFlarePlan(
             title,
             plan,
+            sceneTier: target.selectedScene,
             phaseSource: phaseSource,
             planSnapshot: planSnapshot,
           ),
@@ -1669,6 +1673,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
               ? (plan) => _startFlarePlan(
                   title,
                   plan,
+                  sceneTier: target.selectedScene,
                   skipStrengthening: true,
                   planSnapshot: planSnapshot,
                 )
@@ -3217,25 +3222,28 @@ class _SceneError extends StatelessWidget {
   );
 }
 
-/// An open set editor: an existing set, or a new one seeded with drills.
+/// One open plan and the presentation state kept while child pages cover it.
 class _FlarePlanTarget {
-  _FlarePlanTarget.angle(this.phaseSource)
+  _FlarePlanTarget.angle(this.phaseSource, this.selectedScene)
     : groupId = null,
       supplemental = null,
       returnToDrill = null;
-  _FlarePlanTarget.muscle(this.groupId)
+  _FlarePlanTarget.muscle(this.groupId, this.selectedScene)
     : phaseSource = null,
       supplemental = null,
       returnToDrill = null;
   _FlarePlanTarget.supplemental(this.supplemental, this.returnToDrill)
     : phaseSource = null,
-      groupId = null;
+      groupId = null,
+      selectedScene = 'A';
 
   final int? phaseSource;
   final String? groupId;
   final FlarePlan? supplemental;
   final Drill? returnToDrill;
+  final scrollStorage = PageStorageBucket();
   int selectedTier = 1;
+  String selectedScene;
 }
 
 class _RoutineEdit {

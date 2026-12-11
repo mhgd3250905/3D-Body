@@ -48,6 +48,9 @@ class FlarePlanDetailPage extends StatefulWidget {
     this.phase,
     this.membership,
     this.emptyTargetGroup,
+    this.scrollStorage,
+    this.selectedScene,
+    this.onSceneChanged,
   });
 
   final String title;
@@ -65,6 +68,9 @@ class FlarePlanDetailPage extends StatefulWidget {
   final ValueChanged<FlarePlan>? onSkipStrengthening;
   final FlareMembership? membership;
   final MuscleGroup? emptyTargetGroup;
+  final PageStorageBucket? scrollStorage;
+  final String? selectedScene;
+  final ValueChanged<String>? onSceneChanged;
 
   @override
   State<FlarePlanDetailPage> createState() => _FlarePlanDetailPageState();
@@ -114,7 +120,9 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
     final openWarmup = isSupplemental || warmupMinutes == null
         ? null
         : widget.onOpenWarmup;
-    final scene = isSupplemental ? 'A' : widget.store.settings.tier;
+    final scene = isSupplemental
+        ? 'A'
+        : widget.selectedScene ?? widget.store.settings.tier;
     final minutes = isCooldown || plan.selectedSection != null
         ? shared?.authoredPlanMinutes(plan, catalog, scene) ??
               plan.estimatedMinutes
@@ -151,7 +159,7 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
       _ => null,
     };
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final page = AnnotatedRegion<SystemUiOverlayStyle>(
       value: (p.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
           .copyWith(statusBarColor: Colors.transparent),
       child: ColoredBox(
@@ -168,6 +176,9 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                     context,
                   ).copyWith(scrollbars: false),
                   child: ListView(
+                    key: widget.scrollStorage == null
+                        ? null
+                        : const PageStorageKey('flare-plan-scroll'),
                     controller: _scroll,
                     padding: const EdgeInsets.only(
                       bottom: FlareGeometry.pageScrollBottomPadding,
@@ -241,8 +252,10 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                           ),
                           child: _PlanScenes(
                             selected: scene,
-                            onChanged: (value) =>
-                                widget.store.updateSettings(tier: value),
+                            onChanged:
+                                widget.onSceneChanged ??
+                                (value) =>
+                                    widget.store.updateSettings(tier: value),
                           ),
                         ),
                       if (isCooldown) ...[
@@ -340,6 +353,8 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
         ),
       ),
     );
+    final storage = widget.scrollStorage;
+    return storage == null ? page : PageStorage(bucket: storage, child: page);
   }
 
   Widget _emptyPlan(BuildContext context, {String? message}) {

@@ -204,12 +204,21 @@ void main() {
 
   late Catalog catalog;
   late Catalog pilotCatalog;
+  late Directory detailCache;
+  late sdk.TrainingMediaPolicy detailMedia;
   final previousShared = FlareShared.current;
   final previousUpdateStore = PoseHubCatalogUpdates.activeStore;
 
   setUpAll(() async {
     PoseHubCatalogUpdates.activeStore = null;
     FlareShared.current = await FlareShared.load();
+    final cacheParent = Directory('../output/public-library-flow-tests')
+      ..createSync(recursive: true);
+    detailCache = cacheParent.createTempSync('plan-details-');
+    detailMedia = await FlarePublicMedia.load(
+      activeCatalog: FlareShared.current!.pack,
+      rootDirectory: detailCache.path,
+    );
     catalog = await Catalog.load();
     Future<Map<String, dynamic>> loadData(String name) async =>
         jsonDecode(await rootBundle.loadString('assets/data/$name.json'))
@@ -228,9 +237,11 @@ void main() {
     );
   });
 
-  tearDownAll(() {
+  tearDownAll(() async {
     FlareShared.current = previousShared;
     PoseHubCatalogUpdates.activeStore = previousUpdateStore;
+    detailMedia.repository.dispose();
+    await detailCache.delete(recursive: true);
   });
 
   Future<({SceneController scene, LearningStore store})> mountShell(
@@ -1321,6 +1332,140 @@ void main() {
     },
   );
 
+  Future<void> openPlanExercise(
+    WidgetTester tester,
+    Finder row,
+    String id,
+  ) async {
+    final previousMedia = FlarePublicMedia.current;
+    FlarePublicMedia.current = detailMedia;
+    try {
+      await tester.tap(row.hitTestable());
+      final sheet = find.byType(sdk.TrainingLibraryDetail);
+      // Poster preparation decodes the bundled WebP on the real IO clock.
+      for (
+        var attempt = 0;
+        attempt < 30 && sheet.evaluate().isEmpty;
+        attempt++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pumpAndSettle();
+      expect(sheet, findsOneWidget);
+      expect(tester.widget<sdk.TrainingLibraryDetail>(sheet).action.id, id);
+      final route = ModalRoute.of(tester.element(sheet));
+      expect(route, isA<ModalBottomSheetRoute<bool>>());
+      expect(route!.settings.name, 'training_library_detail/$id');
+      expect(find.byType(DrillDetailPage), findsNothing);
+    } finally {
+      FlarePublicMedia.current = previousMedia;
+    }
+  }
+
+  testWidgets('second side-support rows use the same SDK detail sheet', (
+    tester,
+  ) async {
+    final mounted = await mountShell(tester);
+    await showPhase(tester, mounted.scene, 15);
+    await tester.tap(_key('home-plan-angle'));
+    await tester.pumpAndSettle();
+    final page = find.byType(FlarePlanDetailPage);
+    final detail = tester.widget<FlarePlanDetailPage>(page);
+    expect(detail.phase?.source, 15);
+    expect(detail.plans.first.id, 'angle-11-t1');
+
+    final strings = AppLocalizations.of(tester.element(page));
+    await tester.tap(find.text(strings.sceneHome));
+    await tester.pumpAndSettle();
+    expect(mounted.store.settings.tier, 'B');
+
+    for (final (index, id) in ['forearms-A', 'h-short-side-plank'].indexed) {
+      final row = _key('flare-plan-item-$index-$id');
+      await _revealPlanContent(tester, row);
+      final before = tester
+          .state<ScrollableState>(_detailScroll())
+          .position
+          .pixels;
+      expect(before, greaterThan(0));
+
+      await openPlanExercise(tester, row, id);
+      await back(tester);
+
+      expect(find.byType(sdk.TrainingLibraryDetail), findsNothing);
+      final restored = tester.widget<FlarePlanDetailPage>(page);
+      expect(restored.phase?.source, 15);
+      expect(restored.selectedTier, 1);
+      expect(restored.selectedScene, 'B');
+      expect(restored.store.settings.tier, 'B');
+      expect(
+        tester.state<ScrollableState>(_detailScroll()).position.pixels,
+        closeTo(before, .5),
+      );
+      expect(row.hitTestable(), findsOneWidget);
+    }
+    helpers.assertNoFlutterError(tester);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('returning from warm-up restores the scrolled angle plan', (
+    tester,
+  ) async {
+    final mounted = await mountShell(tester);
+    await showPhase(tester, mounted.scene, 15);
+    await tester.tap(_key('home-plan-angle'));
+    await tester.pumpAndSettle();
+
+    final page = find.byType(FlarePlanDetailPage);
+    final strings = AppLocalizations.of(tester.element(page));
+    await tester.tap(_tier(strings.planTierIntermediate));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(strings.sceneGym));
+    await tester.pumpAndSettle();
+
+    final equipment = _key('flare-plan-equipment');
+    await _revealPlanContent(tester, equipment);
+    List<String?> equipmentLabels() => tester
+        .widget<Wrap>(equipment)
+        .children
+        .whereType<Text>()
+        .map((label) => label.data)
+        .toList();
+    final labels = equipmentLabels();
+    final before = tester
+        .state<ScrollableState>(_detailScroll())
+        .position
+        .pixels;
+    expect(labels, isNotEmpty);
+    expect(before, greaterThan(0));
+
+    await tester.tap(_key('flare-plan-warmup-link'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<FlarePlanDetailPage>(page).plans.single.kind,
+      FlarePlanKind.warmup,
+    );
+    final warmup = tester.state<ScrollableState>(_detailScroll()).position;
+    warmup.jumpTo(warmup.maxScrollExtent);
+    await tester.pumpAndSettle();
+    await back(tester);
+
+    final restored = tester.widget<FlarePlanDetailPage>(page);
+    expect(restored.phase?.source, 15);
+    expect(restored.selectedTier, 2);
+    expect(restored.selectedScene, 'C');
+    expect(restored.store.settings.tier, 'C');
+    expect(equipmentLabels(), labels);
+    expect(
+      tester.state<ScrollableState>(_detailScroll()).position.pixels,
+      closeTo(before, .5),
+    );
+    helpers.assertNoFlutterError(tester);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('plan tiers show scene doses and gate start', (tester) async {
     final semantics = tester.ensureSemantics();
     final membership = FlareMembership(_MembershipStore());
@@ -1460,14 +1605,13 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(replacement);
-      await tester.pumpAndSettle();
-      final drill = tester
-          .widget<DrillDetailPage>(find.byType(DrillDetailPage))
-          .drill;
-      expect(drill.id, 'triceps-A');
+      await openPlanExercise(tester, replacement, 'triceps-A');
       await back(tester);
       await _revealPlanContent(tester, replacement);
+      final beforeTraining = tester
+          .state<ScrollableState>(_detailScroll())
+          .position
+          .pixels;
 
       await tester.tap(_key('flare-plan-start'));
       final subscribe = _key('premium-preview-subscribe').hitTestable();
@@ -1507,6 +1651,17 @@ void main() {
       expect(substitute.restSeconds, 60);
       await tester.tap(_key('training-probe-close'));
       await tester.pumpAndSettle();
+      final restored = tester.widget<FlarePlanDetailPage>(
+        find.byType(FlarePlanDetailPage),
+      );
+      expect(restored.selectedTier, 2);
+      expect(restored.selectedScene, 'A');
+      expect(restored.store.settings.tier, 'A');
+      expect(
+        tester.state<ScrollableState>(_detailScroll()).position.pixels,
+        closeTo(beforeTraining, .5),
+      );
+      expect(replacement.hitTestable(), findsOneWidget);
       helpers.assertNoFlutterError(tester);
       await tester.pumpWidget(const SizedBox());
     } finally {
