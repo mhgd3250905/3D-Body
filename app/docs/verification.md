@@ -1,5 +1,15 @@
 # App 验证记录
 
+<a id="android-action-picker-search-2132"></a>
+
+## Android 添加动作搜索框测试包 2132（2026-12-11）
+
+深浅色组件测试测量搜索外框高 48、圆角 14、左右边距 16、与分段同宽，标题栏、搜索框、分段、标签行之间各间隔 12。搜索图标尺寸 20、左内边距 16、距文字 10。清除图标尺寸 18、点击区 44×44、右内边距 8。核对了分段同款底色、1px 分割线描边、1.5px 主题橙聚焦描边、16sp 常规输入字和次要色提示。
+
+Flutter 3.44.6 下 `flutter analyze --no-pub` 通过。`flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1 test/ui/flare_action_picker_flow_test.dart test/ui/page_bottom_actions_test.dart test/data/flare_action_picker_scope_test.dart` 的 19 项测试通过。
+
+17:47（北京时间）完成 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.24 --build-number=2132 --dart-define-from-file=<本机正式配置>`。Manifest 回读和 APK v2 验签通过，正式上传证书与 2131 一致。ZIP 和 4 个 ARM64 原生库通过 16 KiB 对齐，原 r2-v44 回退目录和训练计划资产回读与构建源码一致。未进行真机走查。[包体与哈希](version-ledger.md#android-action-picker-search-2132)
+
 <a id="android-action-picker-2131"></a>
 
 ## Android 定制添加动作测试包 2131（2026-12-11）

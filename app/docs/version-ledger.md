@@ -1,5 +1,13 @@
 # Flare 版本管理台账
 
+<a id="android-action-picker-search-2132"></a>
+
+## Android 添加动作搜索框测试包 2132（2026-12-11）
+
+**1.0.24（2132）**，包名 `dev.mhgd.flare`，正式签名 `arm64-v8a`，stable 渠道，内置 r2-v44。构建提交 `bbc46dfc388f548f57c11e32f9db3b31a497782b`，分支 `codex/flare-action-picker`。本次调整添加动作页搜索框的尺寸、内边距和聚焦状态。
+
+APK 位于 `E:/AII-3D/flare-releases/action-picker-search-2132-20261211/Flare-1.0.24-vc2132-stable-release-arm64.apk`，95,652,838 字节，SHA-256 为 `e89274a61cb3326827e1359132b4f71046e9558d1187ad6519c71e5b30f0ad00`。仅交付正式签名 APK，未提交 Google Play。[验证记录](verification.md#android-action-picker-search-2132)
+
 <a id="android-action-picker-2131"></a>
 
 ## Android 定制添加动作测试包 2131（2026-12-11）
