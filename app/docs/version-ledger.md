@@ -1,5 +1,15 @@
 # Flare 版本管理台账
 
+<a id="android-action-picker-2131"></a>
+
+## Android 定制添加动作测试包 2131（2026-12-11）
+
+**1.0.23（2131）**，包名 `dev.mhgd.flare`，正式签名 `arm64-v8a`。构建源码 `dfba5d22e0a4101a069ec0c068058ebeccd8577b`，分支 `codex/flare-action-picker` 从 `e4b9f42b7117149c95b930e52e3fd8dacc639a85` 拉出，合入 `b6da72775059a3b5218de84c6ba4ab5a699a0f03`。SDK 锁定 `3a4318a9ed6a03e98374a3b39554646814989e48`。
+
+添加动作仅列出 8 个角度计划和 17 个 v4 肌群计划使用的动作。SDK 载入官方 stable r2-v46 后，角度 55 项、肌群 159 项，去重共 174 项。首次离线且没有新版缓存时，使用原有 r2-v44 随包目录，共可见 149 项。其余 25 项由 SDK 原有的目录更新流程提供。
+
+APK 位于 `E:/AII-3D/flare-releases/action-picker-2131-20261211/Flare-1.0.23-vc2131-stable-release-arm64.apk`，95,652,758 字节，SHA-256 为 `8054b2dcd59b6ec47f34f1d0d130bbce3c055fe5eb64dc825bcddbe26b530a50`。仅交付 APK，跳过真机走查和截图，未提交 Google Play。[验证记录](verification.md#android-action-picker-2131)
+
 <a id="android-plan-detail-state-2130"></a>
 
 ## Android 计划详情返回状态测试包 2130（2026-12-11）

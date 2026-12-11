@@ -1,5 +1,15 @@
 # App 验证记录
 
+<a id="android-action-picker-2131"></a>
+
+## Android 定制添加动作测试包 2131（2026-12-11）
+
+Flutter 3.44.6 下 `flutter pub get --offline --enforce-lockfile` 与 `flutter analyze --no-pub` 通过。执行 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1`，覆盖选择器范围、目录更新、计划快照、v4 训练解析、动作加入与返回、保存重读、深浅色布局和公共库等 14 个测试文件，98 项全部通过。测试用的 `FLARE_V4_BETA_CATALOG` 指向本机 r2-v46 归档，目录 SHA-256 `0ad8e2bf9147cdd1acb0fb97ddfcc511124e038d835427a4deb7f159fc0606a3` 与在线 stable 指针一致。[Pose-Hub stable 指针](https://media.uuugk.win/pack/channels/stable.json)
+
+自动化验证了未获得新版目录时只显示 149 项、SDK 更新后显示 174 项、切换角度和肌群保留选择，以及详情弹层回到原滚动位置。已保存的动作 ID 在暂缺目录时仍保留。34 组 v4 计划使用校验后的 r2-v46 目录通过训练运行时测试。
+
+16:53（北京时间）执行 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.23 --build-number=2131 --dart-define-from-file=<本机正式配置>` 完成构建。Manifest 回读及 APK v2 验签通过，签名与 2129、2130 一致。ZIP 与 4 个 ARM64 原生库通过 16 KiB 对齐。APK 内仍为原 r2-v44 目录，确认没有随包拼接资源目录 `assets/public_picker/`。按任务范围跳过真机走查和截图。[包体与哈希](version-ledger.md#android-action-picker-2131)
+
 <a id="android-plan-detail-state-2130"></a>
 
 ## Android 计划详情返回状态测试包 2130（2026-12-11）
