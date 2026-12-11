@@ -1,5 +1,15 @@
 # App 验证记录
 
+<a id="android-membership-offline-2133"></a>
+
+## Android 会员离线恢复测试包 2133（2026-12-11）
+
+旧版 Flare 的会员期限只保存在内存中，刷新先删除 RevenueCat 原生缓存，失败后清空当前会员状态。2133 在核对同一 SDK 身份后优先恢复 `flare.membership.entitlement.v1`，首次升级读取旧 SDK 仍在的缓存。新版保存最近一次已验证的到期时间或明确失效决定。超时和网络错误保留本机期限，到期后按时降级。旧版已经清掉且没有重新联网写回的快照需要在线恢复一次。[RevenueCat 缓存策略](https://www.revenuecat.com/docs/test-and-launch/debugging/caching)
+
+Flutter 3.44.6 的 `flutter analyze --no-pub` 和 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1` 通过，覆盖 `flare_membership_entitlement_test.dart`、`flare_revenuecat_entitlement_test.dart`、`flare_membership_offers_test.dart`、`flare_invite_gateway_test.dart`、`membership_gateway_test.dart`、`flare_membership_flow_test.dart` 和 `flare_plans_flow_test.dart` 共 40 项。验证了原期限迁移、SharedPreferences 重读、断网重启、断网到期、超时、服务器撤销、防止旧缓存恢复已撤销权益、付费到期时间校正，以及不同身份不串权益。
+
+22:56（北京时间）完成 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.25 --build-number=2133 --dart-define-from-file=<本机正式配置>`。首轮 Gradle 因 Metaspace 上限中断，同一提交调高上限后构建成功。APK Manifest、原正式证书、v2 签名和 16 KiB 对齐通过，包内回读确认存在 Android 会员桥接及持久化键。按任务范围跳过真机覆盖安装走查和截图。[包体与哈希](version-ledger.md#android-membership-offline-2133)
+
 <a id="android-action-picker-search-2132"></a>
 
 ## Android 添加动作搜索框测试包 2132（2026-12-11）

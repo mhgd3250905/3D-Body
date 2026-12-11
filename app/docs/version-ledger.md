@@ -1,5 +1,13 @@
 # Flare 版本管理台账
 
+<a id="android-membership-offline-2133"></a>
+
+## Android 会员离线恢复测试包 2133（2026-12-11）
+
+**1.0.25（2133）**，包名 `dev.mhgd.flare`，正式签名 `arm64-v8a`，stable 渠道，内置 r2-v44。分支 `codex/flare-action-picker`，构建提交 `96bc9dd4b204940c490865e7f5ffa6eaac93ae76`，接续 2132。
+
+APK 位于 `E:/AII-3D/flare-releases/membership-offline-2133-20261211/Flare-1.0.25-vc2133-stable-release-arm64.apk`，95,652,830 字节，SHA-256 为 `652572e3b2fc638e7fe4e36456ad960bd6d7abaee9208ded9fad39723e921de0`。仅交付 APK，未提交 Google Play。[验证记录](verification.md#android-membership-offline-2133)
+
 <a id="android-action-picker-search-2132"></a>
 
 ## Android 添加动作搜索框测试包 2132（2026-12-11）
