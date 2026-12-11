@@ -996,11 +996,17 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
           skipStrengthening: resume.skipStrengthening,
         );
       } else if (resume.routine case final routine?) {
+        final drills = routine.drills(catalog);
+        if (routine.sdkPlan == null &&
+            drills.length != routine.drillIds.length) {
+          _showTrainingLoadFailure();
+          return;
+        }
         original =
             routine.sdkPlan?.copyWith(id: routine.id) ??
             trainingPlanFromDrills(
               title: routine.name,
-              drills: routine.drills(catalog),
+              drills: drills,
               id: routine.id,
               sourceCatalog: shared.catalog,
             );
@@ -1520,7 +1526,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
               readOnly: locked,
               plan: plan,
               catalog: catalog,
-              initialTier: store.settings.tier,
+              soundEnabled: store.settings.sound,
               onBack: _back,
               onSaved: (updated) async {
                 if (!_hasPremium || !mounted) return false;
@@ -1684,6 +1690,8 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
     if (_routine case final viewed?) {
       final routine = store.routineById(viewed.id) ?? viewed;
       final drills = routine.drills(catalog);
+      final complete =
+          routine.sdkPlan != null || drills.length == routine.drillIds.length;
       final warmup = catalog.flareWarmupPlan;
       return (
         'routine:${routine.id}',
@@ -1703,14 +1711,28 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
           onStart: () async {
             if (routine.sdkPlan case final plan?) {
               await _startPlan(plan.copyWith(id: routine.id));
-            } else {
+            } else if (complete) {
               await _startDrills(routine.name, drills, id: routine.id);
+            } else {
+              _showTrainingLoadFailure();
             }
           },
-          onEdit: () => _editRoutine(_RoutineEdit(routineId: routine.id)),
+          onEdit: () {
+            if (complete) {
+              _editRoutine(_RoutineEdit(routineId: routine.id));
+            } else {
+              _showTrainingLoadFailure();
+            }
+          },
           onCopy: widget.membership == null
               ? null
-              : () => _copyRoutine(routine),
+              : () {
+                  if (complete) {
+                    _copyRoutine(routine);
+                  } else {
+                    _showTrainingLoadFailure();
+                  }
+                },
         ),
       );
     }

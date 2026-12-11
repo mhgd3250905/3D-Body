@@ -1,0 +1,294 @@
+import 'dart:io';
+
+import 'package:flare/control/learning_store.dart';
+import 'package:flare/data/catalog.dart';
+import 'package:flare/data/flare_action_picker_scope.dart';
+import 'package:flare/data/flare_picker_routine_drill.dart';
+import 'package:flare/data/flare_public_media.dart';
+import 'package:flare/data/flare_shared_library.dart';
+import 'package:flare/data/posehub_catalog_updates.dart';
+import 'package:flare/l10n/app_localizations.dart';
+import 'package:flare/trainer/training_plan_adapter.dart';
+import 'package:flare/ui/flare_action_picker_page.dart';
+import 'package:flare/ui/theme.dart';
+import 'package:flare/ui/flare_plan_detail_page.dart' show FlarePlanTag;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ugk_coach/ugk_coach.dart' as coach;
+import 'package:ugk_trainer_runtime/ugk_trainer.dart' as sdk;
+
+import 'flow_regressions_test.dart' show MemoryStateStorage, phoneSize, testApp;
+
+Finder _key(String key) => find.byKey(ValueKey(key));
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final oldStore = PoseHubCatalogUpdates.activeStore;
+  final oldShared = FlareShared.current;
+  final oldMedia = FlarePublicMedia.current;
+  final onlineFixture = Platform.environment['FLARE_V4_BETA_CATALOG'];
+  late Catalog catalog;
+  FlareShared? onlineShared;
+  sdk.TrainingMediaPolicy? onlineMedia;
+  late FlareShared shared;
+  late sdk.TrainingMediaPolicy media;
+  late Directory cache;
+
+  setUpAll(() async {
+    PoseHubCatalogUpdates.activeStore = null;
+    shared = await FlareShared.load();
+    catalog = withFlarePickerRoutineDrills(await Catalog.load(), shared);
+    final cacheParent = Directory('../output/public-library-flow-tests')
+      ..createSync(recursive: true);
+    cache = cacheParent.createTempSync('action-picker-');
+    media = await FlarePublicMedia.load(
+      activeCatalog: shared.pack,
+      rootDirectory: cache.path,
+    );
+    if (onlineFixture != null) {
+      final manifest = File(onlineFixture);
+      final semantics = File.fromUri(
+        manifest.absolute.uri.resolve('catalog/catalog.json'),
+      );
+      final pack = coach.PoseHubAppTestCatalog.fromBytes(
+        await manifest.readAsBytes(),
+        semanticCatalogBytes: await semantics.readAsBytes(),
+      );
+      expect(sdk.poseHubPackVersionOf(pack), 'r2-v46');
+      onlineShared = await FlareShared.load(activeCatalog: pack);
+      onlineMedia = await FlarePublicMedia.load(
+        activeCatalog: pack,
+        rootDirectory: cache.path,
+      );
+    }
+    FlareShared.current = shared;
+    FlarePublicMedia.current = media;
+  });
+
+  tearDownAll(() async {
+    PoseHubCatalogUpdates.activeStore = oldStore;
+    FlareShared.current = oldShared;
+    FlarePublicMedia.current = oldMedia;
+    media.repository.dispose();
+    onlineMedia?.repository.dispose();
+    await cache.delete(recursive: true);
+  });
+
+  testWidgets(
+    'filters only authored actions and keeps selections after switching',
+    (tester) async {
+      await phoneSize(tester);
+      List<String>? confirmed;
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  confirmed = await showDrillPicker(context, catalog: catalog);
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('共 55 个动作'), findsOneWidget);
+      expect(tester.getSize(_key('picker-search')).height, 44);
+      expect(tester.getSize(_key('picker-mode')).height, 44);
+      final scope = FlareActionPickerScope.fromCatalog(catalog);
+      final firstId = scope.angles.first.actionIds.first;
+      await tester.tap(_key('pick-$firstId'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('肌群'));
+      await tester.pumpAndSettle();
+      expect(find.text('共 134 个动作'), findsOneWidget);
+      expect(tester.widget<FlarePlanTag>(_key('picker-all')).selected, isTrue);
+      final firstMuscleKey = _key(scope.muscles.first.id);
+      final visibleMuscleIds = scope.muscles.first.actionIds.where(
+        (id) => shared.catalog[id] != null,
+      );
+      await tester.tap(firstMuscleKey);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FlarePlanTag>(firstMuscleKey).selected, isTrue);
+      expect(find.text('共 ${visibleMuscleIds.length} 个动作'), findsOneWidget);
+      final excludedName = shared.catalog['t-kneeling-scap-pushup']!.name.of(
+        'zh',
+      );
+      await tester.enterText(_key('picker-search'), excludedName);
+      await tester.pumpAndSettle();
+      expect(find.text('没有找到相关动作'), findsOneWidget);
+      await tester.tap(find.byTooltip('清空搜索'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('角度'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FlarePlanTag>(_key('picker-all')).selected, isTrue);
+      expect(find.text('共 55 个动作'), findsOneWidget);
+      final plus = _key('pick-$firstId');
+      expect(
+        find.descendant(of: plus, matching: find.byIcon(Icons.check_rounded)),
+        findsOneWidget,
+      );
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      await tester.tap(_key('picker-done'));
+      await tester.pumpAndSettle();
+      expect(confirmed, [firstId]);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'SDK footer adds an action without losing picker scroll position',
+    (tester) async {
+      await phoneSize(tester);
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDrillPicker(context, catalog: catalog),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final list = tester.widget<CustomScrollView>(_key('picker-scroll'));
+      list.controller!.jumpTo(310);
+      await tester.pumpAndSettle();
+      final offset = list.controller!.offset;
+      final detail = find
+          .byWidgetPredicate((widget) {
+            final key = widget.key;
+            return key is ValueKey<String> &&
+                key.value.startsWith('picker-detail-');
+          })
+          .hitTestable()
+          .first;
+      final id = (tester.widget(detail).key! as ValueKey<String>).value
+          .substring('picker-detail-'.length);
+      Future<void> openDetails() async {
+        await tester.tap(detail);
+        await tester.pumpAndSettle();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 2)),
+        );
+        await tester.pumpAndSettle();
+        final detailSheet = find.byType(sdk.TrainingLibraryDetail);
+        expect(detailSheet, findsOneWidget);
+        final route = ModalRoute.of(tester.element(detailSheet));
+        expect(route, isA<ModalBottomSheetRoute<bool>>());
+        expect(route!.settings.name, 'training_library_detail/$id');
+      }
+
+      await openDetails();
+      final footer = _key('library-detail-start');
+      await tester.ensureVisible(footer);
+      await tester.pumpAndSettle();
+      expect(find.text('加入计划'), findsOneWidget);
+      await tester.tap(footer);
+      await tester.pumpAndSettle();
+      expect(list.controller!.offset, closeTo(offset, .01));
+
+      await openDetails();
+      expect(tester.widget<FilledButton>(footer).onPressed, isNull);
+      expect(find.text('已加入'), findsOneWidget);
+      Navigator.of(tester.element(footer)).pop();
+      await tester.pumpAndSettle();
+      expect(list.controller!.offset, closeTo(offset, .01));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'picker follows the SDK when the verified online pack becomes active',
+    (tester) async {
+      await phoneSize(tester);
+      final active = ValueNotifier(media);
+      addTearDown(() => FlareShared.current = shared);
+      addTearDown(active.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: flareTheme(),
+          locale: const Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => ValueListenableBuilder(
+            valueListenable: active,
+            child: child,
+            builder: (_, value, child) =>
+                sdk.TrainingMediaPolicyScope(policy: value, child: child!),
+          ),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDrillPicker(context, catalog: catalog),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('肌群'));
+      await tester.pumpAndSettle();
+      expect(find.text('共 134 个动作'), findsOneWidget);
+      FlareShared.current = onlineShared;
+      active.value = onlineMedia!;
+      await tester.pumpAndSettle();
+      expect(find.text('共 159 个动作'), findsOneWidget);
+      final onlineAction = onlineShared!.catalog['h-boat-pose']!;
+      await tester.enterText(_key('picker-search'), onlineAction.name.of('zh'));
+      await tester.pumpAndSettle();
+      expect(_key('pick-h-boat-pose'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      FlareShared.current = shared;
+    },
+    skip: onlineFixture == null,
+  );
+
+  test(
+    'an online v4 pick survives reopening without that pack',
+    () async {
+      const id = 'h-boat-pose';
+      final storage = MemoryStateStorage();
+      final sdkCatalog = onlineShared!;
+      final onlineCatalog = withFlarePickerRoutineDrills(catalog, sdkCatalog);
+      final store = LearningStore(catalog: onlineCatalog, storage: storage);
+      await store.initialize();
+      final saved = (await store.createRoutine('测试', [id]))!;
+      expect(onlineCatalog.drillById(id), isNotNull);
+      expect(catalog.drillById(id), isNull);
+      final offline = LearningStore(catalog: catalog, storage: storage);
+      await offline.initialize();
+      expect(offline.routineById(saved.id)!.drillIds, [id]);
+      await offline.updateRoutine(saved.id, name: '仍保留');
+      final reopened = LearningStore(catalog: onlineCatalog, storage: storage);
+      await reopened.initialize();
+      final drills = reopened.routineById(saved.id)!.drills(onlineCatalog);
+      final plan = trainingPlanFromDrills(
+        title: '测试',
+        drills: drills,
+        sourceCatalog: sdkCatalog.catalog,
+      );
+      final published = sdkCatalog.catalog[id]!;
+      expect(plan.items.single.exerciseId, id);
+      expect(plan.items.single.sets, published.defaultDose.sets);
+      expect(plan.items.single.workSeconds, published.defaultDose.seconds);
+      expect(plan.items.single.perSide, published.unilateral);
+      store.dispose();
+      offline.dispose();
+      reopened.dispose();
+    },
+    skip: onlineFixture == null,
+  );
+}

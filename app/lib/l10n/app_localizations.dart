@@ -2659,6 +2659,30 @@ abstract class AppLocalizations {
   /// **'这一套练完了'**
   String get planAllDone;
 
+  /// No description provided for @pickerSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索动作'**
+  String get pickerSearchHint;
+
+  /// No description provided for @pickerResultsCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'共 {count} 个动作'**
+  String pickerResultsCount(int count);
+
+  /// No description provided for @pickerNoResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到相关动作'**
+  String get pickerNoResults;
+
+  /// No description provided for @pickerPrimaryMuscles.
+  ///
+  /// In zh, this message translates to:
+  /// **'主练：{muscles}'**
+  String pickerPrimaryMuscles(String muscles);
+
   /// No description provided for @pickerTitle.
   ///
   /// In zh, this message translates to:

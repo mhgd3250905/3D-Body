@@ -232,7 +232,7 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                             _gutter,
                             0,
                           ),
-                          child: _PlanTiers(
+                          child: FlarePlanSegments(
                             key: const ValueKey('flare-plan-tier'),
                             selected: plan.tier,
                             labels: [
@@ -853,26 +853,32 @@ class _PlanInfo extends StatelessWidget {
   }
 }
 
-class _PlanTiers extends StatelessWidget {
-  const _PlanTiers({
+class FlarePlanSegments extends StatelessWidget {
+  const FlarePlanSegments({
     super.key,
     required this.selected,
     required this.labels,
     required this.onChanged,
+    this.height = 40,
+    this.duration = _switchTime,
+    this.curve = Curves.easeOutCubic,
   });
   final int selected;
   final List<(int, String)> labels;
   final ValueChanged<int> onChanged;
+  final double height;
+  final Duration duration;
+  final Curve curve;
 
   @override
   Widget build(BuildContext context) {
     final p = FlareColors.palette;
     return SizedBox(
-      height: 40,
+      height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: p.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(height / 2),
           border: Border.all(color: p.hairline),
         ),
         child: Padding(
@@ -885,8 +891,8 @@ class _PlanTiers extends StatelessWidget {
                   AnimatedPositionedDirectional(
                     duration: FlareMotion.reduced(context)
                         ? Duration.zero
-                        : _switchTime,
-                    curve: Curves.easeOutCubic,
+                        : duration,
+                    curve: curve,
                     start:
                         width *
                         labels.indexWhere((tier) => tier.$1 == selected),
@@ -896,7 +902,7 @@ class _PlanTiers extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: p.text,
-                        borderRadius: BorderRadius.circular(17),
+                        borderRadius: BorderRadius.circular(height / 2 - 3),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x40000000),
@@ -967,7 +973,6 @@ class _PlanScenes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    final p = FlareColors.palette;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: FittedBox(
@@ -982,45 +987,65 @@ class _PlanScenes extends StatelessWidget {
               ('B', s.sceneHome),
               ('C', s.sceneGym),
             ])
-              FlarePressable(
-                scale: 1,
+              FlarePlanTag(
+                label: label,
                 selected: selected == value,
-                inMutuallyExclusiveGroup: true,
-                onTap: () {
-                  if (value != selected) {
-                    FlareHaptics.selection();
-                    onChanged(value);
-                  }
-                },
-                child: AnimatedContainer(
-                  duration: FlareMotion.reduced(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 180),
-                  height: 30,
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: value == selected
-                        ? p.accent.withValues(alpha: .1)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: value == selected
-                          ? p.accent.withValues(alpha: .45)
-                          : p.hairline,
-                    ),
-                  ),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: value == selected ? p.accentInk : p.secondary,
-                    ),
-                  ),
-                ),
+                onTap: () => onChanged(value),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class FlarePlanTag extends StatelessWidget {
+  const FlarePlanTag({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.height = 30,
+    this.horizontalPadding = 13,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final double height;
+  final double horizontalPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = FlareColors.palette;
+    return FlarePressable(
+      scale: 1,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      onTap: () {
+        if (selected) return;
+        FlareHaptics.selection();
+        onTap();
+      },
+      child: AnimatedContainer(
+        duration: FlareMotion.of(context, const Duration(milliseconds: 180)),
+        height: height,
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? p.accent.withValues(alpha: .1) : Colors.transparent,
+          borderRadius: BorderRadius.circular(height / 2),
+          border: Border.all(
+            color: selected ? p.accent.withValues(alpha: .45) : p.hairline,
+          ),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 12,
+            color: selected ? p.accentInk : p.secondary,
+          ),
         ),
       ),
     );

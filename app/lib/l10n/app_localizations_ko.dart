@@ -1377,6 +1377,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get planAllDone => '이 세트를 끝냈어요';
 
   @override
+  String get pickerSearchHint => '동작 검색';
+
+  @override
+  String pickerResultsCount(int count) {
+    return '총 $count개 동작';
+  }
+
+  @override
+  String get pickerNoResults => '일치하는 동작이 없습니다';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return '주로 쓰는 근육: $muscles';
+  }
+
+  @override
   String get pickerTitle => '동작 선택';
 
   @override

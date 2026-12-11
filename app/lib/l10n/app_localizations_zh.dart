@@ -1363,6 +1363,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planAllDone => '这一套练完了';
 
   @override
+  String get pickerSearchHint => '搜索动作';
+
+  @override
+  String pickerResultsCount(int count) {
+    return '共 $count 个动作';
+  }
+
+  @override
+  String get pickerNoResults => '没有找到相关动作';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return '主练：$muscles';
+  }
+
+  @override
   String get pickerTitle => '选择动作';
 
   @override
@@ -3021,6 +3037,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get planAllDone => '這一套練完了';
+
+  @override
+  String get pickerSearchHint => '搜尋動作';
+
+  @override
+  String pickerResultsCount(int count) {
+    return '共 $count 個動作';
+  }
+
+  @override
+  String get pickerNoResults => '沒有找到相關動作';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return '主練：$muscles';
+  }
 
   @override
   String get pickerTitle => '選擇動作';

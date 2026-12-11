@@ -1412,6 +1412,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get planAllDone => 'सेट पूरा हुआ';
 
   @override
+  String get pickerSearchHint => 'अभ्यास खोजें';
+
+  @override
+  String pickerResultsCount(int count) {
+    return 'कुल $count अभ्यास';
+  }
+
+  @override
+  String get pickerNoResults => 'कोई मिलता-जुलता अभ्यास नहीं मिला';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return 'मुख्य मांसपेशियाँ: $muscles';
+  }
+
+  @override
   String get pickerTitle => 'अभ्यास चुनें';
 
   @override

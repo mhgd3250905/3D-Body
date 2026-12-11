@@ -41,13 +41,57 @@ class FlareShared {
     coach.CoachActionScopeManifest scope,
     String languageTag, {
     trainer.TrainingLibraryActionText? Function(String)? displayText,
-  }) => trainer.TrainingLibraryConfig(
-    scopeManifest: scope,
-    brand: 'Flare',
-    // SF-style defaults: strength first; no start button in details.
-    categoryOrder: const ['力量', '拉伸放松'],
-    strings: trainer.TrainingLibraryStrings.forLanguage(languageTag),
-    displayText: displayText,
+    String? detailActionLabel,
+  }) {
+    final strings = trainer.TrainingLibraryStrings.forLanguage(languageTag);
+    return trainer.TrainingLibraryConfig(
+      scopeManifest: scope,
+      brand: 'Flare',
+      categoryOrder: const ['力量', '拉伸放松'],
+      strings: detailActionLabel == null
+          ? strings
+          : _detailActionStrings(strings, detailActionLabel),
+      showStartAction: detailActionLabel != null,
+      displayText: displayText,
+    );
+  }
+
+  // The SDK's full-width detail action is labelled via the start string.
+  static trainer.TrainingLibraryStrings _detailActionStrings(
+    trainer.TrainingLibraryStrings strings,
+    String label,
+  ) => trainer.TrainingLibraryStrings(
+    title: strings.title,
+    searchHint: strings.searchHint,
+    all: strings.all,
+    allActions: strings.allActions,
+    equipment: strings.equipment,
+    bodyPart: strings.bodyPart,
+    category: strings.category,
+    clear: strings.clear,
+    emptyTitle: strings.emptyTitle,
+    emptyBody: strings.emptyBody,
+    clearFilters: strings.clearFilters,
+    play: strings.play,
+    pause: strings.pause,
+    start: label,
+    unavailable: strings.unavailable,
+    muscles: strings.muscles,
+    cues: strings.cues,
+    cautions: strings.cautions,
+    cautionSuffix: strings.cautionSuffix,
+    filter: strings.filter,
+    reset: strings.reset,
+    viewResults: strings.viewResults,
+    activeFilters: strings.activeFilters,
+    level: strings.level,
+    side: strings.side,
+    bilateral: strings.bilateral,
+    unilateral: strings.unilateral,
+    levelBeginner: strings.levelBeginner,
+    levelBasic: strings.levelBasic,
+    levelAdvanced: strings.levelAdvanced,
+    muscleGroup: strings.muscleGroup,
   );
 
   /// Set at startup (main.dart); tests may install their own.
@@ -66,6 +110,7 @@ class FlareShared {
     BuildContext context, {
     String? planActionId,
     bool fromAuthoredPlan = false,
+    String? detailActionLabel,
   }) {
     final locale = Localizations.localeOf(context);
     // Authored routines can inspect their extra actions outside the general
@@ -86,6 +131,7 @@ class FlareShared {
       detailScope,
       locale.toLanguageTag(),
       displayText: locale.languageCode == 'en' ? _englishActionText : null,
+      detailActionLabel: detailActionLabel,
     );
   }
 
@@ -270,12 +316,16 @@ class FlareShared {
   }
 
   /// SDK action details with the host's localized presentation.
+  /// A labelled action closes the detail sheet before calling [onDetailAction].
   static Future<void> openDetail(
     BuildContext context,
     String id, {
     bool soundEnabled = true,
     bool autoPlay = false,
     bool fromAuthoredPlan = false,
+    String? detailActionLabel,
+    bool detailActionEnabled = true,
+    VoidCallback? onDetailAction,
   }) async {
     final shared = current;
     final policy = FlarePublicMedia.of(context);
@@ -286,6 +336,7 @@ class FlareShared {
       context,
       planActionId: id,
       fromAuthoredPlan: autoPlay || fromAuthoredPlan,
+      detailActionLabel: detailActionLabel,
     );
     if (autoPlay) {
       final action = config
@@ -310,6 +361,20 @@ class FlareShared {
             theme: detailTheme,
           ),
         ),
+      );
+      return;
+    }
+    if (detailActionLabel != null) {
+      await trainer.TrainingLibraryDetails.open(
+        context,
+        actionId: id,
+        config: config,
+        mediaPolicy: policy,
+        theme: detailTheme,
+        canStart: (_) => detailActionEnabled && onDetailAction != null,
+        onStart: (_) async {
+          if (detailActionEnabled) onDetailAction?.call();
+        },
       );
       return;
     }

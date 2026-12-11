@@ -188,7 +188,7 @@ void main() {
             expect(sheet, findsOneWidget);
             expect(
               tester.widget<sdk.TrainingLibraryDetail>(sheet).action.id,
-              'forearms-A',
+              'triceps-A',
             );
             expect(find.byType(DrillDetailPage), findsNothing);
             expect(tester.takeException(), isNull, reason: 'exercise detail');

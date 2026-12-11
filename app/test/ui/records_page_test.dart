@@ -108,12 +108,13 @@ void main() {
     expect(find.byKey(const ValueKey('records-celebrate')), findsNothing);
   });
 
-  testWidgets('picker: added is a dimmed 已加入 tag, a new pick is numbered', (
+  testWidgets('picker: existing action is locked and new choice can toggle', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final catalog = loadCatalogFixture(includeFlarePlans: true);
     final store = LearningStore(catalog: catalog, storage: _Memory());
     await store.initialize();
     addTearDown(store.dispose);
@@ -137,24 +138,51 @@ void main() {
     await tester.enterText(search, catalog.drillById('obliques-A')!.name);
     await tester.pumpAndSettle();
     final added = find.byKey(const ValueKey('pick-obliques-A'));
+    final done = find.byKey(const ValueKey('picker-done'));
+    final status = tester.widget<Semantics>(
+      find.descendant(
+        of: added,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.label == '已加入',
+        ),
+      ),
+    );
+    expect(status.properties.enabled, isFalse);
+    expect(status.properties.selected, isTrue);
     expect(
-      find.descendant(of: added, matching: find.text('已加入')),
+      find.descendant(of: added, matching: find.byIcon(Icons.check_rounded)),
       findsOneWidget,
     );
-    // Tapping an already-added drill does nothing.
-    await tester.tap(added, warnIfMissed: false);
+    await tester.tap(added);
     await tester.pumpAndSettle();
-    expect(find.text('已选 0 个'), findsOneWidget);
-    final other = catalog.drills.firstWhere(
-      (x) => x.tier == 'A' && x.id != 'obliques-A',
+    expect(
+      find.descendant(of: done, matching: find.text('添加动作')),
+      findsOneWidget,
     );
-    await tester.enterText(search, other.name);
+
+    await tester.enterText(search, catalog.drillById('forearms-A')!.name);
     await tester.pumpAndSettle();
-    final tile = find.byKey(ValueKey('pick-${other.id}'));
+    final tile = find.byKey(const ValueKey('pick-forearms-A'));
+    expect(
+      find.descendant(of: tile, matching: find.byIcon(Icons.add_rounded)),
+      findsOneWidget,
+    );
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: tile, matching: find.text('1')), findsOneWidget);
-    expect(find.descendant(of: tile, matching: find.text('已加入')), findsNothing);
-    expect(find.text('已选 1 个'), findsOneWidget);
+    expect(
+      find.descendant(of: tile, matching: find.byIcon(Icons.check_rounded)),
+      findsOneWidget,
+    );
+    expect(find.text('添加 1 个动作'), findsOneWidget);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: tile, matching: find.byIcon(Icons.add_rounded)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: done, matching: find.text('添加动作')),
+      findsOneWidget,
+    );
   });
 }

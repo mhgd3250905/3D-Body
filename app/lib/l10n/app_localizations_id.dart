@@ -1421,6 +1421,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get planAllDone => 'Set selesai';
 
   @override
+  String get pickerSearchHint => 'Cari latihan';
+
+  @override
+  String pickerResultsCount(int count) {
+    return 'Total $count latihan';
+  }
+
+  @override
+  String get pickerNoResults => 'Tidak ada latihan yang cocok';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return 'Otot utama: $muscles';
+  }
+
+  @override
   String get pickerTitle => 'Pilih latihan';
 
   @override

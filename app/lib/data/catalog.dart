@@ -34,6 +34,7 @@ class Catalog {
     required List<CourseStage> stages,
     required List<FlarePlan> flarePlans,
     required Map<String, FlarePlan> legacyMusclePlans,
+    Map<String, Drill> routineDrills = const {},
     required List<PhaseKey> phaseKeys,
     required Map<String, String> tiers,
     required this.note,
@@ -51,6 +52,7 @@ class Catalog {
        stages = List.unmodifiable(stages),
        _flarePlans = List.unmodifiable(flarePlans),
        _legacyMusclePlans = Map.unmodifiable(legacyMusclePlans),
+       _routineDrills = Map.unmodifiable(routineDrills),
        _snapshotPlans = snapshotPlans == null
            ? null
            : List.unmodifiable(snapshotPlans),
@@ -59,6 +61,7 @@ class Catalog {
        _groups = {for (final value in groups) value.groupId: value},
        _phases = {for (final value in phases) value.source: value},
        _drills = {
+         ...routineDrills,
          for (final value in drills) value.id: value,
          flareV5DrillId: straightLegFlare ?? flareV5Drill,
        },
@@ -80,6 +83,7 @@ class Catalog {
   final List<CourseStage> stages;
   final List<FlarePlan> _flarePlans;
   final Map<String, FlarePlan> _legacyMusclePlans;
+  final Map<String, Drill> _routineDrills;
   final List<FlarePlan>? _snapshotPlans;
   final PoseHubPlanSnapshot? planSnapshot;
   final List<PhaseKey> phaseKeys;
@@ -111,6 +115,27 @@ class Catalog {
       id: value.id,
       side: value.side,
       why: value.why == null ? null : t(value.why!),
+    );
+    Drill translateDrill(Drill v) => Drill(
+      id: v.id,
+      groupId: v.groupId,
+      tier: v.tier,
+      tierLabel: t(v.tierLabel),
+      name: t(v.name),
+      nameEn: v.nameEn,
+      equipment: t(v.equipment),
+      prescription: t(v.prescription),
+      cues: v.cues.map(t).toList(),
+      mistake: t(v.mistake),
+      why: t(v.why),
+      difficulty: v.difficulty,
+      imageAsset: v.imageAsset,
+      thumbnailAsset: v.thumbnailAsset,
+      dose: v.dose.copyWith(blockLabels: v.dose.blockLabels.map(t).toList()),
+      safety: v.safety == null ? null : t(v.safety!),
+      illustrationNote: v.illustrationNote == null
+          ? null
+          : t(v.illustrationNote!),
     );
     final result = Catalog._(
       sections: sections
@@ -148,33 +173,10 @@ class Catalog {
             ),
           )
           .toList(),
-      drills: drills
-          .map(
-            (v) => Drill(
-              id: v.id,
-              groupId: v.groupId,
-              tier: v.tier,
-              tierLabel: t(v.tierLabel),
-              name: t(v.name),
-              nameEn: v.nameEn,
-              equipment: t(v.equipment),
-              prescription: t(v.prescription),
-              cues: v.cues.map(t).toList(),
-              mistake: t(v.mistake),
-              why: t(v.why),
-              difficulty: v.difficulty,
-              imageAsset: v.imageAsset,
-              thumbnailAsset: v.thumbnailAsset,
-              dose: v.dose.copyWith(
-                blockLabels: v.dose.blockLabels.map(t).toList(),
-              ),
-              safety: v.safety == null ? null : t(v.safety!),
-              illustrationNote: v.illustrationNote == null
-                  ? null
-                  : t(v.illustrationNote!),
-            ),
-          )
-          .toList(),
+      drills: drills.map(translateDrill).toList(),
+      routineDrills: _routineDrills.map(
+        (id, drill) => MapEntry(id, translateDrill(drill)),
+      ),
       stages: stages
           .map(
             (v) => CourseStage(
@@ -253,24 +255,53 @@ class Catalog {
 
   Catalog withPlanSnapshot(PoseHubPlanSnapshot? snapshot) {
     if (snapshot?.id == planSnapshot?.id) return this;
-    return Catalog._(
-      sections: sections,
-      groups: groups,
-      phases: phases,
-      drills: drills,
-      stages: stages,
-      flarePlans: _flarePlans,
-      legacyMusclePlans: _legacyMusclePlans,
-      phaseKeys: phaseKeys,
-      tiers: tiers,
-      note: note,
-      drillNote: drillNote,
-      curriculumNote: curriculumNote,
-      period: period,
-      straightLegFlare: straightLegFlare,
-      planSnapshot: snapshot,
+    return _withTrainingContent(
+      routineDrills: _routineDrills,
+      snapshot: snapshot,
       snapshotPlans: snapshot == null ? null : readSupplementalPlans(snapshot),
     );
+  }
+
+  /// Resolve authored-picker action IDs for saved routines without adding
+  /// them to the bundled drills, muscle views, or course assignments.
+  Catalog withRoutineDrills(Iterable<Drill> definitions) {
+    final overlay = {
+      for (final definition in definitions) definition.id: definition,
+    };
+    if (_routineDrills.isEmpty && overlay.isEmpty) return this;
+    return _withTrainingContent(
+      routineDrills: overlay,
+      snapshot: planSnapshot,
+      snapshotPlans: _snapshotPlans,
+    );
+  }
+
+  Catalog _withTrainingContent({
+    required Map<String, Drill> routineDrills,
+    required PoseHubPlanSnapshot? snapshot,
+    required List<FlarePlan>? snapshotPlans,
+  }) {
+    return Catalog._(
+        sections: sections,
+        groups: groups,
+        phases: phases,
+        drills: drills,
+        stages: stages,
+        flarePlans: _flarePlans,
+        legacyMusclePlans: _legacyMusclePlans,
+        routineDrills: routineDrills,
+        phaseKeys: phaseKeys,
+        tiers: tiers,
+        note: note,
+        drillNote: drillNote,
+        curriculumNote: curriculumNote,
+        period: period,
+        straightLegFlare: straightLegFlare,
+        planSnapshot: snapshot,
+        snapshotPlans: snapshotPlans,
+      )
+      .._translations = _translations
+      .._original = _original;
   }
 
   static List<FlarePlan> readSupplementalPlans(PoseHubPlanSnapshot snapshot) {

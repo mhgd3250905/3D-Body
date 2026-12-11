@@ -13,6 +13,7 @@ import 'control/learning_store.dart';
 import 'control/flare_membership.dart';
 import 'data/catalog.dart';
 import 'data/content_translations.dart';
+import 'data/flare_picker_routine_drill.dart';
 import 'data/flare_public_catalog.dart';
 import 'data/flare_public_media.dart';
 import 'data/flare_shared_library.dart';
@@ -131,10 +132,11 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
     ]);
     final activeCatalog = values[2] as coach.PoseHubAppTestCatalog;
     final original = values[0] as Catalog;
-    final catalog = original.withPlanSnapshot(
-      await _activePlansFor(activeCatalog),
-    );
     final shared = await FlareShared.load(activeCatalog: activeCatalog);
+    final catalog = withFlarePickerRoutineDrills(
+      original.withPlanSnapshot(await _activePlansFor(activeCatalog)),
+      shared,
+    );
     sdk.TrainingMediaPolicy? policy;
     try {
       policy = await _publicMediaFor(activeCatalog);
@@ -216,7 +218,7 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
   }
 
   Future<void> _applyCatalogUpdate(coach.PoseHubAppTestCatalog pack) async {
-    final (initialCatalog, _) = await _loading;
+    final (initialCatalog, store) = await _loading;
     if (!mounted) return;
     final shared = await FlareShared.load(activeCatalog: pack);
     final policy = await _publicMediaFor(pack);
@@ -224,9 +226,13 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
     try {
       final snapshot = await _activePlansFor(pack);
       if (!mounted) return;
-      final catalog = initialCatalog.withPlanSnapshot(snapshot);
+      final catalog = withFlarePickerRoutineDrills(
+        (_publishedCatalog ?? initialCatalog).withPlanSnapshot(snapshot),
+        shared,
+      );
       setState(() {
         _localizedCatalogs.clear();
+        store.updateCatalog(catalog);
         _publishCatalog(shared, policy, catalog);
       });
       published = true;
@@ -244,7 +250,9 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
     if (!mounted || catalog.planSnapshot?.id == snapshot?.id) return;
     setState(() {
       _localizedCatalogs.clear();
-      _publishedCatalog = catalog.withPlanSnapshot(snapshot);
+      final updated = catalog.withPlanSnapshot(snapshot);
+      _store?.updateCatalog(updated);
+      _publishedCatalog = updated;
     });
   }
 
@@ -344,12 +352,12 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
       builder: (context, snapshot) {
         final data = snapshot.data;
         final s = context.strings;
-        final language = languageForLocale(Localizations.localeOf(context));
+        final locale = Localizations.localeOf(context);
+        final language = languageForLocale(locale);
         final localized = data == null
             ? null
-            : _localizedCatalogs.putIfAbsent(
-                language,
-                () => (_publishedCatalog ?? data.$1).localized({
+            : _localizedCatalogs.putIfAbsent(language, () {
+                final catalog = (_publishedCatalog ?? data.$1).localized({
                   ..._content!.forLanguage(language),
                   '自行回顾 09–11：后撑、移重与侧撑是否连贯': s.reviewFirstPhases,
                   '自行回顾整圈：换手、开腿与节奏是否连贯': s.reviewFullLoop,
@@ -357,8 +365,16 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
                   '腕伸': s.wristExtension,
                   flareV5Name: s.flareStraightLegs,
                   flareV5Prescription: s.libraryDose(1, s.countLabel(1)),
-                }, shortLabels: _content!.shortLabelsFor(language)),
-              );
+                }, shortLabels: _content!.shortLabelsFor(language));
+                final shared = _publishedShared;
+                return shared == null
+                    ? catalog
+                    : withFlarePickerRoutineDrills(
+                        catalog,
+                        shared,
+                        locale: locale,
+                      );
+              });
         // Keep one splash State while data loads and the actual, full-sized
         // WebView draws beneath it. Revealing it never recreates the scene.
         final home = Stack(

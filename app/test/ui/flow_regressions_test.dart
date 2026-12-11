@@ -265,6 +265,7 @@ void main() {
   testWidgets(
     'plans: create a custom set, train, return, edit and delete with undo',
     (tester) async {
+      final catalog = loadCatalogFixture(includeFlarePlans: true);
       await phoneSize(tester);
       final semantics = tester.ensureSemantics();
       try {

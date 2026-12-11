@@ -1432,6 +1432,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get planAllDone => 'Séance terminée';
 
   @override
+  String get pickerSearchHint => 'Rechercher des exercices';
+
+  @override
+  String pickerResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercices au total',
+      one: '1 exercice au total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerNoResults => 'Aucun exercice correspondant';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return 'Muscles principaux : $muscles';
+  }
+
+  @override
   String get pickerTitle => 'Choisir des exercices';
 
   @override
