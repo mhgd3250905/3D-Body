@@ -67,3 +67,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Same native SDK as purchases_flutter 10.4.1 (hybrid-common 18.19.0).
+    implementation("com.revenuecat.purchases:purchases:10.12.0")
+}
