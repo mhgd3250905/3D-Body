@@ -155,6 +155,55 @@ void main() {
     );
   }
 
+  // Local build 2133 persisted the same v1 record for an imported promotion
+  // and a confirmed invite. Never infer a grant just from the old RC flag.
+  for (final revoked in [false, true]) {
+    test(
+      '2133 v1 needs confirmed regular access (revoked: $revoked)',
+      () async {
+        final storage = _MemoryStorage();
+        final end = revoked ? null : inviteEnd.toIso8601String();
+        storage.values['flare.membership.entitlement.v1'] = jsonEncode({
+          'appUserId': _account,
+          'expiresAt': end,
+          'promotional': true,
+          'inviteExpiresAt': end,
+        });
+        final promotion = MembershipSnapshot(
+          _account,
+          inviteEnd,
+          promotional: true,
+        );
+        final store = _Store()
+          ..legacy = promotion
+          ..remote = () async => promotion;
+        final invites = _Invites()
+          ..reply = (result: InviteResult.inactive, expiresAt: null);
+        final membership = FlareMembership(
+          store,
+          entitlementStorage: storage,
+          now: () => start,
+          invites: invites,
+        );
+        addTearDown(membership.dispose);
+        await membership.loadCached();
+        expect(membership.isPremium, !revoked);
+        expect(await membership.refresh(), isFalse);
+        invites.reply = (result: InviteResult.alreadyMember, expiresAt: null);
+        expect(await membership.refresh(), isTrue);
+        expect(membership.inviteExpiresAt, isNull);
+        final reopened = FlareMembership(
+          _Store(),
+          entitlementStorage: storage,
+          now: () => start,
+        );
+        addTearDown(reopened.dispose);
+        expect(await reopened.refresh(), isTrue);
+        expect(reopened.inviteExpiresAt, isNull);
+      },
+    );
+  }
+
   testWidgets('a late SDK cache cannot undo a newer inactive decision', (
     tester,
   ) async {

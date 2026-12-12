@@ -4,7 +4,15 @@
 
 此次审查以 `origin/master` 的 `c2b162684ff1392b0492563f0e1fff5ed8814ea0` 为基线。[源码](../pubspec.yaml)声明 `1.0.15+64`，四个共享 SDK 包均为 `1.0.3`，[锁文件](../pubspec.lock)固定 `3a4318a9ed6a03e98374a3b39554646814989e48`，内置 [r2-v44](asset-sources.md)。安装包可在构建时单独指定版本。
 
-主线最近记录的 Android 送审包是 [2128](#android-invite-voice-2128)，12 月 7 日提交时为审核中。iOS 最近记录见 [1.0.18（57）](#r2-v40-正式版送审2026-12-01)。本次只核对仓库和本机产物，两个商店的后续状态均待回读。
+主线最近记录的 Android 送审包是 [2128](#android-invite-voice-2128)，12 月 7 日提交时为审核中。iOS 最近记录见 [1.0.18（57）](#r2-v40-正式版送审2026-12-01)。本次核对了仓库、本机产物和 Android 真机，两个商店的后续状态均待回读。
+
+<a id="android-reliability-2134"></a>
+
+### 可靠性修复分支 Android 真机包 2134（2026-12-12）
+
+[PR #154](https://github.com/mhgd3250905/3D-Body/pull/154) 的运行代码与 `fb521d2` 一致。**1.0.26（2134）**，`dev.mhgd.flare`，arm64-v8a，stable，内置 r2-v44。基于主线 `c2b1626`，只包含本轮修复，不包括独立分支动作选择器和肌群计划改版。命令行指定包版本，未修改源码版本声明，未提交 Google Play。
+
+本地交付 `Flare-1.0.26-vc2134-stable-release-arm64.apk`，95,645,762 字节，SHA-256 `53a14bf8053c87a72e2b217101535b4502e4948714b8ccbd8307c6ec06192d8a`。与本机 2129 签名一致。小米 Android 17 已验证 2129 → 2134 覆盖安装、冷启动和播放速度保留。[验证范围和限制](verification.md#flare-reliability-20261212)。
 
 <a id="android-membership-offline-2133"></a>
 

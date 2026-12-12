@@ -4,7 +4,7 @@
 
 ## 训练记录、计划与会员可靠性复验（2026-12-12）
 
-基线 `c2b1626`。详见[逐项复现与复审报告](reliability-audit-2026-12-12.md)。此次为代码审查交付，未变更商店版本，未接触设备或真实交易。
+基线 `c2b1626`。详见[逐项复现与复审报告](reliability-audit-2026-12-12.md)。本轮先完成自动化和浏览器复验，再补 Android 签名包真机验证。未变更商店版本，未发起真实交易。
 
 在 Windows 的 `app/` 使用 Flutter 3.44.6、JDK 17 和原锁文件。默认 Flutter 3.47.8 无法满足锁文件，切回既有构建工具链后通过。跨盘构建时两个第三方插件关闭 Kotlin 增量缓存失败，仅本次构建进程关闭增量编译，未修改全局设置。
 
@@ -45,6 +45,41 @@ flutter build apk --debug --target-platform=android-arm64 --no-pub
 Android Debug 构建成功，`aapt dump badging` 确认 `dev.mhgd.flare`、`1.0.15+64`、可调试。构建目标为 arm64，包内另有其他 ABI 的依赖。174,706,796 字节，SHA-256 `cc4d4cd1a32afce6484be5e61fc959554eefd1ce0c646328673ad79009763ef1`。未注入生产计费配置，仅作编译验证，不能用于覆盖 2133。构建提示 `purchases_flutter` 的 Kotlin Gradle 插件未来兼容性风险。
 
 Chrome 393 × 852，独立存储中模拟两条 SDK 记录跨午夜结束，显示 2 次、2 分钟、1 天，最近记录两项同为 00:01。对测试页面的本地写入模拟 `QuotaExceededError`，移除一个动作后点保存，原盘仍保留两个动作，草稿一个。恢复写入重试并刷新，只保留一份单动作计划。删除和撤销恢复正常。浏览器日志提示该平台无持久媒体仓库，未据此推断原生视频缓存行为。截图随报告保存。
+
+合入前在以上 21 个文件加入 2 条 2133 存量缓存场景后，改用 `flutter test --no-pub --concurrency=1 -r expanded @tests` 串行执行，**232 项全部通过**（2 分 23 秒）。另跑会员时序和网关 25 项，通过且已计入 232 项。新增真机入口单独运行，未计入 232 项。静态分析复跑无问题。
+
+### 2134 签名包和覆盖安装
+
+Windows、本机 Flutter 3.44.6 和 JDK 17。使用与 2129 同源的上传签名和 stable 公开配置，在隔离工作区构建，版本参数为 `--build-name=1.0.26 --build-number=2134`。没有在仓库中存放签名材料。沿用 Debug 的注册文件时 Release 找不到测试插件，改由标准 `flutter build apk --release --target-platform=android-arm64` 流程重新生成。为工作区明确指定签名文件位置。曾在构建期间并行回归，Dart VM 报内存不足，AAPT2 资源检查也中断。随后分开执行，Gradle 限单 worker，完整签名构建退出码 0，未跳过资源检查。
+
+[2134 包体记录](version-ledger.md#android-reliability-2134)。通过 `apksigner verify`、`zipalign -c -P 16 4` 和 4 个 ELF 的加载段对齐检查。读取 DEX 确认会员缓存与刷新通道，核对 AOT 的正式公开配置。包内计划、动作、两份目录和口令清单与源码逐字节相同，随包 72 套角度和肌群计划，离线目录 r2-v44。
+
+小米 2602BRT18C、Android 17，初始未安装 `dev.mhgd.flare`。先安装 2129，看到 stable 动作库更新到 r2-v46、588 个动作，然后把速度设为 0.5×。以 `adb install -r` 安装 2134，首次安装时间保持 10:52:15，更新时间 11:11:53。停止进程并冷启动后进入 3D 首页，动画可播放，速度仍为 0.5×。已恢复 0.25×。打开计划和新建页可见免费账户的会员提示，未操作交易。此结果只覆盖本机两个同签名 APK，不代表 Play 下发版、真实会员或已有历史训练数据的迁移验收。
+
+### Android 隔离数据复验
+
+[真机回归入口](../integration_test/reliability_test.dart)运行在同一台 Android 17 上。本轮通过仅本机的 Gradle 初始化脚本，在 `androidComponents.finalizeDsl` 中将 Debug 包名设为 `dev.mhgd.flare.review154`，不改项目的默认包名。以下命令要求先配置这个隔离包名。若看到 `dev.mhgd.flare`，请勿在已有正式安装的设备运行。使用真机专属的 ADB transport ID，并先确认设备上不存在该测试包。
+
+```powershell
+flutter build apk --debug --target-platform=android-arm64 --target=integration_test/reliability_test.dart
+$apk = 'build/app/outputs/flutter-apk/app-debug.apk'
+if (!(aapt dump badging $apk | Select-String "^package: name='dev.mhgd.flare.review154' ")) { throw 'unexpected package' }
+adb -t $transport install -t $apk
+adb -t $transport shell am start -W -n dev.mhgd.flare.review154/dev.mhgd.flare.MainActivity
+```
+
+通过该进程的 `logcat` 读取到以下两项断言和最终通过标记。每项测试清理时只删除自己写入的测试键，重新加载后检查对应键已消失。
+
+```text
+Flare reliability: 5 items, 534 seconds, one edited routine
+Flare reliability: offline, expiry and revocation verified
+All tests passed!
+```
+
+1. 使用内置内收肌初级徒手计划和实际 SDK 推进训练时钟，重复保存同一个结果，跨原生偏好存储重读后保留 1 条完整训练、5 项、534 秒。同一时刻并发创建 2 份计划，重读后改名 1 份、删除另 1 份，再重读只剩改名的计划。
+2. 在实际 Android 偏好存储上，以测试身份、可控时间和模拟商店响应验证断网保留、到期关闭、续期后提前撤销、撤销后重读不复活。没有切换全机网络，没有使用真实购买、恢复或兑换。此处的重读是重新创建控制器并执行 `SharedPreferences.reload()`，进程重启证据仅适用于上节正式包的播放设置。
+
+结束后卸载了隔离包，回读正式包仍为 2134，未留下本次测试的 App 进程。对两个包名检查设备 crash 缓冲区，未见崩溃条目。
 
 <a id="android-invite-voice-2128"></a>
 
