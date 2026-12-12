@@ -28,6 +28,7 @@ uc.TrainingPlan trainingPlanFromDrills({
   required List<Drill> drills,
   String? id,
   uc.Catalog? sourceCatalog,
+  sdk.SessionBuilder? timing,
 }) {
   if (drills.isEmpty) throw ArgumentError.value(drills, 'drills', 'Empty plan');
   final items = <uc.PlanItem>[];
@@ -90,6 +91,13 @@ uc.TrainingPlan trainingPlanFromDrills({
       ),
     ],
   );
+  final builder =
+      timing ??
+      sdk.SessionBuilder(
+        rhythms: sourceCatalog == null
+            ? const {}
+            : sdk.rhythmsFromCatalog(sourceCatalog),
+      );
   final estimatePlan = plan.copyWith(
     blocks: [
       uc.PlanBlock(
@@ -98,7 +106,7 @@ uc.TrainingPlan trainingPlanFromDrills({
         type: uc.BlockType.main,
         items: [
           for (final (index, item) in items.indexed)
-            _withSegments(item, drills[index], const [
+            _playbackItem(item, drills[index], builder.rhythms, const [
               '手指朝前',
               '手指朝侧',
               '手指朝后',
@@ -108,14 +116,10 @@ uc.TrainingPlan trainingPlanFromDrills({
       ),
     ],
   );
-  final estimate = sdk.SessionBuilder(
-    rhythms: sourceCatalog == null
-        ? const {}
-        : sdk.rhythmsFromCatalog(sourceCatalog),
-  ).planSeconds(estimatePlan);
-  return plan.copyWith(
-    targetMinutes: ((estimate + 10) / 60).ceil().clamp(1, 1000000),
-  );
+  // Like SDK single practice, exclude the preview countdown. Repetitions,
+  // rests, side changes and transitions are all timed by the same builder.
+  final estimate = builder.planSeconds(estimatePlan);
+  return plan.copyWith(targetMinutes: (estimate / 60).ceil().clamp(1, 1000000));
 }
 
 // Keep 12 warm-up moves close to nine minutes at their authored doses.
@@ -129,6 +133,7 @@ uc.TrainingPlan trainingPlanFromFlarePlan({
   required Catalog catalog,
   required uc.Catalog sourceCatalog,
   Map<String, sdk.Rhythm> rhythms = const {},
+  sdk.SessionBuilder? timing,
   bool skipStrengthening = false,
   String language = 'zh',
   List<String> wristDirections = const ['手指朝前', '手指朝侧', '手指朝后', '手背撑地'],
@@ -243,21 +248,7 @@ uc.TrainingPlan trainingPlanFromFlarePlan({
             wristRockPositions:
                 dose.movement == FlarePlanMovement.threeWayWristRocks ? 3 : 4,
           );
-    items.add(
-      usesTimedHold && segmented.segments.isEmpty
-          ? item.copyWith(
-              segments: [
-                uc.PlanSegment(
-                  id: 'timed-dose',
-                  exerciseId: id,
-                  mode: item.mode,
-                  workSeconds: workSeconds,
-                  rhythm: const {'kind': 'hold'},
-                ),
-              ],
-            )
-          : segmented,
-    );
+    items.add(usesTimedHold ? _respectTimer(segmented) : segmented);
   }
 
   final strengtheningCount = skipStrengthening
@@ -300,7 +291,7 @@ uc.TrainingPlan trainingPlanFromFlarePlan({
         )
       : plan.kind == FlarePlanKind.warmup
       ? FlareWarmupSessionBuilder(rhythms: rhythms)
-      : sdk.SessionBuilder(rhythms: rhythms);
+      : timing ?? sdk.SessionBuilder(rhythms: rhythms);
   final estimate = builder.planSeconds(result);
   return result.copyWith(
     targetMinutes: (estimate / 60).ceil().clamp(1, 1000000),
@@ -731,14 +722,23 @@ class UnknownTrainingDrills implements Exception {
   final List<String> ids;
 }
 
-/// Card estimates include the same composite segments as the player, using
-/// SDK default rhythms. Missing-media plans stay readable but cannot start.
-double estimateTrainingPlanSeconds(uc.TrainingPlan plan, Catalog? catalog) {
-  final builder = sdk.SessionBuilder();
+/// Card estimates use the same composite segments as the player.
+/// Missing-media plans stay readable but cannot start.
+double estimateTrainingPlanSeconds(
+  uc.TrainingPlan plan,
+  Catalog? catalog, {
+  sdk.SessionBuilder? timing,
+}) {
+  final builder = timing ?? sdk.SessionBuilder();
   if (catalog == null) return builder.planSeconds(plan);
   try {
     return builder.planSeconds(
-      expandSegmentedTrainingPlan(plan, catalog, known: (_) => true),
+      expandSegmentedTrainingPlan(
+        plan,
+        catalog,
+        rhythms: builder.rhythms,
+        known: (_) => true,
+      ),
     );
   } on Object {
     return builder.planSeconds(plan);
@@ -751,6 +751,7 @@ double estimateTrainingPlanSeconds(uc.TrainingPlan plan, Catalog? catalog) {
 uc.TrainingPlan expandSegmentedTrainingPlan(
   uc.TrainingPlan plan,
   Catalog catalog, {
+  Map<String, sdk.Rhythm> rhythms = const {},
   List<String> wristDirections = const ['手指朝前', '手指朝侧', '手指朝后', '手背撑地'],
   bool Function(String id)? known,
 }) {
@@ -769,13 +770,48 @@ uc.TrainingPlan expandSegmentedTrainingPlan(
           restBetweenRoundsSeconds: block.restBetweenRoundsSeconds,
           items: [
             for (final item in block.items)
-              // Shared public actions keep their SDK-authored item unchanged.
-              if (catalog.drillById(item.exerciseId) case final Drill drill)
-                _withSegments(item, drill, wristDirections)
-              else
+              _playbackItem(
                 item,
+                catalog.drillById(item.exerciseId),
+                rhythms,
+                wristDirections,
+              ),
           ],
         ),
+    ],
+  );
+}
+
+// A timed prescription on an otherwise counted action must not be stretched
+// to fit its default repetitions. Apply only to the playback copy, leaving
+// saved SDK items and explicitly authored segments intact.
+uc.PlanItem _playbackItem(
+  uc.PlanItem item,
+  Drill? drill,
+  Map<String, sdk.Rhythm> rhythms,
+  List<String> wristDirections,
+) {
+  if (item.segments.isNotEmpty) return item;
+  final timed =
+      item.mode == uc.DoseMode.time &&
+      rhythms[item.exerciseId]?.counted == true;
+  final expanded = drill == null
+      ? item
+      : _withSegments(item, drill, wristDirections, forceTimedHold: timed);
+  return timed ? _respectTimer(expanded) : expanded;
+}
+
+uc.PlanItem _respectTimer(uc.PlanItem item) {
+  if (item.segments.isNotEmpty) return item;
+  return item.copyWith(
+    segments: [
+      uc.PlanSegment(
+        id: 'timed-dose',
+        exerciseId: item.exerciseId,
+        mode: item.mode,
+        workSeconds: item.workSeconds,
+        rhythm: const {'kind': 'hold'},
+      ),
     ],
   );
 }

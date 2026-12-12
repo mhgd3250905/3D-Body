@@ -37,7 +37,41 @@ class _DeadlineAudio extends _DelayedAudio implements DeadlineVoiceOutput {
   }
 }
 
+class _NativeOutput extends Fake implements JustAudioVoiceOutput {
+  final calls = <String>[];
+
+  @override
+  Future<void> begin() async => calls.add('ordinary');
+
+  @override
+  Future<void> beginGuidedPlayback() async => calls.add('guided');
+
+  @override
+  Future<void> end() async => calls.add('end');
+}
+
 void main() {
+  test(
+    'the training audio lease enters guided playback for iOS controls',
+    () async {
+      final output = _NativeOutput();
+      final pool = TrainerAudioPool(create: () => output);
+      final lease = pool.acquire();
+      await lease.begin();
+      await lease.end();
+      expect(output.calls, ['guided', 'end']);
+    },
+  );
+
+  test('opting out of native controls keeps ordinary audio', () async {
+    final output = _NativeOutput();
+    final pool = TrainerAudioPool(create: () => output);
+    final lease = pool.acquire(guidedPlayback: false);
+    await lease.begin();
+    await lease.end();
+    expect(output.calls, ['ordinary', 'end']);
+  });
+
   test(
     'a new ready page cleans up even when queued old end loses ownership',
     () async {

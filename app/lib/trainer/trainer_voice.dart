@@ -19,6 +19,7 @@ import 'plan_voice_duration_stub.dart'
 Future<VoiceSource> loadTrainerVoiceSource({
   String language = 'zh',
   bool leftFirst = true,
+  CatalogVoiceIndex Function()? fallbackGuides,
   Future<String> Function(String path)? read,
 }) async {
   const root = 'assets/trainer_voice';
@@ -34,6 +35,7 @@ Future<VoiceSource> loadTrainerVoiceSource({
     source,
     language: language,
     leftFirst: leftFirst,
+    fallbackGuides: fallbackGuides,
   );
 }
 
@@ -806,10 +808,21 @@ class _LeftFirstVoiceSource extends VoiceSource {
     this.source, {
     required this.language,
     required this.leftFirst,
+    this.fallbackGuides,
   });
   final VoiceSource source;
   final String language;
   final bool leftFirst;
+  final CatalogVoiceIndex Function()? fallbackGuides;
+
+  // A failed audio cache may remove recordings, never the side/set schedule.
+  @override
+  PoseHubVoiceGuide? voiceGuide(String exerciseId) =>
+      fallbackGuides?.call().guide(exerciseId);
+
+  @override
+  int? sideSwitchSecondsFor(String exerciseId) =>
+      fallbackGuides?.call().sideSwitchSeconds(exerciseId);
 
   List<String> _englishOrdinal(String prefix, int n) {
     final digits = source.number(n);

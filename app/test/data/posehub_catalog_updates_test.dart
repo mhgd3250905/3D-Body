@@ -15,74 +15,71 @@ import '../fixtures/warmup_sections_preview.dart' show warmupSectionsSnapshot;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'dev checks activate new warm-up sections without reinstalling',
-    () async {
-      const config = sdk.PoseHubCatalogUpdateConfig(
-        channel: sdk.PoseHubCatalogChannel.dev,
-      );
-      final http = CatalogTestHttp(config.pointerUri);
-      final store = sdk.MemoryPoseHubCatalogStore();
-      final pack = await loadFlareBundledPublicCatalog();
-      final known = flareCoachCatalogFromPublic(pack);
-      final updates = (await PoseHubCatalogUpdates.start(
-        config: config,
-        store: store,
-        http: http,
-        loadLocal: () async => pack,
-      ))!;
-      addTearDown(updates.dispose);
-      final events = <String>[];
-      final subscription = updates.updater.planChanges.listen(
-        (plan) => events.add(plan.id),
-      );
-      addTearDown(subscription.cancel);
-      const version = PoseHubCatalogUpdates.bundledPackVersion;
-      final contents = await File(flarePublicCatalogAsset).readAsBytes();
-      final semantics = await File(flarePublicSemanticsAsset).readAsBytes();
-      final voice = await File(
-        'assets/data/flare-plan-voice-manifest.json',
-      ).readAsBytes();
-      final catalog = await Catalog.load();
-      Future<Map<FlareWarmupSection, FlarePlan>> activeSections() async {
-        final snapshot = await updates.planSnapshotFor(version);
-        return catalog
-            .withPlanSnapshot(snapshot)
-            .flareWarmupPlan!
-            .warmupSections(hasDrill: (id) => known[id] != null);
-      }
+  test('dev checks activate new warm-up sections without reinstalling', () async {
+    const config = sdk.PoseHubCatalogUpdateConfig(
+      channel: sdk.PoseHubCatalogChannel.dev,
+    );
+    final http = CatalogTestHttp(config.pointerUri);
+    final store = sdk.MemoryPoseHubCatalogStore();
+    final pack = await loadFlareBundledPublicCatalog();
+    final known = flareCoachCatalogFromPublic(pack);
+    final updates = (await PoseHubCatalogUpdates.start(
+      config: config,
+      store: store,
+      http: http,
+      loadLocal: () async => pack,
+    ))!;
+    addTearDown(updates.dispose);
+    final events = <String>[];
+    final subscription = updates.updater.planChanges.listen(
+      (plan) => events.add(plan.id),
+    );
+    addTearDown(subscription.cancel);
+    const version = PoseHubCatalogUpdates.bundledPackVersion;
+    final contents = await File(flarePublicCatalogAsset).readAsBytes();
+    final semantics = await File(flarePublicSemanticsAsset).readAsBytes();
+    final voice = await File(
+      'assets/data/flare-plan-voice-manifest.json',
+    ).readAsBytes();
+    final catalog = await Catalog.load();
+    Future<Map<FlareWarmupSection, FlarePlan>> activeSections() async {
+      final snapshot = await updates.planSnapshotFor(version);
+      return catalog
+          .withPlanSnapshot(snapshot)
+          .flareWarmupPlan!
+          .warmupSections(hasDrill: (id) => known[id] != null);
+    }
 
-      // The fixture switches from the 21 unsectioned rows in bundled r3 to
-      // the split warm-up, including all seven activations in the bundled catalog.
-      final initial = (await loadFlareBundledPlanSnapshot(warmupR3: true))!;
-      final next = await warmupSectionsSnapshot(
-        await File('test/fixtures/warmup_sections.json').readAsString(),
-      );
-      void publish(sdk.PoseHubPlanSnapshot snapshot) {
-        http.files[snapshot.planPack.voiceManifest.uri] = () async => voice;
-        http.publish(version, contents, pack, semantics, plans: snapshot);
-      }
+    // The fixture switches from the 21 unsectioned rows in bundled r3 to
+    // the split warm-up, including all seven activations in the bundled catalog.
+    final initial = (await loadFlareBundledPlanSnapshot(warmupR3: true))!;
+    final next = await warmupSectionsSnapshot(
+      await File('test/fixtures/warmup_sections.json').readAsString(),
+    );
+    void publish(sdk.PoseHubPlanSnapshot snapshot) {
+      http.files[snapshot.planPack.voiceManifest.uri] = () async => voice;
+      http.publish(version, contents, pack, semantics, plans: snapshot);
+    }
 
-      publish(initial);
-      await updates.updater.maybeCheck();
-      final before = await activeSections();
-      expect(before.keys, [FlareWarmupSection.stretch]);
-      expect(before.values.single.items, hasLength(21));
-      publish(next);
-      expect(
-        await updates.updater.maybeCheck(),
-        sdk.PoseHubCatalogUpdateOutcome.throttled,
-      );
-      // checkNow reads the updated pointer on the same running app, even when
-      // the action pack is unchanged. Cold launches use that same SDK check.
-      await updates.updater.checkNow();
-      final after = await activeSections();
-      expect(after[FlareWarmupSection.stretch]!.items, hasLength(18));
-      expect(after[FlareWarmupSection.activation]!.items, hasLength(7));
-      expect(events, [initial.id, next.id]);
-      expect((await updates.restorePlanSnapshot(initial.id))?.id, initial.id);
-    },
-  );
+    publish(initial);
+    await updates.updater.maybeCheck();
+    final before = await activeSections();
+    expect(before.keys, [FlareWarmupSection.stretch]);
+    expect(before.values.single.items, hasLength(21));
+    publish(next);
+    expect(
+      await updates.updater.maybeCheck(),
+      sdk.PoseHubCatalogUpdateOutcome.throttled,
+    );
+    // checkNow reads the updated pointer on the same running app, even when
+    // the action pack is unchanged. Cold launches use that same SDK check.
+    await updates.updater.checkNow();
+    final after = await activeSections();
+    expect(after[FlareWarmupSection.stretch]!.items, hasLength(18));
+    expect(after[FlareWarmupSection.activation]!.items, hasLength(7));
+    expect(events, [initial.id, next.id]);
+    expect((await updates.restorePlanSnapshot(initial.id))?.id, initial.id);
+  });
 
   test(
     'old pack upgrades atomically with display files only and reopens offline',
@@ -223,7 +220,7 @@ void main() {
 
         // A later catalogue adds one new display file. Invalid bytes must
         // keep the active pack intact and leave the new transfer retryable.
-        const failedPack = 'r2-v45';
+        final failedPack = CatalogTestHttp.nextPack;
         final newArtwork = await artwork.values.first.readAsBytes();
         final bytes = Uint8List.fromList([...newArtwork, 0]);
         final descriptor = {
@@ -289,6 +286,8 @@ void main() {
         second.dispose();
       }
     },
+    // r2-v46 verifies 1,176 display files plus both catalogs on disk.
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 }
 
@@ -320,6 +319,12 @@ Future<coach.PoseHubAppTestCatalog> _oldBaseline(
 
 class CatalogTestHttp implements sdk.PoseHubCatalogHttpClient {
   CatalogTestHttp(this.pointer);
+
+  // The updater ignores older versions before checking any files.
+  static String get nextPack {
+    final parts = PoseHubCatalogUpdates.bundledPackVersion.split('-v');
+    return '${parts.first}-v${int.parse(parts.last) + 1}';
+  }
 
   final Uri pointer;
   final files = <Uri, Future<List<int>> Function()>{};

@@ -1,8 +1,16 @@
 # Flare 版本管理台账
 
-## 源码与交付核对（2026-12-12）
+<a id="sdk-v46-20261212"></a>
 
-此次审查以 `origin/master` 的 `c2b162684ff1392b0492563f0e1fff5ed8814ea0` 为基线。[源码](../pubspec.yaml)声明 `1.0.15+64`，四个共享 SDK 包均为 `1.0.3`，[锁文件](../pubspec.lock)固定 `3a4318a9ed6a03e98374a3b39554646814989e48`，内置 [r2-v44](asset-sources.md)。安装包可在构建时单独指定版本。
+## 当前源码 · 训练 SDK 和内置 r2-v46（2026-12-12）
+
+从 `origin/master` 的 `8d47311d4ac1f017262dcc2e209021dcf73d20a6` 升级。[源码声明](../pubspec.yaml)仍为 `1.0.15+64`。四个共享 SDK 包的版本号仍为 `1.0.3`，实际依赖、覆盖和[锁文件](../pubspec.lock)更新到 [6c668594ad82ff585eff705628cdc956dbf290ba](https://github.com/mhgd3250905/ugk-3d-pose-sdk/commit/6c668594ad82ff585eff705628cdc956dbf290ba)。内置 [r2-v46](asset-sources.md)，保留 stable 默认更新渠道。验收范围见[升级报告](sdk-upgrade-2026-12-12.md)。
+
+本次仅升级源码和资源。没有新安装包、安装或送审记录。最近本机 [2134](#android-reliability-2134) 仍使用旧 SDK、内置 r2-v44，即使它在线更新了动作库，也无法据此验收新播放器和系统控制。
+
+## 可靠性修复分支与交付核对（2026-12-12）
+
+该次审查以 `origin/master` 的 `c2b162684ff1392b0492563f0e1fff5ed8814ea0` 为基线。[当时源码](https://github.com/mhgd3250905/3D-Body/blob/8d47311d4ac1f017262dcc2e209021dcf73d20a6/app/pubspec.yaml)声明 `1.0.15+64`，四个共享 SDK 包均为 `1.0.3`，[当时锁文件](https://github.com/mhgd3250905/3D-Body/blob/8d47311d4ac1f017262dcc2e209021dcf73d20a6/app/pubspec.lock)固定 `3a4318a9ed6a03e98374a3b39554646814989e48`，内置 [r2-v44](asset-sources.md)。安装包可在构建时单独指定版本。
 
 主线最近记录的 Android 送审包是 [2128](#android-invite-voice-2128)，12 月 7 日提交时为审核中。iOS 最近记录见 [1.0.18（57）](#r2-v40-正式版送审2026-12-01)。本次核对了仓库、本机产物和 Android 真机，两个商店的后续状态均待回读。
 

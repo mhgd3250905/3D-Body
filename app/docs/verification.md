@@ -1,5 +1,27 @@
 # App 验证记录
 
+<a id="sdk-v46-20261212"></a>
+
+## 训练 SDK 与 r2-v46 源码复验（2026-12-12）
+
+基线 `8d47311`，目标 SDK `6c668594ad82ff585eff705628cdc956dbf290ba`。详见[逐项升级报告](sdk-upgrade-2026-12-12.md)、[资产来源与摘要](asset-sources.md)和[设备待验收项](development-roadmap.md)。本批次限源码、资源和 Flutter 测试。没有构建安装包、启动模拟器或操作真机。
+
+在 Windows 的 `app/` 使用 Flutter 3.44.6，测试并发数为 1。重放真实旧缓存用例时，把 `FLARE_V44_APP` 指向升级前 `8d47311` 的 `app/` 只读副本。本次实际读取 `896f532` 的 `app/`，其 Git 树与合并提交 `8d47311` 完全一致。用例先核对 r2-v44 的原始摘要，随后读取两份旧目录。在不提供路径时该用例改用本地构造的旧版本。
+
+```powershell
+flutter pub get
+flutter pub get --offline --enforce-lockfile
+flutter analyze --no-pub
+flutter test --no-pub --concurrency=1 -r expanded --dart-define="FLARE_V44_APP=$env:FLARE_V44_APP"
+```
+
+2026-12-12 19:33（北京时间）完成最后一次串行回归。静态分析无问题，83 个测试文件用时 6 分 05 秒，591 项通过、0 失败、1 项跳过。跳过项为[需显式开启的真实 AI 模型对话](../test/live/coach_qa_live_test.dart)，保留默认关闭。四项有声、静音和预览专项也单独通过。
+
+- 四个包的锁定引用、本机解析目录、SDK 检出提交和 Android、iOS 的插件路径一致。Android 检查宿主调用父类注册、媒体播放服务与权限，iOS 检查插件注册和后台音频配置。
+- [动作目录测试](../test/data/flare_bundled_catalog_test.dart)用 Flutter 实际资源键读取 1,764 张图和 981 个动作名音频文件。检查目录摘要、文件大小、SHA-256、站姿图与视频绑定、587 项单练处方、有效节拍和阶段总长。另逐文件核对 355 个 Flare 录音。读取全部 1,336 个 M4A 容器，时长、声道数、采样率均大于零。中英文动作名容器时长与清单的绝对差最大约 23.22 毫秒，未据此推断真实报数延迟。暂存区两份清单、站姿索引和 588 张站姿图与 SDK 字节一致。
+- [计划排程](../test/trainer/flare_execution_timing_test.dart)复现 152/216 个场景的分钟偏差，修复后为 0/216。覆盖 73 个交替计数动作、已存定时、自定义组数、换边、报数、休息、过渡和续练。[播放器测试](../test/ui/trainer_player_integration_test.dart)复现路径服务异常时 9 分钟变 7 分钟，回退修复后开声和静音都为 9 分钟。另核对旧测试错误预期的 75 秒，两个定时项按原处方实际合计 27 秒，完成记录只保存一次。
+- [系统控制测试](../test/ui/training_system_controls_test.dart)走真实 Flare 页面和模拟原生消息，覆盖 Android、iOS 的封面、进度、播放控制、旧会话隔离与退出。[更新测试](../test/data/posehub_catalog_updates_test.dart)覆盖坏文件、重试、激活与断网重读。[公共动作库](../test/ui/public_library_flow_test.dart)核对原有 258 项筛选、测评和计划例外，以及真实 r2-v44 目录回退行为。以上都没有更改线上目录。
+
 <a id="flare-reliability-20261212"></a>
 
 ## 训练记录、计划与会员可靠性复验（2026-12-12）

@@ -93,9 +93,8 @@ class PoseHubCatalogUpdates {
 
   final bool _previewWarmupR3;
 
-  static const bundledPackVersion = 'r2-v44';
-  static const bundledCatalogSha256 =
-      'aebb8ff664054fe9e0247d76cdb070ab7dcfa9866be0f8be6b1bb843284a8317';
+  static const bundledPackVersion = PoseHubActionLibrary.packVersion;
+  static const bundledCatalogSha256 = PoseHubActionLibrary.catalogSha256;
 
   static const channelName = String.fromEnvironment(
     'POSEHUB_CATALOG_CHANNEL',
