@@ -145,6 +145,7 @@ class FlareShared {
     catalog: presentation,
     sourceCatalog: catalog,
     rhythms: rhythms,
+    timing: routineTiming,
     skipStrengthening: skipStrengthening,
     language: language,
     wristDirections: wristDirections ?? const ['手指朝前', '手指朝侧', '手指朝后', '手背撑地'],
@@ -220,9 +221,49 @@ class FlareShared {
     );
   }
 
-  /// One execution configuration for Coach timing and the player.
+  // Cache only the active pack's guide metadata. A new catalog gets its own
+  // timing, without opening an audio output or downloading any voice files.
+  late final _guides = _guidesFor(pack);
+
+  static trainer.CatalogVoiceIndex _guidesFor(
+    coach.PoseHubAppTestCatalog catalog,
+  ) => trainer.CatalogVoiceIndex.fromCatalogJson(
+    catalog.raw,
+    baseUrl: trainer.PoseHubActionLibrary.mediaBaseUriFor(catalog),
+  );
+
+  /// The SDK may return the primary prompts alone if voice storage fails.
+  /// Keep the matching catalog's timing even then, without requiring audio IO.
+  Future<trainer.VoiceSource> trainingVoice(
+    String language, {
+    coach.PoseHubAppTestCatalog? activeCatalog,
+  }) async {
+    final currentPack = activeCatalog ?? pack;
+    late final fallback = identical(currentPack, pack)
+        ? _guides
+        : _guidesFor(currentPack);
+    return trainer.withPoseHubCatalogVoice(
+      await loadTrainerVoiceSource(
+        language: language,
+        leftFirst: false,
+        fallbackGuides: () => fallback,
+      ),
+      catalog: currentPack,
+    );
+  }
+
+  /// Personal plans follow the player's set order and authored side switches.
+  late final routineTiming = trainer.SessionBuilder(
+    rhythms: rhythms,
+    voiceGuideFor: _guides.guide,
+    guideSideSwitchSecondsFor: _guides.sideSwitchSeconds,
+  );
+
+  /// Coach additionally reserves time for repositioning.
   trainer.SessionBuilder sessionBuilder() => trainer.SessionBuilder(
     rhythms: rhythms,
+    voiceGuideFor: _guides.guide,
+    guideSideSwitchSecondsFor: _guides.sideSwitchSeconds,
     known: (id) => catalog[id] != null,
     // Estimate allowance per side switch (SDK v0.6.0, user 2026-11-03).
     sideSwitchMarginSeconds:
@@ -319,12 +360,9 @@ class FlareShared {
               final action = policy.actionFor(actionId);
               if (action == null) return;
               final language = Localizations.localeOf(context).languageCode;
-              final source = await trainer.withPoseHubCatalogVoice(
-                await loadTrainerVoiceSource(
-                  language: language,
-                  leftFirst: false,
-                ),
-                catalog: policy.catalog,
+              final source = await shared.trainingVoice(
+                language,
+                activeCatalog: policy.catalog,
               );
               if (!context.mounted) return;
               trainer.TrainerVoice? voice;

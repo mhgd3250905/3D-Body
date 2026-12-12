@@ -76,7 +76,7 @@ void main() {
         utf8.encode(jsonEncode(oneAction)),
         semanticCatalogBytes: semanticBytes,
       );
-      const version = 'r2-v45';
+      final version = CatalogTestHttp.nextPack;
       final catalogBytes = utf8.encode(
         jsonEncode({...oneAction, 'pack': version}),
       );

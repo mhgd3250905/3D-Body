@@ -1006,11 +1006,17 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
               drills: routine.drills(catalog),
               id: routine.id,
               sourceCatalog: shared.catalog,
+              timing: shared.routineTiming,
             );
       } else {
         return;
       }
-      final remaining = resume.continueFrom(original, rhythms: shared.rhythms);
+      final remaining = resume.continueFrom(
+        original,
+        rhythms: shared.rhythms,
+        timing: shared.routineTiming,
+        catalog: catalog,
+      );
       if (remaining == null) {
         _showTrainingLoadFailure();
         return;
@@ -1040,14 +1046,15 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
   }) async {
     if (_trainingOpen || drills.isEmpty) return;
     try {
-      final source = (FlareShared.current ?? await FlareShared.load()).catalog;
+      final shared = FlareShared.current ?? await FlareShared.load();
       if (!mounted) return;
       await _startPlan(
         trainingPlanFromDrills(
           title: title,
           drills: drills,
           id: id,
-          sourceCatalog: source,
+          sourceCatalog: shared.catalog,
+          timing: shared.routineTiming,
         ),
       );
     } catch (_) {

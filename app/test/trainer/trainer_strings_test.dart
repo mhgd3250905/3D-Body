@@ -38,6 +38,12 @@ void main() {
         expect(text.trim(), isNotEmpty, reason: locale.toString());
       }
       expect(s.notificationText, app.library);
+      expect(s.notificationExerciseOf(2, 3), app.plansFinishedCount(2, 3));
+      expect(s.notificationSeconds(15), app.secondsLabel(15));
+      expect(
+        s.notificationRest('Flare'),
+        '${app.rest} · ${app.planUpNext} Flare',
+      );
       expect(s.extendRest, app.addRest);
       final (_, _, _, comfortable, tight, pain) = trainerRestFeedbackLabels(
         app,

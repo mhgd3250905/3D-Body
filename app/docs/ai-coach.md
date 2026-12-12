@@ -6,6 +6,8 @@
 
 保留的 [聊天宿主](../lib/coach/flare_coach_chat.dart) 使用 `ugk_coach_chat` 与 [qaV2 配置](../lib/coach/flare_coach_profile.dart)。四项共享 SDK 依赖均为 1.0.3，提交见 [锁文件](../pubspec.lock)。Android 和 iOS 传入会员控制器，使用 [会员网关](../lib/coach/membership_gateway.dart) 的 HTTPS 地址 `FLARE_AI_GATEWAY_URL` 与当前有效的会员身份。没有会员控制器的宿主仍可使用 `UGK_COACH_API_KEY` 或 `UGK_COACH_RELAY_TOKEN`。
 
+当前 [训练 SDK 升级](sdk-upgrade-2026-12-12.md) 保留 258 个 AI 授权动作。AI 估时按是否分别处方左右侧处理交替节拍。旧计划保留原始 SDK 快照，播放时单独展开，显式的秒数不会被目录的默认次数拉长。下文 PR122 所述的折叠轮次和合并同名动作属于历史协议。
+
 ## 历史迁移记录（2026-10-23）
 
 第 1 步 SDK 迁移分支曾使用 **ugk_coach 0.4.0 Agent / ugk_trainer 0.1.7**，共同固定 `b8f5b82bcf6f4075480fa6fb2382acea4c44b9c0`。当时待确认合入，测试与内测包见 [第 1 步交付记录](sdk-step1-2026-10-23.md)。下文保留该阶段与 PR122 的旧协议、入口及同步命令，仅供历史追溯。

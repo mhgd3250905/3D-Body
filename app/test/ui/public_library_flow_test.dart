@@ -274,12 +274,14 @@ void main() {
   Future<void> mountLibrary(
     WidgetTester tester, {
     String? initialMuscle,
+    bool soundEnabled = true,
     Locale? locale,
   }) async {
     await phoneSize(tester);
     final page = Scaffold(
       body: FlareSharedLibraryPage(
         initialMuscle: initialMuscle,
+        soundEnabled: soundEnabled,
         // Used only for translated presentation labels, never actions.
         presentationCatalog: loadCatalogFixture(),
       ),
@@ -372,8 +374,9 @@ void main() {
       shared: shared,
       executionTiming: shared.sessionBuilder().executionTiming,
     );
-    expect(bundled.allActions, hasLength(340));
-    expect(packIds, hasLength(339));
+    expect(bundled.allActions, hasLength(588));
+    expect(packIds, hasLength(587));
+    expect(packIds, isNot(contains('breaking-airflare')));
     expect(packIds, contains('n-thomas-test'));
     expect(scopedIds, hasLength(258));
     expect(aiIds, unorderedEquals(packIds));
@@ -423,13 +426,24 @@ void main() {
   );
 
   test('an older verified cache cannot shadow the bundled pack', () async {
-    const olderPack = 'r2-v11';
+    const olderPack = 'r2-v44';
+    const oldApp = String.fromEnvironment('FLARE_V44_APP');
     final store = sdk.MemoryPoseHubCatalogStore();
     final bundled = await loadFlareBundledPublicCatalog();
-    final olderBytes = utf8.encode(
-      jsonEncode({...bundled.raw, 'pack': olderPack}),
-    );
-    final semanticBytes = File(flarePublicSemanticsAsset).readAsBytesSync();
+    final olderBytes = oldApp.isEmpty
+        ? utf8.encode(jsonEncode({...bundled.raw, 'pack': olderPack}))
+        : await File('$oldApp/$flarePublicCatalogAsset').readAsBytes();
+    if (oldApp.isNotEmpty) {
+      expect(
+        coach.sha256Hex(olderBytes),
+        'aebb8ff664054fe9e0247d76cdb070ab7dcfa9866be0f8be6b1bb843284a8317',
+      );
+    }
+    final semanticBytes = await File(
+      oldApp.isEmpty
+          ? flarePublicSemanticsAsset
+          : '$oldApp/$flarePublicSemanticsAsset',
+    ).readAsBytes();
     await store.writeAtomic('packs/$olderPack/catalog.json', olderBytes);
     await store.writeAtomic('packs/$olderPack/semantic.json', semanticBytes);
     await store.writeAtomic(
@@ -594,6 +608,18 @@ void main() {
     );
   }
 
+  testWidgets('muted library detail stays preview-only', (tester) async {
+    const id = 'deltoids-B';
+    await mountLibrary(tester, soundEnabled: false);
+    await tester.enterText(_key('posehub-search'), shared.nameOf(id, 'zh')!);
+    await _settleLocalAssets(tester);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await _settleLocalAssets(tester);
+    final detail = await openLibraryDetail(tester, id);
+    expect(detail.config.showStartAction, isFalse);
+    expect(_key('library-detail-start'), findsNothing);
+  });
+
   testWidgets('a public action opens its transparent SDK detail poster first', (
     tester,
   ) async {
@@ -608,6 +634,8 @@ void main() {
     expect(detail.action.id, id);
     expect(detail.mediaPolicy, same(policy));
     expect(detail.config.displayText, isNull);
+    expect(detail.config.showStartAction, isFalse);
+    expect(_key('library-detail-start'), findsNothing);
     final detailArt = tester.widget<sdk.TrainingLibraryActionArt>(
       find.descendant(
         of: find.byType(sdk.TrainingLibraryDetail),

@@ -42,10 +42,12 @@ class TrainerAudioPool {
 
   VoiceOutput _getOutput() => _output ??= _create();
 
-  TrainerAudioLease acquire() {
+  /// Training with guidance owns the iOS Now Playing session. Silent and
+  /// non-keep-alive players must opt out of exclusive playback.
+  TrainerAudioLease acquire({bool guidedPlayback = true}) {
     _getOutput();
     final hadOwner = _owner > 0;
-    final lease = TrainerAudioLease._(this, ++_owner);
+    final lease = TrainerAudioLease._(this, ++_owner, guidedPlayback);
     if (hadOwner) {
       // Claiming a ready screen also silences its predecessor, even if the
       // old route's deferred dispose has not run yet. Begin joins this queue.
@@ -66,13 +68,22 @@ class TrainerAudioPool {
 
 class TrainerAudioLease
     implements VoiceOutput, InterruptibleVoiceOutput, DeadlineVoiceOutput {
-  TrainerAudioLease._(this._pool, this._owner);
+  TrainerAudioLease._(this._pool, this._owner, this._guidedPlayback);
+  final bool _guidedPlayback;
   final TrainerAudioPool _pool;
   final int _owner;
   bool get _current => _owner == _pool._owner;
 
   @override
-  Future<void> begin() => _pool._run(_owner, (out) => out.begin());
+  Future<void> begin() => _pool._run(_owner, (out) {
+    // The SDK sees the lease, so it cannot identify its native audio output.
+    // Select the same session mode inside the existing ownership barrier.
+    if (_guidedPlayback && out is JustAudioVoiceOutput) {
+      return out.beginGuidedPlayback();
+    }
+    return out.begin();
+  });
+
   @override
   Future<void> end() => _pool._run(_owner, (out) => out.end());
   @override

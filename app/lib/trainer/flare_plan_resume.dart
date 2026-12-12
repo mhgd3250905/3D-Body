@@ -185,6 +185,8 @@ class FlarePlanResume {
   uc.TrainingPlan? continueFrom(
     uc.TrainingPlan original, {
     Map<String, sdk.Rhythm> rhythms = const {},
+    sdk.SessionBuilder? timing,
+    Catalog? catalog,
   }) {
     if (!canContinue ||
         (original.id != _sourceId && original.id != routine?.id) ||
@@ -222,14 +224,23 @@ class FlarePlanResume {
       blocks: blocks,
     );
     final authored = authoredPlan;
-    final builder = authored != null && authored.kind == FlarePlanKind.cooldown
-        ? FlareCooldownSessionBuilder(
-            strengtheningRestSeconds: authored.strengtheningRestSeconds,
-            stretchPostures: authored.stretchPosturesForScene(sceneTier ?? 'A'),
-            rhythms: rhythms,
-          )
-        : sdk.SessionBuilder(rhythms: rhythms);
-    final seconds = builder.planSeconds(followUp);
+    // Resume keeps its original items. Only the estimate uses an expanded
+    // playback copy, with the same side schedule as a new session.
+    final seconds = switch (authored) {
+      FlarePlan(kind: FlarePlanKind.cooldown) => FlareCooldownSessionBuilder(
+        strengtheningRestSeconds: authored.strengtheningRestSeconds,
+        stretchPostures: authored.stretchPosturesForScene(sceneTier ?? 'A'),
+        rhythms: rhythms,
+      ).planSeconds(followUp),
+      FlarePlan(kind: FlarePlanKind.warmup) => FlareWarmupSessionBuilder(
+        rhythms: rhythms,
+      ).planSeconds(followUp),
+      _ => estimateTrainingPlanSeconds(
+        followUp,
+        catalog,
+        timing: timing ?? sdk.SessionBuilder(rhythms: rhythms),
+      ),
+    };
     return followUp.copyWith(
       targetMinutes: (seconds / 60).ceil().clamp(1, 1000000),
     );

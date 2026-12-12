@@ -3,7 +3,14 @@
 ## 当前 App 消费来源
 
 - 首页、专项教学和本地 `flare-v5` 演示使用 [V5 交付包](flare-v5-model-2026-11-18.md)的模型与动作。根目录网页 R17 与旧版 App R17 的来源见 [v42/R17 记录](motion-v42.md)。
-- 随包公共媒体清单 `assets/public_media/catalog.json` 为 **r2-v44**。Flare 接入提交 `2b22570896daa6d1207d38f982809cb07cd90dca`，清单中的 Pose-Hub 源提交 `059a9ec9e4069cc492cccbae346dd4d59ec1971b`。共 340 个媒体 ID，7,233,960 字节，SHA-256 `aebb8ff664054fe9e0247d76cdb070ab7dcfa9866be0f8be6b1bb843284a8317`，与 [SDK 更新配置](../lib/data/posehub_catalog_updates.dart) 和 [Android 2128](verification.md#android-invite-voice-2128) 一致。
+- 当前随包版本为 **r2-v46**，与 [SDK 6c66859 的目录](https://github.com/mhgd3250905/ugk-3d-pose-sdk/tree/6c668594ad82ff585eff705628cdc956dbf290ba/packages/ugk_trainer/assets/pose_hub/app-pack-r2-v46) 逐字节一致。清单源提交 `96263447b0246667080fce9082ba4aace132822f`，588 个媒体 ID。除 `breaking-airflare` 外有 587 个可训练动作。保留原始 `test-unreviewed`、`reviewed=false`、`releaseEligible=false` 标记。
+- 主目录 `assets/public_media/catalog.json` 为 13,334,858 字节，SHA-256 `0ad8e2bf9147cdd1acb0fb97ddfcc511124e038d835427a4deb7f159fc0606a3`。语义目录 `assets/public_media/catalog/catalog.json` 为 814,072 字节，SHA-256 `57127179fb4014b4c2a03a26cc1a7bc4bd9129d7cea46ad4732d593c48ea2815`。后者沿用 r2-v45 的语义，保留原始来源字段。两份文件由主目录中的语义描述符关联。
+- 按主目录的 `files.cover`、`files.thumbnail` 保留 340 组原 r2-v44 图，新增 248 组取自 Pose-Hub 本地归档 `app-pack/r2-v45` 的对应媒体路径。各 588 张置于 `assets/public_posters/r2-v46/{cover,thumbnail}/`。站姿图和索引使用 SDK 原件，置于 `packages/ugk_trainer/assets/pose_hub/app-pack-r2-v46/standing/`，与单练请求的资源键一致。这里仅包含静态资源，未引入完整的 ugk_trainer 依赖。索引逐项绑定视频路径与哈希。旧目录仍保留在版本库中。
+- [静态授权清单](../lib/data/flare_action_scope.dart)仍为 258 个 ID。公共库、AI、计划专用动作、测评和本地 V5 入口各自保持既有规则。运行时提供 981 个离线动作名音频文件，覆盖 491 个动作的中英文名称。258 个静态授权动作中有 203 个双语命中。其余录音和视频依照原有策略按需获取，详见[升级报告](sdk-upgrade-2026-12-12.md)。
+
+## 历史随包来源 r2-v44
+
+- 随包公共媒体清单 `assets/public_media/catalog.json` 为 **r2-v44**。Flare 接入提交 `2b22570896daa6d1207d38f982809cb07cd90dca`，清单中的 Pose-Hub 源提交 `059a9ec9e4069cc492cccbae346dd4d59ec1971b`。共 340 个媒体 ID，7,233,960 字节，SHA-256 `aebb8ff664054fe9e0247d76cdb070ab7dcfa9866be0f8be6b1bb843284a8317`，与 [r2-v44 时的更新配置](https://github.com/mhgd3250905/3D-Body/blob/8d47311d4ac1f017262dcc2e209021dcf73d20a6/app/lib/data/posehub_catalog_updates.dart) 和 [Android 2128](verification.md#android-invite-voice-2128) 一致。
 - 随包语义目录 `assets/public_media/catalog/catalog.json` 有 339 个动作。两目录均包含 [静态授权清单](../lib/data/flare_action_scope.dart) 的 258 个 ID。启用更高版本的目录后，[公共动作库](../lib/data/flare_shared_library.dart) 可以按规则展示新增动作，AI 授权范围保持不变。
 - 封面、缩略图和离线首帧随包提供。训练视频按需下载，缓存命中后可复用。r2-v44 的 `readyCount=340` 表示素材就绪，目录仍标记为 `test-unreviewed`、`reviewed=false`、`releaseEligible=false`。
 

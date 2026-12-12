@@ -222,14 +222,7 @@ class _FlareTrainingPageState extends State<FlareTrainingPage> {
     // Layer the active Pose-Hub catalog's recorded prompts and structured
     // voice guides behind Flare's shared prompts. The SDK prefetches and
     // verifies the needed clips and retains the bundled fallback.
-    var voice = await sdk.withPoseHubCatalogVoice(
-      await loadTrainerVoiceSource(
-        language: language,
-        // TrainerPlayer uses its default right-first side sequence.
-        leftFirst: false,
-      ),
-      catalog: shared.pack,
-    );
+    var voice = await shared.trainingVoice(language);
     if (widget.supplementalPlan case final supplemental?) {
       voice = await withSupplementalTrainerVoice(
         voice,
@@ -242,6 +235,7 @@ class _FlareTrainingPageState extends State<FlareTrainingPage> {
       plan: expandSegmentedTrainingPlan(
         widget.plan,
         widget.catalog,
+        rhythms: shared.rhythms,
         wristDirections: wristDirections,
         known: known,
       ),
@@ -693,7 +687,10 @@ class _FlareTrainingPageState extends State<FlareTrainingPage> {
           return _loadPage(context, const CircularProgressIndicator());
         }
         final initialCountdownSeconds = _countdownSeconds(data.source);
-        _output ??= widget.voiceOutput ?? trainerAudio.acquire();
+        final sound = widget.store.settings.sound;
+        _output ??=
+            widget.voiceOutput ??
+            trainerAudio.acquire(guidedPlayback: widget.keepAlive && sound);
         final theme = trainerTheme(context);
         final first = data.plan.items.first;
         final strings = trainerStrings(
@@ -782,7 +779,6 @@ class _FlareTrainingPageState extends State<FlareTrainingPage> {
         final cooldown = authored?.kind == FlarePlanKind.cooldown
             ? authored
             : null;
-        final sound = widget.store.settings.sound;
         final planAnnouncements =
             authored != null && hasFlarePlanAnnouncements(data.source);
         final needsWarmupBuilder =

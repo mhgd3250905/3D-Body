@@ -26,6 +26,38 @@ bool _routineHasItem(TrainingRoutine routine, String drillId) =>
     routine.sdkPlan?.items.any((item) => item.exerciseId == drillId) ??
     routine.drillIds.contains(drillId);
 
+// The list, detail page and editor must size the same executable dose. Keep
+// the old approximation only when a legacy routine cannot be resolved.
+int _routineMinutes(
+  List<Drill> drills,
+  Catalog? catalog, {
+  uc.TrainingPlan? plan,
+}) {
+  final shared = FlareShared.current;
+  if (plan != null) {
+    final seconds = estimateTrainingPlanSeconds(
+      plan,
+      catalog,
+      timing: shared?.routineTiming,
+    );
+    return (seconds / 60).ceil().clamp(1, 999);
+  }
+  if (shared == null || drills.isEmpty) return estimateMinutes(drills);
+  try {
+    return trainingPlanFromDrills(
+      title: 'routine',
+      id: 'estimate',
+      drills: drills,
+      sourceCatalog: shared.catalog,
+      timing: shared.routineTiming,
+    ).targetMinutes.clamp(1, 999);
+  } on UnknownTrainingDrills {
+    return estimateMinutes(drills);
+  } on FormatException {
+    return estimateMinutes(drills);
+  }
+}
+
 /// Preserve an explicitly chosen public image. Older rows may name a flat
 /// poster (sometimes for a different drill), or an obsolete local JPEG.
 String drillPosterAsset(Drill drill) {
@@ -162,12 +194,7 @@ class PlansPage extends StatelessWidget {
     final drills = plan == null
         ? routine.drills(catalog)
         : [for (final item in plan.items) ?mapper.drillById(item.exerciseId)];
-    final minutes = plan == null
-        ? estimateMinutes(drills)
-        : (estimateTrainingPlanSeconds(plan, catalog) / 60).ceil().clamp(
-            1,
-            999,
-          );
+    final minutes = _routineMinutes(drills, catalog, plan: plan);
     return FlareListRow(
       key: ValueKey('routine-${routine.id}'),
       leading: _Stack(drills),
@@ -1212,12 +1239,7 @@ class PlanDetailPage extends StatelessWidget {
     final available =
         plan == null || (mapper != null && mapper.missingIds(plan).isEmpty);
     final entries = plan != null && available ? mapper!.entries(plan) : null;
-    final minutes = plan == null
-        ? estimateMinutes(drills)
-        : (estimateTrainingPlanSeconds(plan, catalog) / 60).ceil().clamp(
-            1,
-            999,
-          );
+    final minutes = _routineMinutes(drills, catalog, plan: plan);
     final ts = trainerStrings(s);
     return FlareNavPage(
       title: title,
@@ -1604,7 +1626,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
                     child: Eyebrow(
                       drills.isEmpty
                           ? s.planEmptyDrills
-                          : '${s.planMeta(drills.length, estimateMinutes(drills))}'
+                          : '${s.planMeta(drills.length, _routineMinutes(drills, widget.catalog))}'
                                 '${drills.length > 1 ? ' · ${s.planReorderHint}' : ''}',
                     ),
                   ),

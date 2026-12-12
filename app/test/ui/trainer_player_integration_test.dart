@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flare/control/learning_store.dart';
 import 'package:flare/data/catalog.dart';
+import 'package:flare/data/flare_drill_resolver.dart';
 import 'package:flare/data/flare_public_media.dart';
 import 'package:flare/data/flare_shared_library.dart';
 import 'package:flare/data/flare_v5_drill.dart';
@@ -10,6 +11,7 @@ import 'package:flare/l10n/app_localizations.dart';
 import 'package:flare/l10n/languages.dart';
 import 'package:flare/platform/scene/scene_controller.dart';
 import 'package:flare/trainer/trainer_voice.dart';
+import 'package:flare/trainer/training_plan_adapter.dart';
 import 'package:flare/ui/app_shell.dart';
 import 'package:flare/ui/content_pages.dart';
 import 'package:flare/ui/flare_v5_media.dart';
@@ -90,11 +92,8 @@ Future<void> _advance(WidgetTester tester, int seconds) async {
   }
 }
 
-/// Whole session length as the SDK player itself schedules it: the same
-/// builder inputs [sdk.TrainerPlayer] uses, including the delivery rhythms.
-/// r2-v18 rows carry counted cadences, so a counted drill such as chest-A
-/// plays its catalog reps (6 left/right pairs × 8 s + 1 s
-/// lead = 49 s) even when the item asks for a 1 s timed set.
+/// Duration for fixtures with fixed prep and no guided side changes.
+/// Explicit timers in the playback copy take precedence over default reps.
 double _sessionSeconds(sdk.TrainerPlayer player) => sdk.SessionBuilder(
   rhythms: player.rhythms,
   rhythmDefaults: player.rhythmDefaults,
@@ -135,6 +134,7 @@ Future<LearningStore> _open(
   WidgetTester tester, {
   String language = 'zh',
   bool dark = false,
+  bool sound = true,
   bool reps = false,
   uc.TrainingPlan? sdkPlan,
   Catalog? catalog,
@@ -155,6 +155,7 @@ Future<LearningStore> _open(
     storage: storage ?? _Storage(),
   );
   await store.initialize();
+  if (!sound) await store.updateSettings(sound: false);
   addTearDown(store.dispose);
   await tester.pumpWidget(
     MaterialApp(
@@ -521,7 +522,7 @@ void main() {
             );
           }
           final player = _player(tester);
-          // Prep included; chest-A runs its r2 counted cadence (25 s/round).
+          // Includes prep, prescribed timers, transitions and circuit rests.
           final total = _sessionSeconds(player);
           await _advance(tester, total.ceil() - 3);
           expect(find.byKey(const ValueKey('finish')), findsNothing);
@@ -558,14 +559,66 @@ void main() {
     );
   }
 
+  for (final sound in [true, false]) {
+    testWidgets(
+      'a missing voice cache keeps side order and time (sound: $sound)',
+      (tester) async {
+        final shared = (await tester.runAsync(() => FlareShared.load()))!;
+        final previous = FlareShared.current;
+        FlareShared.current = shared;
+        addTearDown(() => FlareShared.current = previous);
+        final plan = trainingPlanFromDrills(
+          title: 'Offline',
+          drills: [sharedDisplayDrill(shared.catalog, 'deltoids-B')!],
+          sourceCatalog: shared.catalog,
+          timing: shared.routineTiming,
+        );
+        expect(plan.targetMinutes, 9);
+        var denied = false;
+        const path = MethodChannel('plugins.flutter.io/path_provider');
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(path, (
+          call,
+        ) async {
+          if (call.method == 'getApplicationSupportDirectory') denied = true;
+          throw PlatformException(code: 'unavailable');
+        });
+        await _open(tester, sdkPlan: plan, sound: sound);
+        expect(denied, isTrue);
+        final player = _player(tester);
+        expect(player.voice!.settings.voice, sound);
+        expect(player.voice!.settings.chimes, sound);
+        final source = player.voice!.source;
+        final script = sdk.SessionScript(source: source, lang: 'zh');
+        final actual = sdk.SessionBuilder(
+          rhythms: player.rhythms,
+          switchSecondsFor: script.switchSecondsFor,
+          prepSecondsFor: sound ? script.prepSecondsFor : null,
+          voiceGuideFor: source.voiceGuide,
+          guideSideSwitchSecondsFor: source.sideSwitchSecondsFor,
+        );
+        expect(
+          (actual.planSeconds(player.plan) / 60).ceil(),
+          plan.targetMinutes,
+        );
+        final phases = actual.phases(player.plan);
+        expect(
+          phases.singleWhere((p) => p.kind == sdk.PhaseKind.switchSide).seconds,
+          10,
+        );
+        expect(phases.where((p) => p.kind == sdk.PhaseKind.rest), hasLength(4));
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
   testWidgets('one SDK route plays both items, persists once, returns once', (
     tester,
   ) async {
     final popped = <sdk.SessionResult>[];
     final store = await _open(tester, popped: popped);
     final total = _sessionSeconds(_player(tester));
-    // 10 s prep + abs-A 1 s + 15 s transition + chest-A cadence 49 s.
-    expect(total, 75);
+    // 10 s prep + abs-A 1 s + 15 s transition + chest-A 1 s.
+    expect(total, 27);
     await _advance(tester, total.ceil() - 3);
     expect(find.byKey(const ValueKey('finish')), findsNothing);
     expect(store.trainerSessions, isEmpty);
@@ -900,7 +953,7 @@ void main() {
             type: uc.BlockType.main,
             items: [
               base.items.first.copyWith(workSeconds: 30),
-              base.items.last,
+              base.items.last.copyWith(workSeconds: 8),
             ],
           ),
         ],
@@ -924,10 +977,15 @@ void main() {
       await _advance(tester, 16);
       expect(find.byKey(const ValueKey('extend-rest')), findsOneWidget);
       expect(store.trainerSessions, isEmpty);
-      // chest-A then plays its counted cadence (49 s).
+      // After the extended rest, the final timed set is still running.
       await _advance(tester, 16);
+      expect(find.byKey(const ValueKey('extend-rest')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('complete-timed-phase')),
+        findsOneWidget,
+      );
       expect(store.trainerSessions, isEmpty);
-      await _advance(tester, 49);
+      await _advance(tester, 8);
       expect(store.trainerSessions.single.full, isTrue);
       expect(store.sessions, hasLength(2));
       await tester.pumpWidget(const SizedBox());

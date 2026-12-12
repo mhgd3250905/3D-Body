@@ -15,7 +15,12 @@ void main() {
 
   test('display rounds the current scene schedule up to a minute', () {
     final plan = catalog.plansForAngle(11).last;
-    final builder = sdk.SessionBuilder(rhythms: shared.rhythms);
+    final guides = sdk.CatalogVoiceIndex.fromCatalogJson(shared.pack.raw);
+    final builder = sdk.SessionBuilder(
+      rhythms: shared.rhythms,
+      voiceGuideFor: guides.guide,
+      guideSideSwitchSecondsFor: guides.sideSwitchSeconds,
+    );
     final estimates = <int>{};
     for (final scene in ['A', 'B', 'C']) {
       final resolved = shared.authoredPlan(plan, catalog, scene);

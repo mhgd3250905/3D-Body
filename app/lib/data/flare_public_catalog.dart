@@ -101,8 +101,8 @@ trainer.Rhythm _publicRhythm(
   return rhythm;
 }
 
-/// The fitter sees the same per-rep cycle as the player. One-off lead and full
-/// phases remain on the SDK rhythm and are measured by executionTiming.
+/// PlanDuration multiplies repSeconds by both sides for a per-side dose.
+/// The player already includes both sides in an alternating count.
 coach.Catalog flareCoachCatalogFromPublic(
   coach.PoseHubAppTestCatalog pack, {
   Map<String, trainer.Rhythm>? rhythms,
@@ -118,7 +118,11 @@ coach.Catalog flareCoachCatalogFromPublic(
       drills.add(drill.raw);
       continue;
     }
-    final cycle = rhythm.cycleFor();
+    // Some paired counts (e.g. s-9090) prescribe the pair as a whole.
+    // Only a unilateral dose will be multiplied by two by PlanDuration.
+    final cycle = drill.unilateral
+        ? rhythm.planRepSecondsFor()
+        : rhythm.cycleFor();
     if (!cycle.isFinite || cycle <= 0) {
       drills.add(drill.raw);
       continue;
