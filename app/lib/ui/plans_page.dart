@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -1461,7 +1462,7 @@ class RoutineEditorPage extends StatefulWidget {
   final TrainingRoutine? routine;
   final String? seedName;
   final List<String> seedDrillIds;
-  final VoidCallback? onDeleted;
+  final FutureOr<void> Function()? onDeleted;
   final Future<bool> Function()? allowSave;
   final bool readOnly;
   @override
@@ -1476,6 +1477,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
     ...(widget.routine?.drillIds ?? widget.seedDrillIds),
   ];
   bool _busy = false;
+  bool _saveFailed = false;
 
   @override
   void dispose() {
@@ -1496,6 +1498,17 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
     setState(() => _ids = [..._ids, ...picked]);
   }
 
+  Future<void> _delete() async {
+    final remove = widget.onDeleted;
+    if (widget.readOnly || _busy || remove == null) return;
+    setState(() => _busy = true);
+    try {
+      await remove();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _save() async {
     if (widget.readOnly ||
         _busy ||
@@ -1513,13 +1526,20 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
     final existing = widget.routine;
     TrainingRoutine? saved;
     if (existing == null) {
-      saved = await widget.store.createRoutine(name, _ids);
+      saved = await widget.store.createRoutine(name, List.of(_ids));
     } else {
-      await widget.store.updateRoutine(existing.id, name: name, drillIds: _ids);
-      saved = widget.store.routineById(existing.id);
+      final updated = await widget.store.updateRoutine(
+        existing.id,
+        name: name,
+        drillIds: List.of(_ids),
+      );
+      if (updated) saved = widget.store.routineById(existing.id);
     }
     if (!mounted) return;
-    setState(() => _busy = false);
+    setState(() {
+      _busy = false;
+      _saveFailed = saved == null;
+    });
     if (saved != null) {
       FlareHaptics.success();
       widget.onSaved(saved);
@@ -1543,7 +1563,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
     final full = _ids.length >= TrainingRoutine.maxDrills;
     return FlareNavPage(
       title: widget.routine == null ? s.planNew : s.planEdit,
-      onBack: widget.onBack,
+      onBack: _busy ? () {} : widget.onBack,
       blurBackdrop: false,
       body: ScrollEdge(
         child: ReorderableListView.builder(
@@ -1562,7 +1582,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
                 field: TextField(
                   key: const ValueKey('routine-name'),
                   controller: _name,
-                  readOnly: widget.readOnly,
+                  readOnly: widget.readOnly || _busy,
                   canRequestFocus: !widget.readOnly,
                   maxLength: TrainingRoutine.maxName,
                   textInputAction: TextInputAction.done,
@@ -1605,7 +1625,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
                       leading: const FlareRowIcon(Icons.add_rounded),
                       title: s.planAddDrills,
                       trailing: const SizedBox.shrink(),
-                      onTap: widget.readOnly || full ? null : _add,
+                      onTap: widget.readOnly || _busy || full ? null : _add,
                     ),
                   ],
                 ),
@@ -1618,9 +1638,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
                         title: s.planDelete,
                         destructive: true,
                         trailing: const SizedBox.shrink(),
-                        onTap: widget.readOnly || _busy
-                            ? null
-                            : widget.onDeleted,
+                        onTap: widget.readOnly || _busy ? null : _delete,
                       ),
                     ],
                   ),
@@ -1630,7 +1648,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
           ),
           itemCount: drills.length,
           onReorderItem: (from, to) {
-            if (widget.readOnly) return;
+            if (widget.readOnly || _busy) return;
             FlareHaptics.selection();
             setState(() {
               final id = _ids.removeAt(from);
@@ -1668,7 +1686,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
                       size: 20,
                       color: FlareColors.dim,
                     ),
-                    onPressed: widget.readOnly
+                    onPressed: widget.readOnly || _busy
                         ? null
                         : () {
                             FlareHaptics.light();
@@ -1676,7 +1694,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
                           },
                   ),
                   ReorderableDragStartListener(
-                    enabled: !widget.readOnly,
+                    enabled: !widget.readOnly && !_busy,
                     index: index,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(4, 12, 8, 12),
@@ -1693,10 +1711,29 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
         ),
       ),
       bottomBar: FlareBottomAction(
-        child: PrimaryAction(
-          key: const ValueKey('routine-save'),
-          label: s.planSave,
-          onPressed: widget.readOnly || _busy || _ids.isEmpty ? null : _save,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_saveFailed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    s.saveFailed,
+                    style: TextStyle(color: FlareColors.danger),
+                  ),
+                ),
+              ),
+            PrimaryAction(
+              key: const ValueKey('routine-save'),
+              label: s.planSave,
+              onPressed: widget.readOnly || _busy || _ids.isEmpty
+                  ? null
+                  : _save,
+            ),
+          ],
         ),
       ),
     );

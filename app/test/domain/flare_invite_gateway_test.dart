@@ -70,4 +70,22 @@ void main() {
     ));
     expect(calls, ['POST /v1/invites/redeem', 'GET /v1/invites/status']);
   });
+
+  test(
+    'paid access keeps the Worker inactive invite decision separate',
+    () async {
+      final gateway = FlareInviteGateway(
+        Uri.parse('$url/v1'),
+        client: MockClient(
+          (_) async =>
+              http.Response('{"status":"inactive","regularAccess":true}', 200),
+        ),
+      );
+      addTearDown(gateway.close);
+      expect(
+        (await gateway.status('payer')).result,
+        InviteResult.alreadyMember,
+      );
+    },
+  );
 }

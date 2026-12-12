@@ -3,6 +3,12 @@
 ## 当前 App 消费来源
 
 - 首页、专项教学和本地 `flare-v5` 演示使用 [V5 交付包](flare-v5-model-2026-11-18.md)的模型与动作。根目录网页 R17 与旧版 App R17 的来源见 [v42/R17 记录](motion-v42.md)。
+- 随包公共媒体清单 `assets/public_media/catalog.json` 为 **r2-v44**。Flare 接入提交 `2b22570896daa6d1207d38f982809cb07cd90dca`，清单中的 Pose-Hub 源提交 `059a9ec9e4069cc492cccbae346dd4d59ec1971b`。共 340 个媒体 ID，7,233,960 字节，SHA-256 `aebb8ff664054fe9e0247d76cdb070ab7dcfa9866be0f8be6b1bb843284a8317`，与 [SDK 更新配置](../lib/data/posehub_catalog_updates.dart) 和 [Android 2128](verification.md#android-invite-voice-2128) 一致。
+- 随包语义目录 `assets/public_media/catalog/catalog.json` 有 339 个动作。两目录均包含 [静态授权清单](../lib/data/flare_action_scope.dart) 的 258 个 ID。启用更高版本的目录后，[公共动作库](../lib/data/flare_shared_library.dart) 可以按规则展示新增动作，AI 授权范围保持不变。
+- 封面、缩略图和离线首帧随包提供。训练视频按需下载，缓存命中后可复用。r2-v44 的 `readyCount=340` 表示素材就绪，目录仍标记为 `test-unreviewed`、`reviewed=false`、`releaseEligible=false`。
+
+## 历史随包来源 r2-v40
+
 - 随包公共媒体清单 `assets/public_media/catalog.json` 使用 **r2-v40**。Flare 接入提交为 `979a7197223e31354a241e4bfac8cae31492305d`，Pose-Hub 源提交为 `184653ae5c04db5f7e82c9094627daa0add94947`。清单含 300 个媒体 ID、6,331,805 字节，SHA-256 `46f43086451154ce860825a399d2be8aa4f9c90582098de97f1e1f1a7ff85172`。
 - 随包语义目录 `assets/public_media/catalog/catalog.json` 为 **299 个动作**。App 公共浏览与 AI 的静态授权清单 `lib/data/flare_action_scope.dart` 有 **258 个 ID**，均在随包媒体和语义目录中。计划补充动作与本地 V5 演示分别计算。
 - 随包提供封面、缩略图和离线首帧。视频首次使用由 SDK 按需下载，缓存命中可复用。r2-v40 的目录标记为 `test-unreviewed`、`reviewed=false`、`releaseEligible=false`，`readyCount` 记录素材状态。商店包身份见 [版本台账](version-ledger.md)，具体校验和离线范围见 [验证记录](verification.md#ios-1018-内置-r2-v402026-12-01)。

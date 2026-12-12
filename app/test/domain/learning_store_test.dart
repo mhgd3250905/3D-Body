@@ -542,6 +542,89 @@ void main() {
     },
   );
 
+  test(
+    'failed routine writes never publish or leak into a later save',
+    () async {
+      final storage = MemoryStorage()..failWrite = true;
+      final store = LearningStore(catalog: catalog, storage: storage);
+      await store.initialize();
+      addTearDown(store.dispose);
+      expect(await store.createRoutine('Draft', ['abs-A']), isNull);
+      expect(store.routines, isEmpty);
+      expect(store.trainingDataRevision, 0);
+      storage.failWrite = false;
+      final saved = (await store.createRoutine('Retry', ['abs-B']))!;
+      storage.failWrite = true;
+      expect(await store.updateRoutine(saved.id, name: 'Unwritten'), isFalse);
+      expect(store.routines.single.name, 'Retry');
+      expect(await store.deleteRoutine(saved.id), isFalse);
+      expect(store.routines.single.name, 'Retry');
+      storage.failWrite = false;
+      await store.updateSettings(tier: 'C');
+      final reopened = LearningStore(catalog: catalog, storage: storage);
+      addTearDown(reopened.dispose);
+      await reopened.initialize();
+      expect(reopened.routines.single.name, 'Retry');
+      expect(reopened.settings.tier, 'C');
+      expect(await store.deleteRoutine(saved.id), isTrue);
+      expect(await store.deleteRoutine(saved.id), isFalse);
+      storage.failWrite = true;
+      expect(await store.restoreRoutine(saved, 0), isFalse);
+      expect(store.routines, isEmpty);
+    },
+  );
+
+  test('blocked storage cannot acknowledge a new routine', () async {
+    final storage = MemoryStorage(value: 'keep')..failRead = true;
+    final store = LearningStore(catalog: catalog, storage: storage);
+    addTearDown(store.dispose);
+    await store.initialize();
+    expect(await store.createRoutine('Draft', ['abs-A']), isNull);
+    expect(store.routines, isEmpty);
+    expect(storage.value, 'keep');
+    expect(storage.writes, isEmpty);
+  });
+
+  test(
+    'queued plans and settings survive a delayed write and a fixed clock',
+    () async {
+      final hold = Completer<void>();
+      final storage = MemoryStorage()..holdFirstWrite = hold;
+      final store = LearningStore(
+        catalog: catalog,
+        storage: storage,
+        now: () => day,
+      );
+      addTearDown(store.dispose);
+      await store.initialize();
+      final first = store.createRoutine('A', ['abs-A']);
+      final second = store.createRoutine('B', ['abs-B']);
+      final settings = store.updateSettings(tier: 'B');
+      await Future<void>.delayed(Duration.zero);
+      hold.complete();
+      final a = (await first)!;
+      final b = (await second)!;
+      expect(await settings, isTrue);
+      expect(a.id, isNot(b.id));
+      final restored = LearningStore(catalog: catalog, storage: storage);
+      addTearDown(restored.dispose);
+      await restored.initialize();
+      expect(restored.routines.map((r) => r.name), ['A', 'B']);
+      expect(restored.settings.tier, 'B');
+      await Future.wait([
+        restored.addToRoutine(a.id, 'abs-C'),
+        restored.addToRoutine(a.id, 'deltoids-A'),
+      ]);
+      expect(restored.routineById(a.id)!.drillIds, [
+        'abs-A',
+        'abs-C',
+        'deltoids-A',
+      ]);
+      await restored.deleteRoutine(a.id);
+      expect(restored.routines.single.id, b.id);
+    },
+  );
+
   test('every preset resolves one drill per group in each scene', () {
     for (final preset in PresetPlan.all) {
       for (final tier in ['A', 'B', 'C']) {

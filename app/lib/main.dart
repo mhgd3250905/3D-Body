@@ -86,11 +86,13 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
         const String.fromEnvironment('FLARE_REVENUECAT_ANDROID_KEY'),
       ),
       offerStorage: SharedPreferencesLocalStateStorage(),
+      entitlementStorage: SharedPreferencesLocalStateStorage(),
       invites: _membershipInvites(),
     ),
     (false, TargetPlatform.iOS) => FlareMembership(
       FlareRevenueCat(const String.fromEnvironment('FLARE_REVENUECAT_IOS_KEY')),
       offerStorage: SharedPreferencesLocalStateStorage(),
+      entitlementStorage: SharedPreferencesLocalStateStorage(),
       invites: _membershipInvites(),
     ),
     _ => null,
@@ -121,6 +123,7 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
   final _ownedMedia = <sdk.TrainingMediaPolicy>[];
 
   Future<(Catalog, LearningStore)> _load() async {
+    final cachedMembership = _membership?.loadCached();
     final pack = loadFlarePublicCatalog(
       verifiedCache: widget.catalogUpdates?.updater.store,
     );
@@ -150,6 +153,7 @@ class _FlareBootstrapState extends State<FlareBootstrap> {
     _localizedCatalogs.clear();
     final store = LearningStore(catalog: catalog);
     await store.initialize();
+    await cachedMembership;
     _store?.removeListener(_storeChanged);
     _store = store..addListener(_storeChanged);
     if (mounted) _storeChanged();

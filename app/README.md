@@ -36,9 +36,9 @@ Android 会员测试 APK 和 Google Play 正式 AAB 在构建时都需要注入 
 
 ## AI 定制（共享 SDK Chat）
 
-计划页「AI 定制」支持描述需求、多轮补充，以及保存或开始训练。入口仅在中文界面且配置有效时显示。`ugk_coach_chat` 管理会话、卡片与输入区，Flare 负责生命周期、本地持久化和业务回调。宿主通过 `CoachChatAgentMode.qaV2` 和 App 提供的 AI 标签配置 SDK。版本以 `pubspec.lock` 和[版本台账](docs/version-ledger.md)为准。
+当前计划页和设置页均隐藏 AI 入口，中文界面和已配置网关的构建也一样。可用 [入口可见性测试](test/ui/coach_entry_visibility_test.dart) 核对两种配置。
 
-默认使用 UGK New API 中转站，`UGK_COACH_API_KEY` 承载中转站给本 App 发的独立令牌；令牌保存在本机配置，开发运行使用 `flutter run --dart-define-from-file=coach.local.json`。无有效 Key/relay token 时全部 AI 入口隐藏；`UGK_COACH_RELAY_TOKEN` 仅用于可选的自写 Worker 接口，当前 New API 路线不需要它。配置、剂量与安全边界见 [AI 定制说明](docs/ai-coach.md)。
+仓库保留共享 SDK 的聊天与本地历史功能。使用会员控制器时，聊天客户端读取 `FLARE_AI_GATEWAY_URL`。旧的 Key 和中转令牌配置仅适用于未接入会员控制器的宿主。详见 [AI 定制说明](docs/ai-coach.md)。
 
 ## 当前体验
 

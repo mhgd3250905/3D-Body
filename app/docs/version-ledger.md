@@ -1,5 +1,27 @@
 # Flare 版本管理台账
 
+## 源码与交付核对（2026-12-12）
+
+此次审查以 `origin/master` 的 `c2b162684ff1392b0492563f0e1fff5ed8814ea0` 为基线。[源码](../pubspec.yaml)声明 `1.0.15+64`，四个共享 SDK 包均为 `1.0.3`，[锁文件](../pubspec.lock)固定 `3a4318a9ed6a03e98374a3b39554646814989e48`，内置 [r2-v44](asset-sources.md)。安装包可在构建时单独指定版本。
+
+主线最近记录的 Android 送审包是 [2128](#android-invite-voice-2128)，12 月 7 日提交时为审核中。iOS 最近记录见 [1.0.18（57）](#r2-v40-正式版送审2026-12-01)。本次核对了仓库、本机产物和 Android 真机，两个商店的后续状态均待回读。
+
+<a id="android-reliability-2134"></a>
+
+### 可靠性修复分支 Android 真机包 2134（2026-12-12）
+
+[PR #154](https://github.com/mhgd3250905/3D-Body/pull/154) 的运行代码与 `fb521d2` 一致。**1.0.26（2134）**，`dev.mhgd.flare`，arm64-v8a，stable，内置 r2-v44。基于主线 `c2b1626`，只包含本轮修复，不包括独立分支动作选择器和肌群计划改版。命令行指定包版本，未修改源码版本声明，未提交 Google Play。
+
+本地交付 `Flare-1.0.26-vc2134-stable-release-arm64.apk`，95,645,762 字节，SHA-256 `53a14bf8053c87a72e2b217101535b4502e4948714b8ccbd8307c6ec06192d8a`。与本机 2129 签名一致。小米 Android 17 已验证 2129 → 2134 覆盖安装、冷启动和播放速度保留。[验证范围和限制](verification.md#flare-reliability-20261212)。
+
+<a id="android-membership-offline-2133"></a>
+
+### 独立分支会员离线恢复测试包 2133（2026-12-11）
+
+`codex/flare-action-picker` 的本机 APK 为 **1.0.25（2133）**，`dev.mhgd.flare`，arm64-v8a，stable 渠道，内置 r2-v44。构建提交 `96bc9dd4b204940c490865e7f5ffa6eaac93ae76`，交付记录 `ef60bd5`。本次核对的主线基线未包含该提交。此 APK 仅供本地测试，未提交 Google Play，覆盖安装及断网表现待验收。
+
+12 月 12 日重新核对 `Flare-1.0.25-vc2133-stable-release-arm64.apk`，95,652,830 字节，SHA-256 `652572e3b2fc638e7fe4e36456ad960bd6d7abaee9208ded9fad39723e921de0`，与该分支台账一致。
+
 <a id="android-invite-voice-2128"></a>
 
 ## Android 邀请码与语音正式候选 2128（2026-12-07）
@@ -9,6 +31,12 @@
 AAB 为 `E:/AII-3D/flare-releases/invite-voice-production-20261207/Flare-1.0.21-vc2128-stable-play-upload.aab`，137,744,972 字节，SHA-256 为 `b444cc3e0fbbede5f4ac3bdc7958fbcab6802308b8d7251830ec8b29c85ed016`。[验证记录](verification.md#android-invite-voice-2128)
 
 2026-12-07 19:09（北京时间）提交 Google Play 正式版 #16，Play 提交详情回读为「审核中」。仅送审该版本，覆盖现有 178 个国家和地区，发布比例 100%。自管式发布关闭，获批后自动上线。
+
+<a id="android-sdk-catalog-stable-2126"></a>
+
+## Android 2126 同号产物说明（2026-12-04）
+
+[2128 验证记录](verification.md#android-invite-voice-2128)中的上传证书与语音对照包，指 `release/sdk-catalog` 台账提交 `04e1728a1bd0d640ff25b111ac0f10593dd1cd0c` 记录的 **stable 候选 AAB**。该包构建源码为 `8a04c53472ddfca45c49b88fd9e84d4698ac67d2`，文件名 `Flare-1.0.20-vc2126-stable-play-upload.aab`，台账 SHA-256 为 `322f7973750b6aef04c71016de280d0ba7f7e9d476665ee95b66bb176b585aa3`。下方同号的 **dev APK** 用于真机测试，签名和构建源均不同。
 
 <a id="android-counted-intro-outro-2126"></a>
 
@@ -34,7 +62,9 @@ AAB 为 `E:/AII-3D/flare-releases/invite-voice-production-20261207/Flare-1.0.21-
 - APK 为 `Flare-1.0.20-vc2124-catalog-update-dev-arm64.apk`，86,477,383 字节，SHA-256 为 `1253fb7a8913854014e3418869b4598c2cedf72de0dd5dd3d2eec68c63666b10`。开发证书 SHA-256 为 `3761270a4764157f0e389014a9e5b800b05403bfddce0f4f7f8c039f6a53bdc7`，与 2119 和 2123 测试 APK 一致。
 - 2026-12-03 核实 dev 指针为 r2-v44。真机安装和线上下载待验收。[构建与测试记录](verification.md#android-动作库热更新2026-12-03)
 
-## 当前版本检查点（2026-12-02）
+<a id="当前版本检查点2026-12-02"></a>
+
+## 历史版本检查点（2026-12-02）
 
 从最新 `origin/master` 开发。本次收束的主线产品基线是 `f7ecc0ca0902f8d1d671b4e5345b2ff1977d4d01`。App 的 `pubspec.yaml` 声明 `1.0.15+64`，四个共享 SDK 包均为 `1.0.3`，锁定 `bc1055e8ef179110f014113dacee63657f9e0bc6`。实际商店和真机版本按各自构建回执记录。随包公共资源以 [资产来源](asset-sources.md) 为准。
 
