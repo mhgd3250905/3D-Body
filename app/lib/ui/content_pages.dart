@@ -2,6 +2,8 @@ import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import '../control/learning_store.dart';
 import '../data/catalog.dart';
+import '../data/flare_shared_library.dart';
+import '../l10n/languages.dart';
 import 'components.dart';
 import 'motion.dart';
 import 'theme.dart';
@@ -718,7 +720,7 @@ class _ProgressPageState extends State<ProgressPage> {
     final today = (widget.now ?? DateTime.now)();
     final day = DateTime(today.year, today.month, today.day);
     final days = store.trainingDates;
-    final logged = store.sessions
+    final logged = store.activity
         .where((x) => x.completedSets > 0 || x.activeSeconds > 0)
         .toList();
     final navInset = flareNavInset(context);
@@ -755,26 +757,7 @@ class _ProgressPageState extends State<ProgressPage> {
                         in (logged
                               ..sort((a, b) => b.endedAt.compareTo(a.endedAt)))
                             .take(30))
-                      if (widget.catalog.drillById(session.drillId)
-                          case final Drill drill)
-                        FlareListRow(
-                          title: drill.name,
-                          subtitle:
-                              '${_dateLabel(session.startedAt.toLocal(), day, s.todayLabel, s.localeName)} · ${s.setsLabel(session.completedSets, session.plannedSets).replaceAll(' ', '\u00a0')}',
-                          trailing: _StatusTag(
-                            label: session.pain
-                                ? s.painFlag
-                                : session.completed
-                                ? s.completed
-                                : s.incomplete,
-                            color: session.pain
-                                ? FlareColors.warning
-                                : session.completed
-                                ? FlareColors.success
-                                : FlareColors.dim,
-                          ),
-                          onTap: () => widget.onDrill(drill),
-                        ),
+                      _recordRow(context, session, day),
                   ],
                 ),
               ],
@@ -785,6 +768,46 @@ class _ProgressPageState extends State<ProgressPage> {
       onBack: widget.onBack,
       blurBackdrop: false,
       body: body,
+    );
+  }
+
+  Widget _recordRow(
+    BuildContext context,
+    TrainingSession session,
+    DateTime day,
+  ) {
+    final s = context.strings;
+    final drill = widget.catalog.drillById(session.drillId);
+    final name =
+        drill?.name ??
+        FlareShared.current?.nameOf(
+          session.drillId,
+          languageForLocale(Localizations.localeOf(context)),
+        ) ??
+        session.drillId;
+    final date = _dateLabel(
+      session.endedAt.toLocal(),
+      day,
+      s.todayLabel,
+      s.localeName,
+    );
+    final sets = s.setsLabel(session.completedSets, session.plannedSets);
+    return FlareListRow(
+      title: name,
+      subtitle: '$date · ${sets.replaceAll(' ', '\u00a0')}',
+      trailing: _StatusTag(
+        label: session.pain
+            ? s.painFlag
+            : session.completed
+            ? s.completed
+            : s.incomplete,
+        color: session.pain
+            ? FlareColors.warning
+            : session.completed
+            ? FlareColors.success
+            : FlareColors.dim,
+      ),
+      onTap: drill == null ? null : () => widget.onDrill(drill),
     );
   }
 

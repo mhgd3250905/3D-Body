@@ -1118,14 +1118,20 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
     }
   }
 
-  void _deleteRoutine(TrainingRoutine routine) {
+  Future<void> _deleteRoutine(TrainingRoutine routine) async {
     final index = store.routines.indexWhere((row) => row.id == routine.id);
+    final edit = _editing;
+    final deleted = await store.deleteRoutine(routine.id);
+    if (!mounted) return;
+    if (!deleted) {
+      await _result(Future.value(false));
+      return;
+    }
     setState(() {
-      _editing = null;
-      _routine = null;
+      if (identical(_editing, edit)) _editing = null;
+      if (_routine?.id == routine.id) _routine = null;
     });
     final s = context.strings;
-    unawaited(_result(store.deleteRoutine(routine.id)));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -1134,7 +1140,7 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
             label: s.undo,
-            onPressed: () => store.restoreRoutine(routine, index),
+            onPressed: () => _result(store.restoreRoutine(routine, index)),
           ),
         ),
       );
@@ -1577,8 +1583,8 @@ class _FlareShellState extends State<FlareShell> with WidgetsBindingObserver {
             },
             onDeleted: routine == null
                 ? null
-                : () {
-                    if (_hasPremium) _deleteRoutine(routine);
+                : () async {
+                    if (_hasPremium) await _deleteRoutine(routine);
                   },
           ),
         ),

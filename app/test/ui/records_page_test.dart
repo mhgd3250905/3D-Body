@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flare/control/learning_store.dart';
+import 'package:flare/data/flare_shared_library.dart';
 import 'package:flare/l10n/app_localizations.dart';
 import 'package:flare/ui/content_pages.dart';
 import 'package:flare/ui/plans_page.dart';
 import 'package:flare/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ugk_trainer_runtime/engine.dart' as sdk;
 
 import '../domain/fixtures.dart';
+import '../domain/learning_store_test.dart' show MemoryStorage;
 
 class _Memory implements LocalStateStorage {
   String? value;
@@ -107,6 +112,152 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('records-celebrate')), findsNothing);
   });
+
+  testWidgets('a pending delete cannot be repeated or raced by save', (
+    tester,
+  ) async {
+    final store = LearningStore(catalog: catalog, storage: _Memory());
+    await store.initialize();
+    addTearDown(store.dispose);
+    final existing = await store.createRoutine('Test', ['abs-A']);
+    final held = Completer<void>();
+    var deletes = 0;
+    var saves = 0;
+    await tester.pumpWidget(
+      _app(
+        RoutineEditorPage(
+          catalog: catalog,
+          store: store,
+          routine: existing,
+          onBack: () {},
+          onSaved: (_) => saves++,
+          onDeleted: () async {
+            deletes++;
+            await held.future;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final delete = find.byKey(const ValueKey('routine-delete'));
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pump();
+    await tester.tap(delete, warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const ValueKey('routine-save')),
+      warnIfMissed: false,
+    );
+    await tester.pump();
+    held.complete();
+    await tester.pumpAndSettle();
+    expect((deletes, saves), (1, 0));
+  });
+
+  for (final editing in [false, true]) {
+    testWidgets('routine save only closes on success (editing: $editing)', (
+      tester,
+    ) async {
+      final storage = MemoryStorage();
+      final store = LearningStore(catalog: catalog, storage: storage);
+      await store.initialize();
+      addTearDown(store.dispose);
+      final existing = editing
+          ? await store.createRoutine('Old', ['abs-A'])
+          : null;
+      var calls = 0;
+      await tester.pumpWidget(
+        _app(
+          RoutineEditorPage(
+            catalog: catalog,
+            store: store,
+            routine: existing,
+            seedDrillIds: const ['abs-A'],
+            onBack: () {},
+            onSaved: (_) => calls++,
+          ),
+        ),
+      );
+      await tester.enterText(find.byKey(const ValueKey('routine-name')), 'New');
+      storage.failWrite = true;
+      final save = find.byKey(const ValueKey('routine-save'));
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(calls, 0);
+      expect(find.text('New'), findsOneWidget);
+      expect(find.textContaining('保存未完成'), findsOneWidget);
+      storage.failWrite = false;
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(calls, 1);
+      expect(store.routines.single.name, 'New');
+    });
+  }
+
+  testWidgets(
+    'SDK history shows localized names and the same day as the heatmap',
+    (tester) async {
+      final shared = await tester.runAsync(FlareShared.load);
+      final previous = FlareShared.current;
+      FlareShared.current = shared!;
+      addTearDown(() => FlareShared.current = previous);
+      final store = LearningStore(catalog: catalog, storage: _Memory());
+      await store.initialize();
+      addTearDown(store.dispose);
+      final end = DateTime(2026, 12, 12, 0, 1);
+      await store.saveTrainerSession(
+        sdk.SessionResult(
+          sessionId: 'night',
+          planId: 'adductors',
+          planTitle: 'Adductors',
+          startedAt: end.subtract(const Duration(minutes: 2)),
+          endedAt: end,
+          activeSeconds: 120,
+          endedEarly: false,
+          completedExercises: 2,
+          totalExercises: 2,
+          items: [
+            for (final (index, id) in [
+              'h-butterfly-active',
+              'retired-action',
+            ].indexed)
+              sdk.ItemResult(
+                exerciseId: id,
+                blockIndex: 0,
+                itemInBlock: index,
+                plannedSets: 1,
+                completedSets: 1,
+                activeSeconds: 60,
+                status: sdk.ItemStatus.completed,
+              ),
+          ],
+          discomfort: const [],
+        ),
+      );
+      await tester.pumpWidget(
+        _app(
+          ProgressPage(
+            catalog: catalog,
+            store: store,
+            onDrill: (_) => fail('No local drill'),
+            now: () => end,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(shared.nameOf('h-butterfly-active', 'zh')!),
+        findsOneWidget,
+      );
+      expect(find.text('retired-action'), findsOneWidget);
+      expect(find.textContaining('00:01'), findsNWidgets(2));
+      await tester.tap(find.text('retired-action'), warnIfMissed: false);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('picker: added is a dimmed 已加入 tag, a new pick is numbered', (
     tester,

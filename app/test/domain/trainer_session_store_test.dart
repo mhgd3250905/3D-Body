@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flare/control/learning_store.dart';
+import 'package:flare/data/catalog.dart';
+import 'package:flare/data/flare_shared_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ugk_coach/ugk_coach.dart' as uc;
 import 'package:ugk_trainer_runtime/engine.dart' as sdk;
@@ -180,6 +182,114 @@ void main() {
     addTearDown(store.dispose);
     return store;
   }
+
+  TestWidgetsFlutterBinding.ensureInitialized();
+  Future<void> checkWorkout(
+    Catalog plans,
+    FlareShared shared,
+    FlarePlan authored,
+    String scene,
+  ) async {
+    final plan = shared.authoredPlan(authored, plans, scene);
+    final phases = shared.sessionBuilder().phases(plan);
+    final elapsed = phases.fold(0.0, (total, phase) => total + phase.seconds);
+    final engine = sdk.SessionEngine(phases)..update(elapsed + 1);
+    expect(engine.done, isTrue);
+    final result = sdk.SessionRecorder(
+      plan: plan,
+      totalExercises: plan.items.length,
+      startedAt: DateTime.now().subtract(Duration(seconds: elapsed.ceil())),
+    ).finish(engine, activeSeconds: elapsed);
+    expect(result.full, isTrue);
+    final work = result.items.fold(
+      0,
+      (sum, item) => sum + item.activeSeconds.round(),
+    );
+    expect(work, greaterThan(0));
+    final storage = MemoryStorage();
+    final store = await open(storage);
+    await store.saveTrainerSession(result);
+    final reopened = await open(storage);
+    for (final view in [store, reopened]) {
+      expect(view.trainerSessions.single.completedExercises, plan.items.length);
+      expect(
+        view.totalActiveSeconds,
+        work,
+        reason: '${plan.id} / ${plan.items.length} exercises',
+      );
+      expect(
+        view.activity.map((row) => row.drillId),
+        unorderedEquals(result.items.map((item) => item.exerciseId)),
+        reason: '${plan.id} / $scene',
+      );
+      expect(view.trainingDates, hasLength(1));
+      expect(view.streakDays, 1);
+    }
+  }
+
+  test('all built-in angle and muscle workouts count after restart', () async {
+    final plans = loadCatalogFixture(includeFlarePlans: true);
+    final shared = await FlareShared.load();
+    final authored = [
+      for (final phase in plans.flarePlanAngles) ...plans.plansForAngle(phase),
+      for (final group in plans.flarePlanMuscles)
+        ...plans.plansForMuscle(group),
+    ];
+    expect(
+      authored.map((p) => p.id).toSet(),
+      hasLength(plans.flarePlanCounts.plans),
+    );
+    for (final plan in authored) {
+      for (final scene in ['A', 'B', 'C']) {
+        await checkWorkout(plans, shared, plan, scene);
+      }
+    }
+  });
+
+  test(
+    'mixed history counts repeated SDK items once per position, even across retries',
+    () async {
+      final storage = MemoryStorage();
+      final store = LearningStore(
+        catalog: catalog,
+        storage: storage,
+        now: () => _start,
+      );
+      await store.initialize();
+      addTearDown(store.dispose);
+      final result = _result(
+        items: [
+          _item(0),
+          _item(1, exercise: 'h-butterfly-active', seconds: 20),
+          _item(
+            2,
+            exercise: 'h-butterfly-active',
+            status: sdk.ItemStatus.partial,
+            completed: 0,
+            seconds: 5,
+          ),
+          _item(
+            3,
+            exercise: 'removed',
+            status: sdk.ItemStatus.notReached,
+            completed: 0,
+            seconds: 0,
+          ),
+          _item(4, exercise: 'invalid', completed: 2, planned: 1),
+        ],
+      );
+      await store.saveTrainerSession(result);
+      await store.saveTrainerSession(result);
+      expect(store.sessions, hasLength(1));
+      expect(store.todayActiveSeconds, 37);
+      expect(store.weekTrainingDays, 1);
+      expect(store.completedTodayIds, {'abs-A', 'h-butterfly-active'});
+      final restored = await open(storage);
+      expect(restored.totalActiveSeconds, 37);
+      expect(restored.sessions, hasLength(1));
+      expect(restored.trainerSessionJson.single, result.toJson());
+    },
+  );
 
   test(
     'full SDK result and legacy item rows persist together, retry is idempotent',

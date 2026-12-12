@@ -46,6 +46,7 @@ class LearningStore extends ChangeNotifier {
   List<String> _todayIds = [];
   List<TrainingRoutine> _routines = [];
   List<TrainingSession> _sessions = [];
+  List<TrainingSession>? _activity;
   // Detached SDK JSON snapshots retain every public result field. Expose
   // decoded copies so mutable SDK lists/maps cannot change stored history.
   List<Map<String, dynamic>> _trainerSessions = [];
@@ -69,7 +70,26 @@ class LearningStore extends ChangeNotifier {
   bool get persistenceBlocked => _corruptState || !_readSucceeded;
   List<String> get todayIds =>
       List.unmodifiable(_todayDate == _today ? _todayIds : <String>[]);
+
+  /// Original v1 records for backup and legacy resume only.
   List<TrainingSession> get sessions => List.unmodifiable(_sessions);
+
+  /// Shared exercises may have no entry in the v1 drill catalog. Rebuild
+  /// missing rows in memory, never modifying or duplicating either archive.
+  List<TrainingSession> get activity => _activity ??= _buildActivity();
+
+  List<TrainingSession> _buildActivity() {
+    final rows = {for (final row in _sessions) row.id: row};
+    for (final json in _trainerSessions) {
+      final result = trainer.SessionResult.fromJson(json);
+      for (final item in result.items) {
+        final row = TrainingSession.fromTrainerItem(result, item);
+        if (row != null) rows.putIfAbsent(row.id, () => row);
+      }
+    }
+    return List.unmodifiable(rows.values);
+  }
+
   List<trainer.SessionResult> get trainerSessions => List.unmodifiable([
     for (final json in _trainerSessions)
       trainer.SessionResult.fromJson(_copyJson(json)),
@@ -103,20 +123,20 @@ class LearningStore extends ChangeNotifier {
   /// Completed rows are distinct by stable session ID. Pain is retained in the
   /// history but never automatically marks a lesson or gate as passed.
   Set<String> get completedTodayIds => Set.unmodifiable(
-    _sessions
+    activity
         .where(
           (session) =>
               session.completed && _dateStamp(session.endedAt) == _today,
         )
         .map((session) => session.drillId),
   );
-  int get todayActiveSeconds => _sessions
+  int get todayActiveSeconds => activity
       .where((session) => _dateStamp(session.endedAt) == _today)
       .fold(0, (sum, session) => sum + session.activeSeconds);
   int get totalActiveSeconds =>
-      _sessions.fold(0, (sum, session) => sum + session.activeSeconds);
+      activity.fold(0, (sum, session) => sum + session.activeSeconds);
 
-  Set<String> get _trainingDays => _sessions
+  Set<String> get _trainingDays => activity
       .where(
         (session) => session.completedSets > 0 || session.activeSeconds > 0,
       )
@@ -271,6 +291,7 @@ class LearningStore extends ChangeNotifier {
     _todayIds = todayIds;
     _sessions = sessions;
     _trainerSessions = trainerSessions;
+    _activity = null;
     _completedLessonIds = lessons;
     _gateReports = gates;
     _assessmentGrades = grades;
@@ -283,7 +304,7 @@ class LearningStore extends ChangeNotifier {
     _preservedRoot = json;
   }
 
-  Map<String, dynamic> _snapshotData() => {
+  Map<String, dynamic> _snapshotData(List<TrainingRoutine> routines) => {
     ..._preservedRoot,
     'version': 1,
     'safetyAccepted': _safetyAccepted,
@@ -299,7 +320,7 @@ class LearningStore extends ChangeNotifier {
     'gateReports': _gateReports,
     'assessmentGrades': _assessmentGrades,
     'startStage': _startStage,
-    'routines': _routines.map((routine) => routine.toJson()).toList(),
+    'routines': routines.map((routine) => routine.toJson()).toList(),
     if (_celebratedStreak > 0) 'celebratedStreak': _celebratedStreak,
   };
 
@@ -309,22 +330,50 @@ class LearningStore extends ChangeNotifier {
     }
   }
 
-  Future<bool> _persist({bool trainingDataChanged = false}) {
+  Future<bool> _persist({
+    bool trainingDataChanged = false,
+    bool Function(List<TrainingRoutine>)? editRoutines,
+  }) {
     _ensureInitialized();
     if (trainingDataChanged) _trainingDataRevision++;
-    _notify();
+    if (editRoutines == null) _notify();
     if (persistenceBlocked) return Future.value(false);
-    final encoded = jsonEncode(_snapshotData());
+
+    // The editor owns the draft until the write succeeds. Both routine edits
+    // and other saves must see the last committed list at their turn in the
+    // same queue, never an optimistic edit or a stale pre-edit snapshot.
     final result = Completer<bool>();
-    // Writes are ordered snapshots: an older asynchronous save cannot overtake
-    // a newer plan/session update and erase it. Failed writes remain retryable.
     _writeQueue = _writeQueue.then((_) async {
+      final routines = editRoutines == null ? _routines : [..._routines];
+      if (editRoutines != null) {
+        try {
+          if (!editRoutines(routines)) {
+            result.complete(false);
+            return;
+          }
+          if (listEquals(routines, _routines)) {
+            result.complete(true);
+            return;
+          }
+        } catch (error, stack) {
+          result.completeError(error, stack);
+          return;
+        }
+      }
       try {
-        await _storage.write(storageKey, encoded);
+        await _storage.write(storageKey, jsonEncode(_snapshotData(routines)));
+        if (editRoutines != null) {
+          _routines = routines;
+          _trainingDataRevision++;
+        }
         _storageError = null;
         result.complete(true);
       } catch (_) {
-        _storageError = '本机存储暂时不可写，记录保留在本次运行中。可重试保存。';
+        // Only in-memory changes can be retried by the global save button.
+        // The editor reports and retries its own draft.
+        if (editRoutines == null) {
+          _storageError = '本机存储暂时不可写，记录保留在本次运行中。可重试保存。';
+        }
         result.complete(false);
       }
       _notify();
@@ -346,7 +395,7 @@ class LearningStore extends ChangeNotifier {
 
   /// Local calendar days with at least one set or active second.
   Set<DateTime> get trainingDates => {
-    for (final session in _sessions)
+    for (final session in activity)
       if (session.completedSets > 0 || session.activeSeconds > 0)
         DateTime(
           session.endedAt.toLocal().year,
@@ -427,7 +476,7 @@ class LearningStore extends ChangeNotifier {
     return _persist(trainingDataChanged: _todayIds.remove(drillId));
   }
 
-  /// Saves a new set and returns it, or null when nothing valid was given.
+  /// Returns the committed routine, or null if storage is unavailable.
   Future<TrainingRoutine?> createRoutine(
     String name,
     List<String> drillIds, {
@@ -436,20 +485,30 @@ class LearningStore extends ChangeNotifier {
     uc.TrainingPlan? sdkPlan,
   }) async {
     _ensureInitialized();
-    final routine = TrainingRoutine(
-      id: 'r${_now().microsecondsSinceEpoch}',
-      name: name.trim(),
-      drillIds: sdkPlan != null
-          ? sdkPlan.exerciseIds.toList()
-          : drillIds.where((id) => catalog.drillById(id) != null).toList(),
-      doses: doses,
-      source: source,
-      sdkPlan: sdkPlan,
+    final timestamp = _now().microsecondsSinceEpoch;
+    late TrainingRoutine routine;
+    final saved = await _persist(
+      editRoutines: (routines) {
+        var candidate = timestamp;
+        while (routines.any((row) => row.id == 'r$candidate')) {
+          candidate++;
+        }
+        routine = TrainingRoutine(
+          id: 'r$candidate',
+          name: name.trim(),
+          drillIds: sdkPlan != null
+              ? sdkPlan.exerciseIds.toList()
+              : drillIds.where((id) => catalog.drillById(id) != null).toList(),
+          doses: doses,
+          source: source,
+          sdkPlan: sdkPlan,
+        );
+        if (!routine.valid) throw ArgumentError('Invalid training routine');
+        routines.add(routine);
+        return true;
+      },
     );
-    if (!routine.valid) throw ArgumentError('Invalid training routine');
-    _routines = [..._routines, routine];
-    await _persist(trainingDataChanged: true);
-    return routine;
+    return saved ? routine : null;
   }
 
   Future<bool> updateRoutine(
@@ -458,29 +517,39 @@ class LearningStore extends ChangeNotifier {
     List<String>? drillIds,
     uc.TrainingPlan? sdkPlan,
   }) {
-    _ensureInitialized();
-    final index = _routines.indexWhere((routine) => routine.id == id);
-    if (index < 0) throw ArgumentError.value(id, 'id');
-    final previous = _routines[index];
-    if (previous.sdkPlan != null &&
-        sdkPlan == null &&
-        drillIds != null &&
-        !listEquals(previous.drillIds, drillIds)) {
-      return Future.value(false);
-    }
-    final next = _routines[index].copyWith(
-      name: name?.trim(),
-      sdkPlan: sdkPlan,
-      drillIds: sdkPlan != null
-          ? sdkPlan.exerciseIds.toList()
-          : drillIds
-                ?.where((drillId) => catalog.drillById(drillId) != null)
-                .toList(),
-    );
-    if (!next.valid) throw ArgumentError('Invalid training routine');
-    _routines = [..._routines]..[index] = next;
-    return _persist(trainingDataChanged: true);
+    return _editRoutine(id, (previous) {
+      if (previous.sdkPlan != null &&
+          sdkPlan == null &&
+          drillIds != null &&
+          !listEquals(previous.drillIds, drillIds)) {
+        return null;
+      }
+      return previous.copyWith(
+        name: name?.trim(),
+        sdkPlan: sdkPlan,
+        drillIds: sdkPlan != null
+            ? sdkPlan.exerciseIds.toList()
+            : drillIds
+                  ?.where((drillId) => catalog.drillById(drillId) != null)
+                  .toList(),
+      );
+    });
   }
+
+  Future<bool> _editRoutine(
+    String id,
+    TrainingRoutine? Function(TrainingRoutine) edit,
+  ) => _persist(
+    editRoutines: (routines) {
+      final index = routines.indexWhere((routine) => routine.id == id);
+      if (index < 0) return false;
+      final next = edit(routines[index]);
+      if (next == null) return false;
+      if (!next.valid) throw ArgumentError('Invalid training routine');
+      routines[index] = next;
+      return true;
+    },
+  );
 
   /// Adds one drill to the end of a set; already present is a no-op.
   /// [sourceCatalog] is the shared SDK catalog; it decides per-side.
@@ -489,59 +558,69 @@ class LearningStore extends ChangeNotifier {
     String drillId, {
     uc.Catalog? sourceCatalog,
   }) {
-    final routine = routineById(id);
-    if (routine == null) throw ArgumentError.value(id, 'id');
-    if (routine.sdkPlan case final plan?) {
-      // exerciseIds also contains segment media; only a parent item counts
-      // as an independently added exercise.
-      if (plan.items.any((item) => item.exerciseId == drillId)) {
-        return Future.value(true);
+    return _editRoutine(id, (routine) {
+      if (routine.sdkPlan case final plan?) {
+        // exerciseIds also contains segment media; only a parent item counts
+        // as an independently added exercise.
+        if (plan.items.any((item) => item.exerciseId == drillId)) {
+          return routine;
+        }
+        final drill = catalog.drillById(drillId);
+        if (drill == null) return null;
+        final item = trainingPlanFromDrills(
+          title: drill.name,
+          drills: [drill],
+          sourceCatalog: sourceCatalog,
+        ).items.single;
+        final blockIds = plan.blocks.map((block) => block.id).toSet();
+        var blockId = 'added-$drillId';
+        while (blockIds.contains(blockId)) {
+          blockId = '$blockId-1';
+        }
+        final block = uc.PlanBlock(
+          id: blockId,
+          name: drill.name,
+          type: uc.BlockType.main,
+          items: [item],
+        );
+        final blocks = [...plan.blocks];
+        final cooldown = blocks.indexWhere(
+          (b) => b.type == uc.BlockType.cooldown,
+        );
+        blocks.insert(cooldown < 0 ? blocks.length : cooldown, block);
+        return routine.copyWith(sdkPlan: plan.copyWith(blocks: blocks));
       }
-      final drill = catalog.drillById(drillId);
-      if (drill == null) return Future.value(false);
-      final item = trainingPlanFromDrills(
-        title: drill.name,
-        drills: [drill],
-        sourceCatalog: sourceCatalog,
-      ).items.single;
-      final blockIds = plan.blocks.map((block) => block.id).toSet();
-      var blockId = 'added-$drillId';
-      while (blockIds.contains(blockId)) {
-        blockId = '$blockId-1';
+      if (routine.drillIds.contains(drillId)) return routine;
+      if (catalog.drillById(drillId) == null ||
+          routine.drillIds.length >= TrainingRoutine.maxDrills) {
+        return null;
       }
-      final block = uc.PlanBlock(
-        id: blockId,
-        name: drill.name,
-        type: uc.BlockType.main,
-        items: [item],
-      );
-      final blocks = [...plan.blocks];
-      final cooldown = blocks.indexWhere(
-        (b) => b.type == uc.BlockType.cooldown,
-      );
-      blocks.insert(cooldown < 0 ? blocks.length : cooldown, block);
-      return updateRoutine(id, sdkPlan: plan.copyWith(blocks: blocks));
-    }
-    if (routine.drillIds.contains(drillId)) return Future.value(true);
-    return updateRoutine(id, drillIds: [...routine.drillIds, drillId]);
+      return routine.copyWith(drillIds: [...routine.drillIds, drillId]);
+    });
   }
 
   Future<bool> deleteRoutine(String id) {
-    _ensureInitialized();
-    final count = _routines.length;
-    _routines = _routines.where((routine) => routine.id != id).toList();
-    return _persist(trainingDataChanged: _routines.length != count);
+    return _persist(
+      editRoutines: (routines) {
+        final index = routines.indexWhere((routine) => routine.id == id);
+        if (index < 0) return false;
+        routines.removeAt(index);
+        return true;
+      },
+    );
   }
 
   /// Puts a deleted set back where it was (undo).
   Future<bool> restoreRoutine(TrainingRoutine routine, int index) {
-    _ensureInitialized();
-    if (!routine.valid || routineById(routine.id) != null) {
-      return Future.value(false);
-    }
-    _routines = [..._routines]
-      ..insert(index.clamp(0, _routines.length), routine);
-    return _persist(trainingDataChanged: true);
+    return _persist(
+      editRoutines: (routines) {
+        if (!routine.valid || routines.any((row) => row.id == routine.id)) {
+          return false;
+        }
+        routines.insert(index.clamp(0, routines.length), routine);
+        return true;
+      },
+    );
   }
 
   /// Most sets one record may plan: the drill's own range, or a saved plan's
@@ -565,6 +644,7 @@ class LearningStore extends ChangeNotifier {
       return _persist();
     }
     _sessions.add(session);
+    _activity = null;
     return _persist(trainingDataChanged: true);
   }
 
@@ -636,6 +716,7 @@ class LearningStore extends ChangeNotifier {
       }
       _trainerSessions = [..._trainerSessions, json];
       _sessions = [..._sessions, ...rows];
+      _activity = null;
     }
     if (!await _persist(trainingDataChanged: existing == null)) {
       throw StateError('SDK session could not be saved');
