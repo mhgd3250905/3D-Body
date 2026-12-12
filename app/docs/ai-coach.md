@@ -1,8 +1,14 @@
 # AI 定制（AI 训练助理试验田）
 
-2026-10-23，第 1 步 SDK 迁移分支已改用 **ugk_coach 0.4.0 Agent / ugk_trainer 0.1.7**，共同固定 `b8f5b82bcf6f4075480fa6fb2382acea4c44b9c0`。当前功能对照、真实服务验证、内测包及 SDK 缺口以 [第 1 步交付记录](sdk-step1-2026-10-23.md) 为准，等待用户同意合入。以下 PR122 内容保留旧版来源及历史行为，不能作为当前 Agent 的协议说明。
-
 ## 当前 Agent 路径
+
+计划页和设置页的 AI 入口均已隐藏，配置网关或切换中文不会开启入口。见 [页面装配](../lib/ui/app_shell.dart) 和 [可见性测试](../test/ui/coach_entry_visibility_test.dart)。
+
+保留的 [聊天宿主](../lib/coach/flare_coach_chat.dart) 使用 `ugk_coach_chat` 与 [qaV2 配置](../lib/coach/flare_coach_profile.dart)。四项共享 SDK 依赖均为 1.0.3，提交见 [锁文件](../pubspec.lock)。Android 和 iOS 传入会员控制器，使用 [会员网关](../lib/coach/membership_gateway.dart) 的 HTTPS 地址 `FLARE_AI_GATEWAY_URL` 与当前有效的会员身份。没有会员控制器的宿主仍可使用 `UGK_COACH_API_KEY` 或 `UGK_COACH_RELAY_TOKEN`。
+
+## 历史迁移记录（2026-10-23）
+
+第 1 步 SDK 迁移分支曾使用 **ugk_coach 0.4.0 Agent / ugk_trainer 0.1.7**，共同固定 `b8f5b82bcf6f4075480fa6fb2382acea4c44b9c0`。当时待确认合入，测试与内测包见 [第 1 步交付记录](sdk-step1-2026-10-23.md)。下文保留该阶段与 PR122 的旧协议、入口及同步命令，仅供历史追溯。
 
 `CoachService` 在一个对话内保持同一个 `CoachAgent` 和 `CoachContext`，模型采用 SDK 工具协议。按 SDK `docs/ask-user.md`，App 只在 `send` 返回 `CoachTurnResult.question` 后显示问题；`askUser` 流事件不生成第二份问题气泡。文字问题由底部输入框回答，单选直接提交选项，多选显式确认后提交；所有问题也允许自由文字输入。请求期间禁用问题按钮，旧问题不能重复抢答。任务最多三次问题由 SDK 负责计数，出有效方案后归零；取消不提交临时问题，显式“新对话”才重置会话。
 

@@ -1,14 +1,60 @@
 # App 验证记录
 
+<a id="flare-reliability-20261212"></a>
+
+## 训练记录、计划与会员可靠性复验（2026-12-12）
+
+基线 `c2b1626`。详见[逐项复现与复审报告](reliability-audit-2026-12-12.md)。此次为代码审查交付，未变更商店版本，未接触设备或真实交易。
+
+在 Windows 的 `app/` 使用 Flutter 3.44.6、JDK 17 和原锁文件。默认 Flutter 3.47.8 无法满足锁文件，切回既有构建工具链后通过。跨盘构建时两个第三方插件关闭 Kotlin 增量缓存失败，仅本次构建进程关闭增量编译，未修改全局设置。
+
+```powershell
+flutter pub get --offline --enforce-lockfile
+flutter analyze --no-pub
+$tests = @(
+  'test/domain/learning_store_test.dart'
+  'test/domain/trainer_session_store_test.dart'
+  'test/ui/records_page_test.dart'
+  'test/domain/flare_membership_entitlement_test.dart'
+  'test/domain/flare_revenuecat_entitlement_test.dart'
+  'test/domain/flare_membership_offers_test.dart'
+  'test/domain/flare_invite_gateway_test.dart'
+  'test/domain/membership_gateway_test.dart'
+  'test/ui/flare_membership_flow_test.dart'
+  'test/ui/flow_regressions_test.dart'
+  'test/ui/coach_entry_visibility_test.dart'
+  'test/ui/sdk_plan_preservation_test.dart'
+  'test/ui/trainer_player_integration_test.dart'
+  'test/trainer/flare_plan_resume_test.dart'
+  'test/ui/plan_regressions_test.dart'
+  'test/ui/startup_prewarm_test.dart'
+  'test/ui/startup_splash_test.dart'
+  'test/data/posehub_catalog_updates_test.dart'
+  'test/ui/plans_test.dart'
+  'test/ui/flare_plans_flow_test.dart'
+  'test/domain/sdk_training_session_test.dart'
+)
+flutter test --no-pub --concurrency=2 -r expanded @tests
+flutter build web --no-pub --no-web-resources-cdn
+$env:GRADLE_OPTS = '-Dorg.gradle.daemon=false -Dorg.gradle.project.kotlin.incremental=false -Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process'
+flutter build apk --debug --target-platform=android-arm64 --no-pub
+```
+
+北京时间 10:35 完成复核。锁文件与静态分析通过。上述 21 个测试文件共 **230 项通过**。含 72 套角度及肌群计划 × 3 种场景的 216 次 SDK 执行与重启比对。单独复跑的 21 项会员控制器与模拟通道测试也通过，已包含在 230 项中。Web 构建及 Wasm 预检通过。最后一处旧促销来源调整仅涉及原生会员缓存，另重建 Android 并复跑测试。
+
+Android Debug 构建成功，`aapt dump badging` 确认 `dev.mhgd.flare`、`1.0.15+64`、可调试。构建目标为 arm64，包内另有其他 ABI 的依赖。174,706,796 字节，SHA-256 `cc4d4cd1a32afce6484be5e61fc959554eefd1ce0c646328673ad79009763ef1`。未注入生产计费配置，仅作编译验证，不能用于覆盖 2133。构建提示 `purchases_flutter` 的 Kotlin Gradle 插件未来兼容性风险。
+
+Chrome 393 × 852，独立存储中模拟两条 SDK 记录跨午夜结束，显示 2 次、2 分钟、1 天，最近记录两项同为 00:01。对测试页面的本地写入模拟 `QuotaExceededError`，移除一个动作后点保存，原盘仍保留两个动作，草稿一个。恢复写入重试并刷新，只保留一份单动作计划。删除和撤销恢复正常。浏览器日志提示该平台无持久媒体仓库，未据此推断原生视频缓存行为。截图随报告保存。
+
 <a id="android-invite-voice-2128"></a>
 
 ## Android 邀请码与语音正式候选 2128（2026-12-07）
 
 Flutter 3.44.6 在 stable 配置下运行邀请码、会员入口、目录更新和训练播放器的 93 项测试，全部通过。`flutter pub get --enforce-lockfile` 和 `flutter analyze --no-pub` 通过。开哥 18:37 的真机确认适用于先行语音测试包。
 
-北京时间 18:58 以 `flutter build appbundle --release --build-name=1.0.21 --build-number=2128 --dart-define-from-file=<本地配置>` 完成构建。AAB 验签和 `bundletool validate` 通过，上传证书与 2126 一致。8 个 64 位原生库及 Bundle 配置通过 16 KiB 对齐检查。三个 ABI 使用一致的 Play 计费公开配置，邀请码指向正式 Worker。
+北京时间 18:58 以 `flutter build appbundle --release --build-name=1.0.21 --build-number=2128 --dart-define-from-file=<本地配置>` 完成构建。AAB 验签和 `bundletool validate` 通过，上传证书与 [2126 stable AAB](version-ledger.md#android-sdk-catalog-stable-2126) 一致。8 个 64 位原生库及 Bundle 配置通过 16 KiB 对齐检查。三个 ABI 使用一致的 Play 计费公开配置，邀请码指向正式 Worker。
 
-r2-v44 的两个目录和 1,021 项图片及索引文件与源码逐字节一致。App 自带的 355 项中英文口令与 2126 正式包 SHA-256 一致，来源清单中的商用确认已随本包回读。[包体与哈希](version-ledger.md#android-invite-voice-2128)
+r2-v44 的两个目录和 1,021 项图片及索引文件与源码逐字节一致。App 自带的 355 项中英文口令与 [2126 stable AAB](version-ledger.md#android-sdk-catalog-stable-2126) 对应文件的 SHA-256 一致，来源清单中的商用确认已随本包回读。[包体与哈希](version-ledger.md#android-invite-voice-2128)
 
 通过指定 Playwright Chrome 回读正式预览，唯一的新 Bundle 为 2128，100% 覆盖现有 178 个国家和地区。用户在审阅预览后确认。北京时间 19:09 提交唯一变更，提交活动 #16 详情显示正式轨道 2128（1.0.21）及「审核中」。自管式发布关闭，Play 提示批准后自动上线。
 
@@ -20,7 +66,7 @@ r2-v44 的两个目录和 1,021 项图片及索引文件与源码逐字节一致
 
 远程隔离 Worker 应用 D1 迁移 `0002_invite_console.sql`，部署版本 `414bed03-c04e-4d24-b75d-904cd3355bbf`。回读确认管理台等待用户首次设置密码，未登录查询返回 401。API 实测 8 位码成功发放 RevenueCat 邀请试用，大小写混输及重复兑换返回同一到期日，D1 仅记录 1 次激活。用户先前的旧码仍显示已兑换。
 
-ARM64 调试包 `Flare Invite 8`，包名 `dev.mhgd.flare.invitetest8`，版本 `1.0.15+65`。用独立包名保留用户已验证的旧版试用。APK v2 验签通过，回读包内 Worker 地址、RevenueCat Test Store SDK Key 和 ARM64 Flutter 引擎。APK 为 165,590,397 字节，SHA-256 为 `58eba683abc1443eea40afbcdd88e333a06cb445e648dbd040807a16a107dbc4`。产物位于本机 [测试包目录](../../output/release-checkpoints/flare-invite-test-20261207/)，新版真机验证由用户远程进行。
+ARM64 调试包 `Flare Invite 8`，包名 `dev.mhgd.flare.invitetest8`，版本 `1.0.15+65`。用独立包名保留用户已验证的旧版试用。APK v2 验签通过，回读包内 Worker 地址、RevenueCat Test Store SDK Key 和 ARM64 Flutter 引擎。APK 为 165,590,397 字节，SHA-256 为 `58eba683abc1443eea40afbcdd88e333a06cb445e648dbd040807a16a107dbc4`。产物位于本机 `output/release-checkpoints/flare-invite-test-20261207/`，新版真机验证由用户远程进行。
 
 ## Flare 邀请试用（2026-12-07）
 
@@ -41,7 +87,7 @@ flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=dev --concurrency=1 
 
 付费 50 次、到期和已有会员不占名额已在 Worker 本地模拟验证。x86_64 调试包在 Android 15 模拟器启动并进入首页，日志确认使用隔离 Test Store。按用户要求关闭模拟器，邀请码兑换和订阅的设备端验收交由用户远程测试。
 
-北京时间约 13:18，从 `c2b23583c5e91c8004e6776e8bb88d4b889f1b79` 构建 ARM64 调试 APK，版本 `1.0.15+64`。本机 Gradle 构建覆盖独立应用名 `Flare Invite Test` 和包名 `dev.mhgd.flare.invitetest`，便于与正式 App 同时安装。APK v2 验签通过，包内确认 ARM64 Flutter 引擎、测试 Worker 地址与隔离 Test Store SDK Key。APK 为 165,585,185 字节，SHA-256 为 `9e2e12fa600daec3c3a16ba3b0fa44dc1434ac254ff2b81876e1f7192f25ecdb`。产物位于项目本机 [测试包目录](../../output/release-checkpoints/flare-invite-test-20261207/)。
+北京时间约 13:18，从 `c2b23583c5e91c8004e6776e8bb88d4b889f1b79` 构建 ARM64 调试 APK，版本 `1.0.15+64`。本机 Gradle 构建覆盖独立应用名 `Flare Invite Test` 和包名 `dev.mhgd.flare.invitetest`，便于与正式 App 同时安装。APK v2 验签通过，包内确认 ARM64 Flutter 引擎、测试 Worker 地址与隔离 Test Store SDK Key。APK 为 165,585,185 字节，SHA-256 为 `9e2e12fa600daec3c3a16ba3b0fa44dc1434ac254ff2b81876e1f7192f25ecdb`。产物位于项目本机 `output/release-checkpoints/flare-invite-test-20261207/`。
 
 用户确认旧版 ARM64 真机兑换通过，界面显示 12 月 9 日周三到期。iOS 实机测试待完成。
 
