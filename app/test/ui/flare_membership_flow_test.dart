@@ -17,7 +17,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../domain/fixtures.dart';
 import 'flow_regressions_test.dart' as helpers;
 
-class _TestStore implements MembershipStore {
+class _TestStore implements MembershipStore, CachedMembershipStore {
+  @override
+  Future<String> currentAppUserId() async => snapshot.appUserId;
+
+  @override
+  Future<MembershipSnapshot?> cachedMembership() async => snapshot;
+
   MembershipSnapshot snapshot = const MembershipSnapshot('tester', null);
   MembershipTerm? purchased;
   bool offline = false;
@@ -238,6 +244,7 @@ void main() {
     final membership = FlareMembership(store, invites: invites);
     addTearDown(membership.dispose);
 
+    await membership.refresh();
     expect(
       await membership.redeemInvite('ABCD-EFGH-JKMN-PQRS'),
       InviteResult.alreadyMember,

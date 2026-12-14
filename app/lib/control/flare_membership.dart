@@ -300,8 +300,23 @@ class FlareMembership extends ChangeNotifier {
     if (_busy || _disposed) return isPremium;
     final generation = _generation;
     try {
-      final snapshot = await _withInviteStatus(await _refreshFromStore());
-      await _commit(generation, snapshot);
+      MembershipSnapshot snapshot;
+      try {
+        snapshot = await _refreshFromStore();
+      } on Exception {
+        // A failed store refresh is not an invitation decision. Reconcile
+        // known invites directly with the Worker using the local identity.
+        final previous = _snapshot;
+        if (previous == null ||
+            !previous._tracksInvite ||
+            _invites == null ||
+            previous.appUserId != await _localUserId()) {
+          return isPremium;
+        }
+        snapshot = MembershipSnapshot(previous.appUserId, null);
+      }
+      if (_disposed || generation != _generation) return isPremium;
+      await _commit(generation, await _withInviteStatus(snapshot));
     } on Exception {
       // A failed refresh gives us no new decision. Keep the local expiry.
     }
@@ -313,6 +328,14 @@ class FlareMembership extends ChangeNotifier {
 
   Future<bool> restore() => _transact(_store.restore);
 
+  Future<String?> _localUserId() async {
+    final store = _store;
+    if (store is! CachedMembershipStore) return null;
+    return (store as CachedMembershipStore).currentAppUserId().timeout(
+      _cacheTimeout,
+    );
+  }
+
   Future<InviteResult> redeemInvite(String code) async {
     final invites = _invites;
     if (invites == null || _disposed || _busy) return InviteResult.unavailable;
@@ -322,33 +345,49 @@ class FlareMembership extends ChangeNotifier {
     var outcome = InviteResult.unavailable;
     try {
       await _transact(() async {
-        final before = await _refreshFromStore();
-        if (before.isActiveAt(_now()) && !before.promotional) {
+        final uid = await _localUserId();
+        if (uid == null || uid.isEmpty || _disposed) return null;
+        final before = _snapshot;
+        if (before != null &&
+            before.appUserId == uid &&
+            before.isActiveAt(_now()) &&
+            !before.promotional) {
           outcome = InviteResult.alreadyMember;
-          return before;
+          return null;
         }
-        if (before.appUserId.isEmpty) return null;
-        final reply = await invites.redeem(before.appUserId, input);
+        var reply = await invites.redeem(uid, input);
+        // A previous POST may have succeeded without reaching this device.
+        // Recover only a verified grant for this identity, never replay a POST.
+        if (reply.result == InviteResult.activeInvite ||
+            reply.result == InviteResult.alreadyRedeemed) {
+          final status = await invites.status(uid);
+          if (status.result == InviteResult.active) reply = status;
+        }
+        if (_disposed || await _localUserId() != uid) return null;
         outcome = reply.result;
-        if (outcome == InviteResult.alreadyMember ||
-            outcome == InviteResult.activeInvite) {
-          return _refreshFromStore();
-        }
-        if (outcome != InviteResult.active) return before;
+        if (outcome != InviteResult.active) return null;
 
         final end = reply.expiresAt;
         if (end == null || !end.isAfter(_now())) {
           outcome = InviteResult.unavailable;
-          return before;
+          return null;
         }
-        // The Worker returns active only after verifying the RC grant.
         return MembershipSnapshot(
-          before.appUserId,
+          uid,
           end,
           promotional: true,
           inviteExpiresAt: end,
         );
       });
+      if (!_disposed && outcome == InviteResult.active) {
+        // Warm the SDK cache only. This response can lag the verified grant.
+        _refreshFromStore().ignore();
+      } else if (!_disposed &&
+          !isPremium &&
+          (outcome == InviteResult.alreadyMember ||
+              outcome == InviteResult.activeInvite)) {
+        unawaited(refresh());
+      }
     } on Exception {
       // An unavailable backend does not replace the last verified decision.
     }
@@ -364,21 +403,16 @@ class FlareMembership extends ChangeNotifier {
             (previous?._tracksInvite ?? false)
         ? previous
         : null;
-    if (previousInvite != null && !snapshot.isActiveAt(_now())) {
-      return MembershipSnapshot(snapshot.appUserId, null, promotional: true);
-    }
-    final invites = _invites;
-    if (!snapshot.promotional ||
-        snapshot.inviteExpiresAt != null ||
-        !snapshot.isActiveAt(_now())) {
+    // A new redemption is already verified. For existing invites, only
+    // Worker status can revise the deadline, even if RC is empty or stale.
+    final active = snapshot.isActiveAt(_now());
+    if (snapshot.inviteExpiresAt != null ||
+        (active && !snapshot.promotional) ||
+        (previousInvite == null && !active)) {
       return snapshot;
     }
-    // Neither a missing Worker nor a failed lookup may extend a verified
-    // invite, undo its revocation, or ignore an earlier store expiry.
-    final priorEnd = previousInvite?.inviteExpiresAt;
-    final fallback = priorEnd == null
-        ? previousInvite ?? snapshot
-        : snapshot.withInviteExpiry(priorEnd);
+    final fallback = previousInvite ?? snapshot;
+    final invites = _invites;
     if (invites == null) return fallback;
     try {
       final status = await invites
@@ -386,12 +420,21 @@ class FlareMembership extends ChangeNotifier {
           .timeout(_refreshTimeout);
       final end = status.expiresAt;
       if (status.result == InviteResult.active && end != null) {
-        return snapshot.withInviteExpiry(end);
+        return MembershipSnapshot(
+          snapshot.appUserId,
+          end,
+          promotional: true,
+          inviteExpiresAt: end,
+        );
       }
-      if (status.result == InviteResult.inactive && previousInvite != null) {
+      if (status.result == InviteResult.alreadyMember && active) {
+        return snapshot;
+      }
+      if (previousInvite != null &&
+          (status.result == InviteResult.inactive ||
+              status.result == InviteResult.alreadyMember)) {
         return MembershipSnapshot(snapshot.appUserId, null, promotional: true);
       }
-      if (status.result == InviteResult.alreadyMember) return snapshot;
     } on Exception {
       // An invite check may fail independently of RevenueCat.
     }

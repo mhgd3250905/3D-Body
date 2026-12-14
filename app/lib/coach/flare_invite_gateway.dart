@@ -7,11 +7,18 @@ import '../control/flare_invites.dart';
 import 'membership_gateway.dart';
 
 class FlareInviteGateway implements MembershipInvites {
-  FlareInviteGateway(this._baseUrl, {http.Client? client})
-    : _client = client ?? http.Client();
+  FlareInviteGateway(
+    this._baseUrl, {
+    http.Client? client,
+    this.timeout = const Duration(seconds: 25),
+  }) : _client = client ?? MembershipGateway.transport(_baseUrl.toString());
 
+  final Duration timeout;
   final Uri _baseUrl;
   final http.Client _client;
+
+  @visibleForTesting
+  Uri get endpoint => _baseUrl;
 
   static FlareInviteGateway? forPlatform({
     required TargetPlatform platform,
@@ -24,11 +31,14 @@ class FlareInviteGateway implements MembershipInvites {
             !(platform == TargetPlatform.iOS && debug))) {
       return null;
     }
-    final normalized = url.isEmpty
-        ? (platform == TargetPlatform.android
-              ? MembershipGateway.baseUrl
-              : null)
-        : MembershipGateway.normalizeBaseUrl(url);
+    // Older stable builds explicitly supplied the workers.dev origin.
+    // Keep isolated debug deployments separate from the production pair.
+    final legacy = MembershipGateway.normalizeBaseUrl(url);
+    final normalized =
+        platform == TargetPlatform.android &&
+            (url.isEmpty || legacy == MembershipGateway.legacyProduction)
+        ? MembershipGateway.baseUrl
+        : legacy;
     return normalized == null
         ? null
         : FlareInviteGateway(Uri.parse(normalized));
@@ -59,9 +69,7 @@ class FlareInviteGateway implements MembershipInvites {
         request.headers['Content-Type'] = 'application/json';
         request.body = jsonEncode({'code': code});
       }
-      final response = await _send(
-        request,
-      ).timeout(const Duration(seconds: 25));
+      final response = await _send(request).timeout(timeout);
       return _parse(response.statusCode, jsonDecode(response.body));
     } on Exception {
       return (result: InviteResult.unavailable, expiresAt: null);

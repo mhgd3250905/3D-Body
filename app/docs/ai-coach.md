@@ -4,7 +4,7 @@
 
 计划页和设置页的 AI 入口均已隐藏，配置网关或切换中文不会开启入口。见 [页面装配](../lib/ui/app_shell.dart) 和 [可见性测试](../test/ui/coach_entry_visibility_test.dart)。
 
-保留的 [聊天宿主](../lib/coach/flare_coach_chat.dart) 使用 `ugk_coach_chat` 与 [qaV2 配置](../lib/coach/flare_coach_profile.dart)。四项共享 SDK 依赖均为 1.0.3，提交见 [锁文件](../pubspec.lock)。Android 和 iOS 传入会员控制器，使用 [会员网关](../lib/coach/membership_gateway.dart) 的 HTTPS 地址 `FLARE_AI_GATEWAY_URL` 与当前有效的会员身份。没有会员控制器的宿主仍可使用 `UGK_COACH_API_KEY` 或 `UGK_COACH_RELAY_TOKEN`。
+保留的 [聊天宿主](../lib/coach/flare_coach_chat.dart) 使用 `ugk_coach_chat` 与 [qaV2 配置](../lib/coach/flare_coach_profile.dart)。四项共享 SDK 依赖均固定到 ugk_trainer-v1.0.7，提交见 [锁文件](../pubspec.lock)。Android 和 iOS 传入会员控制器，使用 [会员网关](../lib/coach/membership_gateway.dart) 的[主备 HTTPS 配置](../README.md) 与当前有效的会员身份。没有会员控制器的宿主仍可使用 `UGK_COACH_API_KEY` 或 `UGK_COACH_RELAY_TOKEN`。
 
 当前 [训练 SDK 升级](sdk-upgrade-2026-12-12.md) 保留 258 个 AI 授权动作。AI 估时按是否分别处方左右侧处理交替节拍。旧计划保留原始 SDK 快照，播放时单独展开，显式的秒数不会被目录的默认次数拉长。下文 PR122 所述的折叠轮次和合并同名动作属于历史协议。
 

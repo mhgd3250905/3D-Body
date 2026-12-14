@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'gateway_web.dart' if (dart.library.io) 'gateway_io.dart';
+
 enum GatewayRejection { premiumRequired, dailyQuota, rateLimit }
 
 typedef GatewayNotice = ({GatewayRejection kind, int? limit});
@@ -12,14 +14,45 @@ class MembershipGateway extends http.BaseClient {
     required this.readUserId,
     required this.onNotice,
     http.Client? client,
-  }) : _client = client ?? http.Client();
+  }) : _client = client ?? transport(baseUrl);
 
-  static const configuredUrl = String.fromEnvironment('FLARE_AI_GATEWAY_URL');
+  static const _production = 'https://gateway.uuugk.win';
+  static const legacyProduction =
+      'https://ugk-ai-gateway.294851575.workers.dev/v1';
+  static const _legacyAi = String.fromEnvironment('FLARE_AI_GATEWAY_URL');
+  static const _primary = String.fromEnvironment('FLARE_GATEWAY_PRIMARY_URL');
+
+  static String? get baseUrl {
+    if (const bool.hasEnvironment('FLARE_GATEWAY_PRIMARY_URL')) {
+      return normalizeBaseUrl(_primary);
+    }
+    final legacy = normalizeBaseUrl(_legacyAi);
+    return _legacyAi.isEmpty || legacy == legacyProduction
+        ? '$_production/v1'
+        : legacy;
+  }
+
+  static String? fallbackFor(String? primary) {
+    if (primary == null || primary != baseUrl) return null;
+    const override = String.fromEnvironment('FLARE_GATEWAY_FALLBACK_URL');
+    if (const bool.hasEnvironment('FLARE_GATEWAY_FALLBACK_URL')) {
+      return normalizeBaseUrl(override);
+    }
+    // Never send test codes or IDs to production from a custom deployment.
+    return primary == '$_production/v1' ? legacyProduction : null;
+  }
+
+  static http.Client transport(String? primary) {
+    final backup = fallbackFor(primary);
+    return gatewayClient(
+      primary == null ? null : Uri.parse(primary),
+      backup == null ? null : Uri.parse(backup),
+    );
+  }
+
   final String? Function() readUserId;
   final void Function(GatewayNotice) onNotice;
   final http.Client _client;
-
-  static String? get baseUrl => normalizeBaseUrl(configuredUrl);
 
   static String? normalizeBaseUrl(String configuredUrl) {
     final uri = Uri.tryParse(configuredUrl.trim());

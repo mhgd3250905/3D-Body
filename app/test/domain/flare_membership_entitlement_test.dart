@@ -60,13 +60,18 @@ class _Store implements MembershipStore, CachedMembershipStore {
 class _Invites implements MembershipInvites {
   InviteReply reply = (result: InviteResult.unavailable, expiresAt: null);
   InviteReply? redemption;
+  final redeemed = <String>[];
+  void Function()? onRedeem;
 
   @override
   Future<InviteReply> status(String appUserId) async => reply;
 
   @override
-  Future<InviteReply> redeem(String appUserId, String code) async =>
-      redemption ?? (result: InviteResult.unavailable, expiresAt: null);
+  Future<InviteReply> redeem(String appUserId, String code) async {
+    redeemed.add(appUserId);
+    onRedeem?.call();
+    return redemption ?? (result: InviteResult.unavailable, expiresAt: null);
+  }
 
   @override
   void close() {}
@@ -345,6 +350,118 @@ void main() {
       );
     },
   );
+
+  test(
+    'redemption does not wait for RC or trust a late empty response',
+    () async {
+      final blocked = Completer<MembershipSnapshot>();
+      final store = _Store()..remote = () => blocked.future;
+      final invites = _Invites()
+        ..onRedeem = () {
+          expect(store.refreshes, 0);
+        }
+        ..redemption = (result: InviteResult.active, expiresAt: inviteEnd);
+      final storage = _MemoryStorage();
+      final membership = FlareMembership(
+        store,
+        invites: invites,
+        entitlementStorage: storage,
+        now: () => start,
+        refreshTimeout: const Duration(seconds: 5),
+      );
+      addTearDown(membership.dispose);
+      final result = await membership
+          .redeemInvite('ABCD2345')
+          .timeout(
+            const Duration(seconds: 1),
+            onTimeout: () => InviteResult.unavailable,
+          );
+      blocked.complete(const MembershipSnapshot(_account, null));
+      await Future<void>.delayed(Duration.zero);
+      expect(result, InviteResult.active);
+      expect(membership.busy, isFalse);
+      expect(invites.redeemed, [_account]);
+      expect(store.refreshes, 1);
+      expect(membership.inviteExpiresAt, inviteEnd);
+      final reopened = FlareMembership(
+        _Store(),
+        entitlementStorage: storage,
+        now: () => start,
+      );
+      addTearDown(reopened.dispose);
+      await reopened.loadCached();
+      expect(reopened.inviteExpiresAt, inviteEnd);
+    },
+  );
+
+  test(
+    'RC outage allows redemption and Worker revocation survives restart',
+    () async {
+      final store = _Store();
+      final invites = _Invites()
+        ..redemption = (result: InviteResult.active, expiresAt: inviteEnd);
+      final storage = _MemoryStorage();
+      final membership = FlareMembership(
+        store,
+        invites: invites,
+        entitlementStorage: storage,
+        now: () => start,
+      );
+      addTearDown(membership.dispose);
+      expect(await membership.redeemInvite('ABCD2345'), InviteResult.active);
+      expect(await membership.refresh(), isTrue);
+      store.remote = () async => const MembershipSnapshot(_account, null);
+      expect(await membership.refresh(), isTrue);
+      expect(membership.inviteExpiresAt, inviteEnd);
+      store.remote = null;
+      invites.reply = (result: InviteResult.inactive, expiresAt: null);
+      expect(await membership.refresh(), isFalse);
+      final reopened = FlareMembership(
+        _Store(),
+        entitlementStorage: storage,
+        now: () => start,
+      );
+      addTearDown(reopened.dispose);
+      await reopened.loadCached();
+      expect(reopened.isPremium, isFalse);
+    },
+  );
+
+  test(
+    'active_invite recovers a lost grant through status while RC is offline',
+    () async {
+      final invites = _Invites()
+        ..redemption = (result: InviteResult.activeInvite, expiresAt: null)
+        ..reply = (result: InviteResult.active, expiresAt: inviteEnd);
+      final membership = FlareMembership(
+        _Store(),
+        invites: invites,
+        now: () => start,
+      );
+      addTearDown(membership.dispose);
+      expect(await membership.redeemInvite('ABCD2345'), InviteResult.active);
+      expect(invites.redeemed, [_account]);
+      expect(membership.inviteExpiresAt, inviteEnd);
+    },
+  );
+
+  test('changed identity cannot inherit a pending redemption', () async {
+    final store = _Store()
+      ..remote = () async => const MembershipSnapshot(_account, null);
+    final invites = _Invites()
+      ..onRedeem = () {
+        store.userId = 'other';
+      }
+      ..redemption = (result: InviteResult.active, expiresAt: inviteEnd);
+    final membership = FlareMembership(
+      store,
+      invites: invites,
+      now: () => start,
+    );
+    addTearDown(membership.dispose);
+    expect(await membership.redeemInvite('ABCD2345'), InviteResult.unavailable);
+    expect(membership.isPremium, isFalse);
+  });
 
   test('Worker-confirmed redemption saves the exact invite expiry', () async {
     final storage = _MemoryStorage();
@@ -654,33 +771,28 @@ void main() {
     },
   );
 
-  test(
-    'a shorter store expiry caps the invite even when its check fails',
-    () async {
-      var now = start;
-      var storeEnd = inviteEnd;
-      final store = _Store()
-        ..remote = () async =>
-            MembershipSnapshot(_account, storeEnd, promotional: true);
-      final invites = _Invites()
-        ..reply = (result: InviteResult.active, expiresAt: inviteEnd);
-      final membership = FlareMembership(
-        store,
-        now: () => now,
-        invites: invites,
-      );
-      addTearDown(membership.dispose);
-      expect(await membership.refresh(), isTrue);
-      expect(membership.inviteExpiresAt, inviteEnd);
+  test('stale store expiry cannot shorten a Worker-confirmed invite', () async {
+    var now = start;
+    var storeEnd = inviteEnd;
+    final store = _Store()
+      ..remote = () async =>
+          MembershipSnapshot(_account, storeEnd, promotional: true);
+    final invites = _Invites()
+      ..reply = (result: InviteResult.active, expiresAt: inviteEnd);
+    final membership = FlareMembership(store, now: () => now, invites: invites);
+    addTearDown(membership.dispose);
+    expect(await membership.refresh(), isTrue);
+    expect(membership.inviteExpiresAt, inviteEnd);
 
-      storeEnd = start.add(const Duration(hours: 1));
-      invites.reply = (result: InviteResult.unavailable, expiresAt: null);
-      expect(await membership.refresh(), isTrue);
-      expect(membership.inviteExpiresAt, storeEnd);
-      now = storeEnd;
-      expect(membership.isPremium, isFalse);
-    },
-  );
+    storeEnd = start.add(const Duration(hours: 1));
+    invites.reply = (result: InviteResult.unavailable, expiresAt: null);
+    expect(await membership.refresh(), isTrue);
+    expect(membership.inviteExpiresAt, inviteEnd);
+    now = storeEnd;
+    expect(membership.isPremium, isTrue);
+    now = inviteEnd;
+    expect(membership.isPremium, isFalse);
+  });
 
   test(
     'an invite expiring during lookup cannot restore a longer promotion',

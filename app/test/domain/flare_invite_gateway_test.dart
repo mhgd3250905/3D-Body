@@ -38,6 +38,22 @@ void main() {
     );
   });
 
+  test('legacy Android release defines migrate to the shared gateway', () {
+    for (final host in ['https://ugk-ai-gateway.294851575.workers.dev', url]) {
+      final gateway = FlareInviteGateway.forPlatform(
+        platform: TargetPlatform.android,
+        debug: false,
+        web: false,
+        url: host,
+      )!;
+      addTearDown(gateway.close);
+      expect(
+        gateway.endpoint.toString(),
+        host == url ? '$url/v1' : 'https://gateway.uuugk.win/v1',
+      );
+    }
+  });
+
   test('uses Flare anonymous ID and reads verified UTC expiry', () async {
     const userId = r'$RCAnonymousID:0123456789abcdef0123456789abcdef';
     const code = 'abcd-EFGH-jkmn-PQRS';

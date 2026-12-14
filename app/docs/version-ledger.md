@@ -1,8 +1,14 @@
 # Flare 版本管理台账
 
+<a id="cn-invite-2136"></a>
+
+## 国内邀请码 · 分支验证版 1.0.28（2136）（2026-12-14）
+
+`codex/cn-invite-gateway` 基于主线 `9ed5710`，只交付 stable 正式签名 arm64-v8a APK，版本通过构建参数指定。Android 邀请码与 AI 教练默认使用 gateway.uuugk.win。核销只需本地身份和服务端确认，按服务器到期时间保存在 #154 的同一身份缓存中，RevenueCat 后台刷新。未改购买、恢复购买、SDK 和渠道，未合并或上传 Play。参见[验证记录](verification.md#cn-invite-2136)。
+
 <a id="integration-2135"></a>
 
-## 当前源码 · 添加动作、计划详情及肌群 v4（2026-12-14）
+## 添加动作、计划详情及肌群 v4（2026-12-14）
 
 基于主线 [e39a7c8](https://github.com/mhgd3250905/3D-Body/commit/e39a7c81e6e25262d46428008b93d9a6ed17ca1e) 合并本地分支 codex/flare-action-picker 的 ef60bd5。保留 [#154](https://github.com/mhgd3250905/3D-Body/pull/154) 会员实现及 2133 缓存兼容逻辑。四个 SDK 包和覆盖项固定到 [ugk_trainer-v1.0.7](https://github.com/mhgd3250905/ugk-3d-pose-sdk/tree/ugk_trainer-v1.0.7)，锁文件解析为 6c668594，内置 r2-v46，默认渠道 stable。
 
