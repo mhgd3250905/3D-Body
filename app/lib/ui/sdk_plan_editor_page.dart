@@ -7,7 +7,7 @@ import '../data/flare_shared_library.dart';
 import '../trainer/training_plan_adapter.dart' show trainingPlanFromDrills;
 import 'components.dart';
 import 'page_kit.dart';
-import 'plans_page.dart' show showDrillPicker;
+import 'flare_action_picker_page.dart' show showDrillPicker;
 import 'theme.dart';
 
 /// Edits item order within each block while preserving the SDK plan's identity,
@@ -19,14 +19,14 @@ class SdkPlanEditorPage extends StatefulWidget {
     required this.catalog,
     required this.onBack,
     required this.onSaved,
-    this.initialTier = 'A',
+    this.soundEnabled = true,
     this.readOnly = false,
   });
   final uc.TrainingPlan plan;
   final Catalog catalog;
   final VoidCallback onBack;
   final Future<bool> Function(uc.TrainingPlan plan) onSaved;
-  final String initialTier;
+  final bool soundEnabled;
   final bool readOnly;
 
   @override
@@ -60,7 +60,8 @@ class _SdkPlanEditorPageState extends State<SdkPlanEditorPage> {
     final ids = await showDrillPicker(
       context,
       catalog: widget.catalog,
-      initialTier: widget.initialTier,
+      soundEnabled: widget.soundEnabled,
+      exclude: {for (final item in _items[blockIndex]) item.exerciseId},
       room: widget.catalog.drills.length,
     );
     _picking = false;

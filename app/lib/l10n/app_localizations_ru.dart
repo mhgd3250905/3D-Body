@@ -1261,6 +1261,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planTierAdvanced => 'Продвинутый';
 
   @override
+  String get planVariantBeginner => 'Начальный';
+
+  @override
+  String get planVariantPro => 'Профи';
+
+  @override
   String get planActiveMuscles => 'Работающие мышцы';
 
   @override
@@ -1414,6 +1420,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planAllDone => 'Комплекс выполнен';
+
+  @override
+  String get pickerSearchHint => 'Поиск упражнений';
+
+  @override
+  String pickerResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Всего $count упражнения',
+      many: 'Всего $count упражнений',
+      few: 'Всего $count упражнения',
+      one: 'Всего $count упражнение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerNoResults => 'Подходящие упражнения не найдены';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return 'Основные мышцы: $muscles';
+  }
 
   @override
   String get pickerTitle => 'Выбор упражнений';

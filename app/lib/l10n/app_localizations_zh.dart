@@ -1206,6 +1206,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planTierAdvanced => '高级';
 
   @override
+  String get planVariantBeginner => '入门';
+
+  @override
+  String get planVariantPro => '专业';
+
+  @override
   String get planActiveMuscles => '发力肌群';
 
   @override
@@ -1355,6 +1361,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get planAllDone => '这一套练完了';
+
+  @override
+  String get pickerSearchHint => '搜索动作';
+
+  @override
+  String pickerResultsCount(int count) {
+    return '共 $count 个动作';
+  }
+
+  @override
+  String get pickerNoResults => '没有找到相关动作';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return '主练：$muscles';
+  }
 
   @override
   String get pickerTitle => '选择动作';
@@ -2860,6 +2882,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get planTierAdvanced => '高級';
 
   @override
+  String get planVariantBeginner => '入門';
+
+  @override
+  String get planVariantPro => '專業';
+
+  @override
   String get planActiveMuscles => '發力肌群';
 
   @override
@@ -3009,6 +3037,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get planAllDone => '這一套練完了';
+
+  @override
+  String get pickerSearchHint => '搜尋動作';
+
+  @override
+  String pickerResultsCount(int count) {
+    return '共 $count 個動作';
+  }
+
+  @override
+  String get pickerNoResults => '沒有找到相關動作';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return '主練：$muscles';
+  }
 
   @override
   String get pickerTitle => '選擇動作';

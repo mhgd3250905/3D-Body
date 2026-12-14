@@ -86,6 +86,45 @@ void main() {
   });
 
   test(
+    'a saved legacy muscle workout resumes its captured scene and doses',
+    () {
+      const legacyId = 'muscle-forearms-t2';
+      expect(catalog.plansForMuscle('forearms').map((plan) => plan.id), [
+        'muscle-forearms-beginner',
+        'muscle-forearms-pro',
+      ]);
+      final legacy = catalog.legacyMusclePlanById(legacyId)!;
+      final original = trainingPlanFromFlarePlan(
+        plan: legacy,
+        title: 'Forearms',
+        sceneTier: 'A',
+        catalog: catalog,
+        sourceCatalog: source,
+        rhythms: rhythms,
+      );
+      final recorded = FlarePlanResume.recordAuthored(original, sceneTier: 'A');
+      final recent = resolve(
+        sessions: [
+          _result(recorded, completed: {(0, 0)}),
+        ],
+        preferred: 'C',
+      )!;
+
+      expect(recent.authoredPlan, same(legacy));
+      expect((recent.sceneTier, recent.completed, recent.total), ('A', 1, 6));
+      final continued = recent.continueFrom(original, rhythms: rhythms)!;
+      expect(continued.items, original.items.skip(1));
+      final substituted = continued.items.singleWhere(
+        (item) => item.exerciseId == 'h-standing-wrist-deviation',
+      );
+      expect(
+        (substituted.sets, substituted.reps, substituted.perSide),
+        (3, 15, true),
+      );
+    },
+  );
+
+  test(
     'an older catalog run recovers its substitution scene from item IDs',
     () {
       final original = angle(11, 2, 'A');

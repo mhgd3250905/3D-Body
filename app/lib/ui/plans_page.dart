@@ -9,17 +9,19 @@ import '../trainer/trainer_strings.dart';
 import '../trainer/training_plan_adapter.dart';
 import '../control/learning_store.dart';
 import '../data/catalog.dart';
+import '../data/flare_action_picker_scope.dart';
 import '../data/flare_shared_library.dart';
 import '../data/flare_public_media.dart';
 import 'components.dart';
 import 'page_kit.dart';
-import 'drill_filter.dart';
+import 'flare_action_picker_page.dart';
 import 'flare_action_artwork.dart';
 import 'flare_plan_detail_page.dart' show FlarePlanWarmupLink;
 import 'flare_plan_visuals.dart' show FlarePlanGlow;
 import 'motion.dart';
 import 'theme.dart';
 
+export 'flare_action_picker_page.dart' show showDrillPicker;
 export 'flare_plan_detail_page.dart';
 
 bool _routineHasItem(TrainingRoutine routine, String drillId) =>
@@ -176,13 +178,6 @@ class PlansPage extends StatelessWidget {
   final bool aiCoachConfigured;
 
   static const _pageInset = 22.0;
-  static const _featuredAngles = [11, 9, 15];
-  static const _featuredMuscles = [
-    'deltoids',
-    'triceps',
-    'forearms',
-    'rotator-cuff',
-  ];
 
   Widget _routineRow(BuildContext context, TrainingRoutine routine) {
     final s = context.strings;
@@ -223,17 +218,13 @@ class PlansPage extends StatelessWidget {
     final supplemental = [?catalog.flareWarmupPlan, ?catalog.flareCooldownPlan];
     final routineRowCount = routines.length + (aiCoach == null ? 0 : 1);
     final angles = [
-      for (final source in {
-        ..._featuredAngles,
-        ...catalog.phases.map((phase) => phase.source),
-      })
-        if (catalog.phaseBySource(source) case final phase?)
-          if (catalog
-                  .plansForAngle(source)
-                  .where((plan) => plan.tier == 1)
-                  .firstOrNull
-              case final beginner?)
-            (phase, beginner),
+      for (final phase in orderedFlarePlanAngles(catalog))
+        if (catalog
+                .plansForAngle(phase.source)
+                .where((plan) => plan.tier == 1)
+                .firstOrNull
+            case final beginner?)
+          (phase, beginner),
     ];
     final shared = FlareShared.current;
     final scene = store.settings.tier;
@@ -245,10 +236,8 @@ class PlansPage extends StatelessWidget {
     }
 
     final muscles = [
-      for (final id in {..._featuredMuscles, ...catalog.flarePlanMuscles})
-        if (catalog.groupById(id) case final group?)
-          if (catalog.plansForMuscle(id) case final plans when plans.isNotEmpty)
-            (group, shortestPlan(plans)),
+      for (final group in orderedFlarePlanMuscles(catalog))
+        (group, shortestPlan(catalog.plansForMuscle(group.id))),
     ];
 
     return ColoredBox(
@@ -1500,6 +1489,7 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
   ];
   bool _busy = false;
   bool _saveFailed = false;
+  bool _picking = false;
 
   @override
   void dispose() {
@@ -1508,14 +1498,16 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
   }
 
   Future<void> _add() async {
-    if (widget.readOnly) return;
+    if (widget.readOnly || _busy || _picking) return;
+    _picking = true;
     final picked = await showDrillPicker(
       context,
       catalog: widget.catalog,
-      initialTier: widget.store.settings.tier,
+      soundEnabled: widget.store.settings.sound,
       exclude: _ids.toSet(),
       room: TrainingRoutine.maxDrills - _ids.length,
     );
+    _picking = false;
     if (!mounted || widget.readOnly || picked == null || picked.isEmpty) return;
     setState(() => _ids = [..._ids, ...picked]);
   }
@@ -1760,300 +1752,6 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
       ),
     );
   }
-}
-
-/// Multi-select from the whole library. Returns the newly chosen IDs in the
-/// order they were tapped, or null when dismissed.
-Future<List<String>?> showDrillPicker(
-  BuildContext context, {
-  required Catalog catalog,
-  required String initialTier,
-  Set<String> exclude = const {},
-  int room = TrainingRoutine.maxDrills,
-}) => showModalBottomSheet<List<String>>(
-  context: context,
-  isScrollControlled: true,
-  sheetAnimationStyle: FlareMotion.sheetStyle(context),
-  builder: (sheet) => RepaintBoundary(
-    child: _DrillPicker(
-      catalog: catalog,
-      initialTier: initialTier,
-      exclude: exclude,
-      room: room,
-    ),
-  ),
-);
-
-class _DrillPicker extends StatefulWidget {
-  const _DrillPicker({
-    required this.catalog,
-    required this.initialTier,
-    required this.exclude,
-    required this.room,
-  });
-  final Catalog catalog;
-  final String initialTier;
-  final Set<String> exclude;
-  final int room;
-  @override
-  State<_DrillPicker> createState() => _DrillPickerState();
-}
-
-class _DrillPickerState extends State<_DrillPicker> {
-  late String _tier = widget.initialTier;
-  String? _section;
-  String _query = '';
-  final List<String> _picked = [];
-  final _searchController = TextEditingController();
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final s = context.strings;
-    final catalog = widget.catalog;
-    final drills = catalog.searchDrills(
-      _query,
-      tier: _tier,
-      section: _section,
-      includeStraightLegFlare: true,
-    );
-    return SafeArea(
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * .86,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-              // Wrap, not Row: a long title (Выбор упражнений at 1.5×) drops
-              // the count to the next line instead of splitting mid-word.
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: 12,
-                runSpacing: 2,
-                children: [
-                  Builder(
-                    builder: (context) => Text(
-                      s.pickerTitle,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    s.pickerSelected(_picked.length),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: _picked.isEmpty
-                          ? FlareColors.dim
-                          : FlareColors.accentInk,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            FlareDrillFilter(
-              catalog: catalog,
-              controller: _searchController,
-              query: _query,
-              tier: _tier,
-              section: _section,
-              searchKey: const ValueKey('picker-search'),
-              onQueryChanged: (value) => setState(() => _query = value),
-              onTier: (value) => setState(() => _tier = value),
-              onSection: (value) => setState(() => _section = value),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: drills.isEmpty
-                  ? EmptyNote(icon: Icons.search_off_rounded, text: s.noResults)
-                  : CustomScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      slivers: [
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(
-                            20,
-                            4,
-                            20,
-                            // SliverCardRows already ends with its row gap.
-                            FlareGeometry.pageScrollBottomPadding -
-                                FlareGeometry.libraryFilterGap,
-                          ),
-                          sliver: SliverCardRows(
-                            itemCount: drills.length,
-                            itemBuilder: (context, index) {
-                              final drill = drills[index];
-                              final already = widget.exclude.contains(drill.id);
-                              final order = _picked.indexOf(drill.id);
-                              final picked = order >= 0;
-                              final full = _picked.length >= widget.room;
-                              return Semantics(
-                                selected: picked,
-                                button: true,
-                                child: GestureDetector(
-                                  key: ValueKey('pick-${drill.id}'),
-                                  onTap: already || (!picked && full)
-                                      ? null
-                                      : () {
-                                          FlareHaptics.selection();
-                                          setState(() {
-                                            picked
-                                                ? _picked.remove(drill.id)
-                                                : _picked.add(drill.id);
-                                          });
-                                        },
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      AspectRatio(
-                                        aspectRatio: 4 / 3,
-                                        child: AnimatedContainer(
-                                          duration: FlareMotion.of(
-                                            context,
-                                            FlareMotion.fade,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              14,
-                                            ),
-                                            border: Border.all(
-                                              width: 2,
-                                              color: picked
-                                                  ? FlareColors.accent
-                                                  : Colors.transparent,
-                                            ),
-                                          ),
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            child: Stack(
-                                              fit: StackFit.expand,
-                                              children: [
-                                                Opacity(
-                                                  opacity: already ? .38 : 1,
-                                                  child: DrillPoster(drill),
-                                                ),
-                                                if (already)
-                                                  Positioned(
-                                                    left: 6,
-                                                    bottom: 6,
-                                                    child: _AddedTag(
-                                                      label: s.pickerAdded,
-                                                    ),
-                                                  ),
-                                                if (picked)
-                                                  Positioned(
-                                                    top: 6,
-                                                    right: 6,
-                                                    child: Container(
-                                                      width: 24,
-                                                      height: 24,
-                                                      alignment:
-                                                          Alignment.center,
-                                                      decoration: BoxDecoration(
-                                                        shape: BoxShape.circle,
-                                                        color:
-                                                            FlareColors.accent,
-                                                      ),
-                                                      child: Text(
-                                                        '${order + 1}',
-                                                        textScaler: TextScaler
-                                                            .noScaling,
-                                                        style: TextStyle(
-                                                          fontSize: 12,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          color: FlareColors
-                                                              .onAccent,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        drill.name,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.3,
-                                          color: already
-                                              ? FlareColors.dim
-                                              : FlareColors.text,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
-            FlareBottomAction(
-              backgroundColor: FlareColors.palette.sheet,
-              child: PrimaryAction(
-                key: const ValueKey('picker-done'),
-                label: _picked.isEmpty
-                    ? s.planAddDrills
-                    : s.pickerAddCount(_picked.length),
-                onPressed: _picked.isEmpty
-                    ? null
-                    : () => Navigator.pop(context, List.of(_picked)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 已加入: a neutral frosted tag with a small check, never the accent, so it
-/// cannot be mistaken for a new pick (accent ring + order number).
-class _AddedTag extends StatelessWidget {
-  const _AddedTag({required this.label});
-  final String label;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
-    decoration: BoxDecoration(
-      color: FlareColors.popup.withValues(alpha: .92),
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.check_rounded, size: 12, color: FlareColors.secondary),
-        const SizedBox(width: 3),
-        Text(
-          label,
-          maxLines: 1,
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: FlareColors.secondary,
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// From a drill page: add it to one of the user's sets, or start a new set

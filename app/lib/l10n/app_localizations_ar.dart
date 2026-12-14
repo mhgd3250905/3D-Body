@@ -1242,6 +1242,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planTierAdvanced => 'متقدم';
 
   @override
+  String get planVariantBeginner => 'مبتدئ';
+
+  @override
+  String get planVariantPro => 'محترف';
+
+  @override
   String get planActiveMuscles => 'العضلات المستخدمة';
 
   @override
@@ -1393,6 +1399,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planAllDone => 'اكتملت المجموعة';
+
+  @override
+  String get pickerSearchHint => 'ابحث عن تمرين';
+
+  @override
+  String pickerResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تمرينًا',
+      few: '$count تمارين',
+      two: 'تمرينان',
+      one: 'تمرين واحد',
+      zero: 'لا تمارين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerNoResults => 'لم يتم العثور على تمارين مطابقة';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return 'العضلات الرئيسية: $muscles';
+  }
 
   @override
   String get pickerTitle => 'اختر التمارين';

@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flare/control/learning_store.dart';
 import 'package:flare/data/catalog.dart';
+import 'package:flare/data/flare_public_media.dart';
+import 'package:flare/data/flare_shared_library.dart';
 import 'package:flare/l10n/app_localizations.dart';
 import 'package:flare/platform/scene/scene_controller.dart';
 import 'package:flare/ui/app_shell.dart';
@@ -10,6 +14,7 @@ import 'package:flare/ui/motion_controls.dart';
 import 'package:flare/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ugk_trainer_runtime/ugk_trainer.dart' as sdk;
 
 class _MemoryStorage implements LocalStateStorage {
   String? value;
@@ -20,9 +25,30 @@ class _MemoryStorage implements LocalStateStorage {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Catalog catalog;
+  late Directory detailCache;
+  late sdk.TrainingMediaPolicy detailMedia;
+  final previousShared = FlareShared.current;
+  final previousMedia = FlarePublicMedia.current;
   setUpAll(() async {
     catalog = await Catalog.load();
+    final shared = await FlareShared.load();
+    final cacheParent = Directory('../output/public-library-flow-tests')
+      ..createSync(recursive: true);
+    detailCache = cacheParent.createTempSync('ios-plan-details-');
+    detailMedia = await FlarePublicMedia.load(
+      activeCatalog: shared.pack,
+      rootDirectory: detailCache.path,
+    );
+    FlareShared.current = shared;
+    FlarePublicMedia.current = detailMedia;
+  });
+  tearDownAll(() async {
+    FlareShared.current = previousShared;
+    FlarePublicMedia.current = previousMedia;
+    detailMedia.repository.dispose();
+    await detailCache.delete(recursive: true);
   });
   for (final (name, size, top, bottom, side) in [
     ('SE3', const Size(375, 667), 20.0, 0.0, 0.0),
@@ -109,23 +135,31 @@ void main() {
               'groupId': 'triceps',
             });
             await tester.pumpAndSettle();
-            expect(
-              tester.takeException(),
-              isNull,
-              reason: 'muscle plan',
-            );
+            expect(tester.takeException(), isNull, reason: 'muscle plan');
             final plan = find.byType(FlarePlanDetailPage);
             expect(plan, findsOneWidget);
             expect(
-              tester.widget<FlarePlanDetailPage>(plan).plans.first.id,
-              'muscle-triceps-t1',
-            );
-            final exercise = find.byKey(
-              const ValueKey('flare-plan-item-0-forearms-A'),
+              tester
+                  .widget<FlarePlanDetailPage>(plan)
+                  .plans
+                  .map((variant) => variant.id),
+              ['muscle-triceps-beginner', 'muscle-triceps-pro'],
             );
             final planScroll = find.descendant(
               of: plan,
               matching: find.byType(Scrollable),
+            );
+            final pro = find.descendant(
+              of: find.byKey(const ValueKey('flare-plan-tier')),
+              matching: find.text('专业'),
+            );
+            await tester.scrollUntilVisible(pro, 180, scrollable: planScroll);
+            await Scrollable.ensureVisible(tester.element(pro), alignment: .35);
+            await tester.pumpAndSettle();
+            await tester.tap(pro);
+            await tester.pumpAndSettle();
+            final exercise = find.byKey(
+              const ValueKey('flare-plan-item-1-triceps-A'),
             );
             await tester.scrollUntilVisible(
               exercise,
@@ -139,9 +173,25 @@ void main() {
             await tester.pumpAndSettle();
             expect(exercise.hitTestable(), findsOneWidget);
             await tester.tap(exercise);
+            final sheet = find.byType(sdk.TrainingLibraryDetail);
+            for (
+              var attempt = 0;
+              attempt < 30 && sheet.evaluate().isEmpty;
+              attempt++
+            ) {
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 10)),
+              );
+              await tester.pump(const Duration(milliseconds: 100));
+            }
             await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull, reason: 'drill detail');
-            expect(find.byType(DrillDetailPage), findsOneWidget);
+            expect(sheet, findsOneWidget);
+            expect(
+              tester.widget<sdk.TrainingLibraryDetail>(sheet).action.id,
+              'triceps-A',
+            );
+            expect(find.byType(DrillDetailPage), findsNothing);
+            expect(tester.takeException(), isNull, reason: 'exercise detail');
 
             // Return through the muscle plan to the home menu.
             for (var page = 0; page < 2; page++) {

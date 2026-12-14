@@ -122,7 +122,7 @@ void main() {
     await pick('abs-A');
     await pick('deltoids-A');
     await tester.pump();
-    expect(find.text('已选 2 个'), findsOneWidget);
+    expect(find.text('添加 2 个动作'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('picker-done')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('edit-abs-A')), findsOneWidget);

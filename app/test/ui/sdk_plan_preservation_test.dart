@@ -144,7 +144,7 @@ uc.TrainingPlan segmentedPlan() => structuredPlan().copyWith(
 );
 
 void main() {
-  final catalog = loadCatalogFixture();
+  final catalog = loadCatalogFixture(includeFlarePlans: true);
   test('完整计划往返保留重复动作、块、轮休、剂量与元数据，执行次序由SDK确定', () {
     final plan = structuredPlan();
     final routine = TrainingRoutine(

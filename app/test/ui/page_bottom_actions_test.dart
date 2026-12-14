@@ -1,5 +1,6 @@
 import 'package:flare/control/learning_store.dart';
 import 'package:flare/data/catalog.dart';
+import 'package:flare/data/flare_action_picker_scope.dart';
 import 'package:flare/l10n/app_localizations.dart';
 import 'package:flare/trainer/training_plan_adapter.dart';
 import 'package:flare/ui/components.dart';
@@ -59,6 +60,7 @@ Future<void> _expectFooter(
   required Finder scope,
   required Finder lastItem,
   required Color background,
+  double lastItemBottomGap = 24,
 }) async {
   final scrollable = _verticalScroll(scope);
   await tester.scrollUntilVisible(lastItem, 220, scrollable: scrollable);
@@ -86,7 +88,7 @@ Future<void> _expectFooter(
   expect(footerRect.top, closeTo(viewport.bottom, 0.01));
   expect(footerRect.bottom, closeTo(_phone.height - _gestureInset, 0.01));
   expect(lastRect.top, greaterThanOrEqualTo(viewport.top));
-  expect(footerRect.top - lastRect.bottom, closeTo(24, 0.01));
+  expect(footerRect.top - lastRect.bottom, closeTo(lastItemBottomGap, 0.01));
   expect(lastItem.hitTestable(), findsOneWidget);
   expect(tester.takeException(), isNull);
 }
@@ -214,44 +216,47 @@ void main() {
       },
     );
 
-    testWidgets('drill picker footer matches the sheet in ${brightness.name}', (
-      tester,
-    ) async {
-      List<String>? picked;
-      await _show(
-        tester,
-        brightness,
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () async {
-              picked = await showDrillPicker(
-                context,
-                catalog: catalog,
-                initialTier: 'A',
-              );
-            },
-            child: const Text('Open picker'),
+    testWidgets(
+      'drill picker footer clears its last row in ${brightness.name}',
+      (tester) async {
+        List<String>? picked;
+        await _show(
+          tester,
+          brightness,
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                picked = await showDrillPicker(context, catalog: catalog);
+              },
+              child: const Text('Open picker'),
+            ),
           ),
-        ),
-      );
-      await tester.tap(find.text('Open picker'));
-      await tester.pumpAndSettle();
-      final last = catalog
-          .searchDrills('', tier: 'A', includeStraightLegFlare: true)
-          .last;
-      final lastCard = find.byKey(ValueKey('pick-${last.id}'));
-      await _expectFooter(
-        tester,
-        scope: find.byType(BottomSheet),
-        lastItem: lastCard,
-        background: FlareColors.palette.sheet,
-      );
-      await tester.tap(lastCard);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('picker-done')));
-      await tester.pumpAndSettle();
-      expect(picked, [last.id]);
-    });
+        );
+        await tester.tap(find.text('Open picker'));
+        await tester.pumpAndSettle();
+        final angleActions = {
+          for (final category in FlareActionPickerScope.fromCatalog(
+            catalog,
+          ).angles)
+            ...category.actionIds,
+        };
+        final last = angleActions.lastWhere(
+          (id) => catalog.drillById(id) != null,
+        );
+        await _expectFooter(
+          tester,
+          scope: find.byType(FlareNavPage),
+          lastItem: find.byKey(ValueKey('picker-row-$last')),
+          background: FlareColors.background,
+          lastItemBottomGap: 0,
+        );
+        await tester.tap(find.byKey(ValueKey('pick-$last')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('picker-done')));
+        await tester.pumpAndSettle();
+        expect(picked, [last]);
+      },
+    );
 
     testWidgets(
       'SDK plan editor footer stays below the final block in ${brightness.name}',

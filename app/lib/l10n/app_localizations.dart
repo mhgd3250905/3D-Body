@@ -2365,6 +2365,18 @@ abstract class AppLocalizations {
   /// **'高级'**
   String get planTierAdvanced;
 
+  /// No description provided for @planVariantBeginner.
+  ///
+  /// In zh, this message translates to:
+  /// **'入门'**
+  String get planVariantBeginner;
+
+  /// No description provided for @planVariantPro.
+  ///
+  /// In zh, this message translates to:
+  /// **'专业'**
+  String get planVariantPro;
+
   /// No description provided for @planActiveMuscles.
   ///
   /// In zh, this message translates to:
@@ -2646,6 +2658,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'这一套练完了'**
   String get planAllDone;
+
+  /// No description provided for @pickerSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索动作'**
+  String get pickerSearchHint;
+
+  /// No description provided for @pickerResultsCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'共 {count} 个动作'**
+  String pickerResultsCount(int count);
+
+  /// No description provided for @pickerNoResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到相关动作'**
+  String get pickerNoResults;
+
+  /// No description provided for @pickerPrimaryMuscles.
+  ///
+  /// In zh, this message translates to:
+  /// **'主练：{muscles}'**
+  String pickerPrimaryMuscles(String muscles);
 
   /// No description provided for @pickerTitle.
   ///

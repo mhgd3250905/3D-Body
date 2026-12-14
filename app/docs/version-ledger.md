@@ -1,8 +1,18 @@
 # Flare 版本管理台账
 
+<a id="integration-2135"></a>
+
+## 当前源码 · 添加动作、计划详情及肌群 v4（2026-12-14）
+
+基于主线 [e39a7c8](https://github.com/mhgd3250905/3D-Body/commit/e39a7c81e6e25262d46428008b93d9a6ed17ca1e) 合并本地分支 codex/flare-action-picker 的 ef60bd5。保留 [#154](https://github.com/mhgd3250905/3D-Body/pull/154) 会员实现及 2133 缓存兼容逻辑。四个 SDK 包和覆盖项固定到 [ugk_trainer-v1.0.7](https://github.com/mhgd3250905/ugk-3d-pose-sdk/tree/ugk_trainer-v1.0.7)，锁文件解析为 6c668594，内置 r2-v46，默认渠道 stable。
+
+添加动作页按计划选取角度 55 项和肌群 159 项，去重共 174 项。保留公共库和 AI 的 258 项授权。肌群计划由 17 组入门和进阶组成，同时保留 51 套历史肌群计划。计划详情打开动作再返回时保留原来的档位和滚动位置。
+
+本次 Android 正式签名 APK 指定版本 **1.0.27（2135）**，仅 arm64-v8a。版本参数在构建时传入，未变更商店状态。[合并验证记录](verification.md#integration-2135)。本轮不含真机走查和截图。
+
 <a id="sdk-v46-20261212"></a>
 
-## 当前源码 · 训练 SDK 和内置 r2-v46（2026-12-12）
+## 训练 SDK 和内置 r2-v46（2026-12-12）
 
 从 `origin/master` 的 `8d47311d4ac1f017262dcc2e209021dcf73d20a6` 升级。[源码声明](../pubspec.yaml)仍为 `1.0.15+64`。四个共享 SDK 包的版本号仍为 `1.0.3`，实际依赖、覆盖和[锁文件](../pubspec.lock)更新到 [6c668594ad82ff585eff705628cdc956dbf290ba](https://github.com/mhgd3250905/ugk-3d-pose-sdk/commit/6c668594ad82ff585eff705628cdc956dbf290ba)。内置 [r2-v46](asset-sources.md)，保留 stable 默认更新渠道。验收范围见[升级报告](sdk-upgrade-2026-12-12.md)。
 
@@ -26,9 +36,43 @@
 
 ### 独立分支会员离线恢复测试包 2133（2026-12-11）
 
-`codex/flare-action-picker` 的本机 APK 为 **1.0.25（2133）**，`dev.mhgd.flare`，arm64-v8a，stable 渠道，内置 r2-v44。构建提交 `96bc9dd4b204940c490865e7f5ffa6eaac93ae76`，交付记录 `ef60bd5`。本次核对的主线基线未包含该提交。此 APK 仅供本地测试，未提交 Google Play，覆盖安装及断网表现待验收。
+`codex/flare-action-picker` 的本机 APK 为 **1.0.25（2133）**，`dev.mhgd.flare`，arm64-v8a，stable 渠道，内置 r2-v44。构建提交 `96bc9dd4b204940c490865e7f5ffa6eaac93ae76`，交付记录 `ef60bd5`。2134 的主线基线未包含该提交。2135 合并该分支的历史，会员实现使用 #154。此 APK 仅供本地测试，未提交 Google Play，覆盖安装及断网表现待验收。
 
 12 月 12 日重新核对 `Flare-1.0.25-vc2133-stable-release-arm64.apk`，95,652,830 字节，SHA-256 `652572e3b2fc638e7fe4e36456ad960bd6d7abaee9208ded9fad39723e921de0`，与该分支台账一致。
+
+<a id="android-action-picker-search-2132"></a>
+
+## Android 添加动作搜索框测试包 2132（2026-12-11）
+
+**1.0.24（2132）**，包名 `dev.mhgd.flare`，正式签名 `arm64-v8a`，stable 渠道，内置 r2-v44。构建提交 `bbc46dfc388f548f57c11e32f9db3b31a497782b`，分支 `codex/flare-action-picker`。本次调整添加动作页搜索框的尺寸、内边距和聚焦状态。
+
+APK 位于 `E:/AII-3D/flare-releases/action-picker-search-2132-20261211/Flare-1.0.24-vc2132-stable-release-arm64.apk`，95,652,838 字节，SHA-256 为 `e89274a61cb3326827e1359132b4f71046e9558d1187ad6519c71e5b30f0ad00`。仅交付正式签名 APK，未提交 Google Play。[验证记录](verification.md#android-action-picker-search-2132)
+
+<a id="android-action-picker-2131"></a>
+
+## Android 定制添加动作测试包 2131（2026-12-11）
+
+**1.0.23（2131）**，包名 `dev.mhgd.flare`，正式签名 `arm64-v8a`。构建源码 `dfba5d22e0a4101a069ec0c068058ebeccd8577b`，分支 `codex/flare-action-picker` 从 `e4b9f42b7117149c95b930e52e3fd8dacc639a85` 拉出，合入 `b6da72775059a3b5218de84c6ba4ab5a699a0f03`。SDK 锁定 `3a4318a9ed6a03e98374a3b39554646814989e48`。
+
+当时添加动作仅列出 8 个角度和 17 个肌群所用的动作。SDK 载入官方 stable r2-v46 后，角度 55 项、肌群 159 项，去重共 174 项。首次离线且没有新版缓存时，使用原有 r2-v44 随包目录，共可见 149 项。其余 25 项由 SDK 原有的目录更新流程提供。
+
+APK 位于 `E:/AII-3D/flare-releases/action-picker-2131-20261211/Flare-1.0.23-vc2131-stable-release-arm64.apk`，95,652,758 字节，SHA-256 为 `8054b2dcd59b6ec47f34f1d0d130bbce3c055fe5eb64dc825bcddbe26b530a50`。仅交付 APK，跳过真机走查和截图，未提交 Google Play。[验证记录](verification.md#android-action-picker-2131)
+
+<a id="android-plan-detail-state-2130"></a>
+
+## Android 计划详情返回状态测试包 2130（2026-12-11）
+
+**1.0.22（2130）**，包名 `dev.mhgd.flare`，正式签名 `arm64-v8a`，使用 stable 渠道并内置 r2-v44。构建源码为 `27eb24e4b72d392ff22775d5f6acc8607e3417bf`，分支 `codex/flare-plan-detail-state` 从 `c2b162684ff1392b0492563f0e1fff5ed8814ea0` 拉出，SDK 锁定 `3a4318a9ed6a03e98374a3b39554646814989e48`。
+
+APK 位于 `E:/AII-3D/flare-releases/plan-detail-state-2130-20261211/Flare-1.0.22-vc2130-stable-release-arm64.apk`，95,645,770 字节，SHA-256 为 `4754ff044c3d6ddbe3eb5b4c98f04726ec22a2442bcf9108a8b71f8afb03ae97`。仅交付 APK，跳过真机走查和截图，未提交 Google Play。[验证记录](verification.md#android-plan-detail-state-2130)
+
+<a id="android-muscle-plans-v4-beta"></a>
+
+## Android 肌群计划 v4 Beta（2026-12-08）
+
+独立测试 APK **1.0.15（67）**，包名 `dev.mhgd.flare.muscleplansv4test`，仅 ARM64。构建分支为 `codex/muscle-plans-v4`，源码 `ff9480d0b12ed63e872a9b23176ad0fb280ea1db`，基线 `c2b162684ff1392b0492563f0e1fff5ed8814ea0`。测试包使用 beta r2-v46，包含 34 组入门与专业肌群计划。
+
+APK 路径为 `E:/AII-3D/flare-releases/muscle-plans-v4-beta-20261208/Flare-Muscle-v4-Beta-1.0.15-67-arm64.apk`，174,508,516 字节，SHA-256 为 `a4433bf90ab731fbd1d207ef61080612b29c25f8e304fd755c1d95f6b43ad62c`。真机安装及播放待验。[验证记录](verification.md#android-muscle-plans-v4-beta)
 
 <a id="android-invite-voice-2128"></a>
 

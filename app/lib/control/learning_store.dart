@@ -7,6 +7,7 @@ import 'package:ugk_coach/ugk_coach.dart' as uc;
 import 'package:ugk_trainer_runtime/engine.dart' as trainer;
 
 import '../data/catalog.dart';
+import '../data/flare_action_picker_scope.dart';
 import '../data/local_state_storage.dart';
 import '../domain/learning_settings.dart';
 import '../domain/training_session.dart';
@@ -22,7 +23,7 @@ export '../domain/training_plan.dart';
 /// proficiency, diagnoses pain, or converts an illustration into an assessment.
 class LearningStore extends ChangeNotifier {
   LearningStore({
-    required this.catalog,
+    required this._catalog,
     LocalStateStorage? storage,
     DateTime Function()? now,
   }) : _storage = storage ?? SharedPreferencesLocalStateStorage(),
@@ -30,7 +31,24 @@ class LearningStore extends ChangeNotifier {
 
   static const storageKey = 'flare.learning.v1';
   static const assessmentIds = {'wrist', 'pike', 'straddle', 'dips', 'lsit'};
-  final Catalog catalog;
+  Catalog _catalog;
+  Catalog get catalog => _catalog;
+  Set<String>? _authoredPickerIds;
+
+  /// Apply verified content without reloading or rewriting user progress.
+  void updateCatalog(Catalog catalog) {
+    _catalog = catalog;
+    _authoredPickerIds = null;
+  }
+
+  // Saved IDs from the authored picker can outlive the currently cached SDK
+  // catalogue. Retain them in storage while their definitions are unavailable.
+  bool _canRetainSavedDrill(String id) =>
+      catalog.drillById(id) != null ||
+      (_authoredPickerIds ??= FlareActionPickerScope.fromCatalog(
+        catalog,
+      ).actionIds.toSet()).contains(id);
+
   final LocalStateStorage _storage;
   final DateTime Function() _now;
   Future<void>? _initializing;
@@ -246,7 +264,7 @@ class LearningStore extends ChangeNotifier {
     final grades = Map<String, int>.from(json['assessmentGrades'] as Map);
     final startStage = json['startStage'] as int;
     // Saved sets arrived after version 1; older states simply have none.
-    // A set whose drills left the catalog keeps the drills that remain.
+    // Keep authored picker IDs through temporary SDK catalogue gaps.
     final routines = <TrainingRoutine>[
       for (final value in (json['routines'] as List? ?? const []))
         TrainingRoutine.fromJson(Map<String, dynamic>.from(value as Map)),
@@ -259,7 +277,7 @@ class LearningStore extends ChangeNotifier {
           routine.copyWith(
             drillIds: [
               for (final id in routine.drillIds)
-                if (catalog.drillById(id) != null) id,
+                if (_canRetainSavedDrill(id)) id,
             ],
           ),
     ].where((routine) => routine.valid).toList();
@@ -270,11 +288,10 @@ class LearningStore extends ChangeNotifier {
         lastTime > catalog.period ||
         (todayDate.isNotEmpty &&
             (parsedDate == null || _dateStamp(parsedDate) != todayDate)) ||
-        todayIds.any((id) => catalog.drillById(id) == null) ||
+        todayIds.any((id) => !_canRetainSavedDrill(id)) ||
         todayIds.toSet().length != todayIds.length ||
         sessions.any(
-          (session) =>
-              !session.valid || catalog.drillById(session.drillId) == null,
+          (session) => !session.valid || !_canRetainSavedDrill(session.drillId),
         ) ||
         sessions.map((session) => session.id).toSet().length !=
             sessions.length ||
@@ -530,7 +547,12 @@ class LearningStore extends ChangeNotifier {
         drillIds: sdkPlan != null
             ? sdkPlan.exerciseIds.toList()
             : drillIds
-                  ?.where((drillId) => catalog.drillById(drillId) != null)
+                  ?.where(
+                    (drillId) =>
+                        catalog.drillById(drillId) != null ||
+                        (previous.drillIds.contains(drillId) &&
+                            _canRetainSavedDrill(drillId)),
+                  )
                   .toList(),
       );
     });

@@ -1,5 +1,15 @@
 # App 验证记录
 
+<a id="integration-2135"></a>
+
+## 添加动作和肌群 v4 合并验证（2026-12-14）
+
+Flutter 3.44.6 在 app/ 执行 flutter analyze --no-pub，无问题。使用 flutter test --no-pub --concurrency=1 -r expanded 并传递 --dart-define=FLARE_V44_APP 指向与 8d47311 同树的 896f532 旧 app/。全量 86 个文件，604 项通过、0 失败，只有主动开启的真实 AI 模型对话跳过。
+
+初次专项测试发现，原先把 72 套计划都当作当前入口的断言不再适用，旧选择器仍预期 134 项。复验分别覆盖 21 套角度、51 套历史肌群和 34 套 v4 在三种场景偏好下的执行时长，共 318 次。v4 本身不随场景偏好替换处方。另核对 34 套 v4 的 180 个计划项和 159 个动作。用真实 r2-v44 和 r2-v46 验证选择器从 134 项到 159 项，以及旧目录下保存、改名、重新打开后的处方恢复。
+
+核对 #154 会员控制器、Android 原生桥接和会员测试与 e39a7c8 一致。启动时保留会员缓存初始化，加入动作选择器目录加载与热更新。2133 缓存有效、撤销两条测试均通过。[版本与范围](version-ledger.md#integration-2135)。
+
 <a id="sdk-v46-20261212"></a>
 
 ## 训练 SDK 与 r2-v46 源码复验（2026-12-12）
@@ -102,6 +112,56 @@ All tests passed!
 2. 在实际 Android 偏好存储上，以测试身份、可控时间和模拟商店响应验证断网保留、到期关闭、续期后提前撤销、撤销后重读不复活。没有切换全机网络，没有使用真实购买、恢复或兑换。此处的重读是重新创建控制器并执行 `SharedPreferences.reload()`，进程重启证据仅适用于上节正式包的播放设置。
 
 结束后卸载了隔离包，回读正式包仍为 2134，未留下本次测试的 App 进程。对两个包名检查设备 crash 缓冲区，未见崩溃条目。
+
+<a id="android-membership-offline-2133"></a>
+
+## Android 会员离线恢复测试包 2133（2026-12-11）
+
+旧版 Flare 的会员期限只保存在内存中，刷新先删除 RevenueCat 原生缓存，失败后清空当前会员状态。2133 在核对同一 SDK 身份后优先恢复 `flare.membership.entitlement.v1`，首次升级读取旧 SDK 仍在的缓存。新版保存最近一次已验证的到期时间或明确失效决定。超时和网络错误保留本机期限，到期后按时降级。旧版已经清掉且没有重新联网写回的快照需要在线恢复一次。[RevenueCat 缓存策略](https://www.revenuecat.com/docs/test-and-launch/debugging/caching)
+
+Flutter 3.44.6 的 `flutter analyze --no-pub` 和 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1` 通过，覆盖 `flare_membership_entitlement_test.dart`、`flare_revenuecat_entitlement_test.dart`、`flare_membership_offers_test.dart`、`flare_invite_gateway_test.dart`、`membership_gateway_test.dart`、`flare_membership_flow_test.dart` 和 `flare_plans_flow_test.dart` 共 40 项。验证了原期限迁移、SharedPreferences 重读、断网重启、断网到期、超时、服务器撤销、防止旧缓存恢复已撤销权益、付费到期时间校正，以及不同身份不串权益。
+
+22:56（北京时间）完成 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.25 --build-number=2133 --dart-define-from-file=<本机正式配置>`。首轮 Gradle 因 Metaspace 上限中断，同一提交调高上限后构建成功。APK Manifest、原正式证书、v2 签名和 16 KiB 对齐通过，包内回读确认存在 Android 会员桥接及持久化键。按任务范围跳过真机覆盖安装走查和截图。[包体与哈希](version-ledger.md#android-membership-offline-2133)
+
+<a id="android-action-picker-search-2132"></a>
+
+## Android 添加动作搜索框测试包 2132（2026-12-11）
+
+深浅色组件测试测量搜索外框高 48、圆角 14、左右边距 16、与分段同宽，标题栏、搜索框、分段、标签行之间各间隔 12。搜索图标尺寸 20、左内边距 16、距文字 10。清除图标尺寸 18、点击区 44×44、右内边距 8。核对了分段同款底色、1px 分割线描边、1.5px 主题橙聚焦描边、16sp 常规输入字和次要色提示。
+
+Flutter 3.44.6 下 `flutter analyze --no-pub` 通过。`flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1 test/ui/flare_action_picker_flow_test.dart test/ui/page_bottom_actions_test.dart test/data/flare_action_picker_scope_test.dart` 的 19 项测试通过。
+
+17:47（北京时间）完成 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.24 --build-number=2132 --dart-define-from-file=<本机正式配置>`。Manifest 回读和 APK v2 验签通过，正式上传证书与 2131 一致。ZIP 和 4 个 ARM64 原生库通过 16 KiB 对齐，原 r2-v44 回退目录和训练计划资产回读与构建源码一致。未进行真机走查。[包体与哈希](version-ledger.md#android-action-picker-search-2132)
+
+<a id="android-action-picker-2131"></a>
+
+## Android 定制添加动作测试包 2131（2026-12-11）
+
+Flutter 3.44.6 下 `flutter pub get --offline --enforce-lockfile` 与 `flutter analyze --no-pub` 通过。执行 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1`，覆盖选择器范围、目录更新、计划快照、v4 训练解析、动作加入与返回、保存重读、深浅色布局和公共库等 14 个测试文件，98 项全部通过。测试用的 `FLARE_V4_BETA_CATALOG` 指向本机 r2-v46 归档，目录 SHA-256 `0ad8e2bf9147cdd1acb0fb97ddfcc511124e038d835427a4deb7f159fc0606a3` 与在线 stable 指针一致。[Pose-Hub stable 指针](https://media.uuugk.win/pack/channels/stable.json)
+
+自动化验证了未获得新版目录时只显示 149 项、SDK 更新后显示 174 项、切换角度和肌群保留选择，以及详情弹层回到原滚动位置。已保存的动作 ID 在暂缺目录时仍保留。34 组 v4 计划使用校验后的 r2-v46 目录通过训练运行时测试。
+
+16:53（北京时间）执行 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.23 --build-number=2131 --dart-define-from-file=<本机正式配置>` 完成构建。Manifest 回读及 APK v2 验签通过，签名与 2129、2130 一致。ZIP 与 4 个 ARM64 原生库通过 16 KiB 对齐。APK 内仍为原 r2-v44 目录，确认没有随包拼接资源目录 `assets/public_picker/`。按任务范围跳过真机走查和截图。[包体与哈希](version-ledger.md#android-action-picker-2131)
+
+<a id="android-plan-detail-state-2130"></a>
+
+## Android 计划详情返回状态测试包 2130（2026-12-11）
+
+计划详情的动作统一打开 SDK 底部弹层。针对「第二侧支撑」的回归测试核对跪姿多方向腕部摇摆和屈膝侧平板使用同一种弹层，并核对关闭弹层、从热身及训练返回时保留列表位置、难度和器械状态。
+
+Flutter 3.44.6 下 `flutter pub get --offline --enforce-lockfile` 和 `flutter analyze --no-pub` 均通过。`flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=stable --concurrency=1 test/ui/flare_plans_flow_test.dart test/ui/ios_layout_test.dart test/ui/public_library_flow_test.dart test/ui/flare_plan_bottom_bar_test.dart test/ui/flare_plan_rows_animation_test.dart` 的 56 项测试全部通过。
+
+15:39（北京时间）完成 `flutter build apk --release --target-platform=android-arm64 --build-name=1.0.22 --build-number=2130 --dart-define-from-file=<本机正式配置>`。Manifest 回读通过，正式上传证书与 2129 一致，APK v2 签名和 ZIP 对齐通过，4 个 ARM64 原生库通过 16 KiB 检查。包内训练计划、动作、r2-v44 回退目录和语音来源清单与构建源码一致。按任务范围跳过真机走查和截图。[包体与哈希](version-ledger.md#android-plan-detail-state-2130)
+
+<a id="android-muscle-plans-v4-beta"></a>
+
+## 肌群计划 v4 Beta（2026-12-08）
+
+按定稿 `draft-v4.json` 接入 17 个肌群各自的入门和专业处方。定稿 SHA-256 为 `89b9ffdc1c7b3e4307705c73bb11a46da408239fc12e786f70e2781cf3695163`。34 个 ID 完整，其中 24 组各 5 条、10 组各 6 条，共 180 条、159 个不同动作。21 个角度计划、4 个补充计划、51 个基础动作和点名保留的媒体与基线一致。原 51 组肌群处方保留用于已有训练续练。
+
+beta 指针回读为 r2-v46。目录 SHA-256 为 `0ad8e2bf9147cdd1acb0fb97ddfcc511124e038d835427a4deb7f159fc0606a3`。159 个动作均可训练，25 个只在 v46，159 个视频地址均返回 HTTP 200，大小与目录一致。用真实目录运行 App 适配和 SDK，34 组都进入首个训练动作，逐项核对了顺序、组数、次数或时长、休息和侧别。真机画面和播放待验。
+
+Flutter 3.44.6 执行 `flutter pub get --offline --enforce-lockfile`、`flutter analyze --no-pub` 均通过。用 `FLARE_V4_BETA_CATALOG` 指向 r2-v46 目录执行 `flutter test --no-pub --dart-define=POSEHUB_CATALOG_CHANNEL=beta --concurrency=1 --reporter expanded`，543 项通过，1 项按默认开关跳过。APK 使用 beta，ARM64 和 v2 签名回读通过。首次安装需联网获取 beta 目录。[安装包记录](version-ledger.md#android-muscle-plans-v4-beta)
 
 <a id="android-invite-voice-2128"></a>
 

@@ -1218,6 +1218,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planTierAdvanced => '上級';
 
   @override
+  String get planVariantBeginner => '入門';
+
+  @override
+  String get planVariantPro => 'プロ';
+
+  @override
   String get planActiveMuscles => '使う筋肉';
 
   @override
@@ -1367,6 +1373,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planAllDone => 'このセットが完了しました';
+
+  @override
+  String get pickerSearchHint => '種目を検索';
+
+  @override
+  String pickerResultsCount(int count) {
+    return '全$count種目';
+  }
+
+  @override
+  String get pickerNoResults => '一致する種目が見つかりません';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return '主に鍛える筋肉：$muscles';
+  }
 
   @override
   String get pickerTitle => '種目を選ぶ';

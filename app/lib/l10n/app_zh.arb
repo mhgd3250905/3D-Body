@@ -630,6 +630,8 @@
   "planTierBeginner": "初级",
   "planTierIntermediate": "中级",
   "planTierAdvanced": "高级",
+  "planVariantBeginner": "入门",
+  "planVariantPro": "专业",
   "planActiveMuscles": "发力肌群",
   "planExercises": "动作",
   "planDosePerSide": "{dose} · 每侧",
@@ -712,6 +714,24 @@
   "planNext": "下一个",
   "planSkip": "跳过",
   "planAllDone": "这一套练完了",
+  "pickerSearchHint": "搜索动作",
+  "pickerResultsCount": "共 {count} 个动作",
+  "@pickerResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerNoResults": "没有找到相关动作",
+  "pickerPrimaryMuscles": "主练：{muscles}",
+  "@pickerPrimaryMuscles": {
+    "placeholders": {
+      "muscles": {
+        "type": "String"
+      }
+    }
+  },
   "pickerTitle": "选择动作",
   "pickerSelected": "已选 {count} 个",
   "@pickerSelected": {

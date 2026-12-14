@@ -48,6 +48,9 @@ class FlarePlanDetailPage extends StatefulWidget {
     this.phase,
     this.membership,
     this.emptyTargetGroup,
+    this.scrollStorage,
+    this.selectedScene,
+    this.onSceneChanged,
   });
 
   final String title;
@@ -65,6 +68,9 @@ class FlarePlanDetailPage extends StatefulWidget {
   final ValueChanged<FlarePlan>? onSkipStrengthening;
   final FlareMembership? membership;
   final MuscleGroup? emptyTargetGroup;
+  final PageStorageBucket? scrollStorage;
+  final String? selectedScene;
+  final ValueChanged<String>? onSceneChanged;
 
   @override
   State<FlarePlanDetailPage> createState() => _FlarePlanDetailPageState();
@@ -114,7 +120,9 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
     final openWarmup = isSupplemental || warmupMinutes == null
         ? null
         : widget.onOpenWarmup;
-    final scene = isSupplemental ? 'A' : widget.store.settings.tier;
+    final scene = plan.sceneFor(
+      widget.selectedScene ?? widget.store.settings.tier,
+    );
     final minutes = isCooldown || plan.selectedSection != null
         ? shared?.authoredPlanMinutes(plan, catalog, scene) ??
               plan.estimatedMinutes
@@ -151,7 +159,7 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
       _ => null,
     };
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final page = AnnotatedRegion<SystemUiOverlayStyle>(
       value: (p.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
           .copyWith(statusBarColor: Colors.transparent),
       child: ColoredBox(
@@ -168,6 +176,9 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                     context,
                   ).copyWith(scrollbars: false),
                   child: ListView(
+                    key: widget.scrollStorage == null
+                        ? null
+                        : const PageStorageKey('flare-plan-scroll'),
                     controller: _scroll,
                     padding: const EdgeInsets.only(
                       bottom: FlareGeometry.pageScrollBottomPadding,
@@ -221,17 +232,25 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                             _gutter,
                             0,
                           ),
-                          child: _PlanTiers(
+                          child: FlarePlanSegments(
                             key: const ValueKey('flare-plan-tier'),
                             selected: plan.tier,
                             labels: [
                               for (final option in plans)
-                                (option.tier, tiers[option.tier - 1]),
+                                (
+                                  option.tier,
+                                  switch (option.variant) {
+                                    FlarePlanVariant.beginner =>
+                                      s.planVariantBeginner,
+                                    FlarePlanVariant.pro => s.planVariantPro,
+                                    null => tiers[option.tier - 1],
+                                  },
+                                ),
                             ],
                             onChanged: widget.onTierChanged,
                           ),
                         ),
-                      if (!isSupplemental)
+                      if (!isSupplemental && plan.variant == null)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
                             _gutter,
@@ -241,8 +260,10 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
                           ),
                           child: _PlanScenes(
                             selected: scene,
-                            onChanged: (value) =>
-                                widget.store.updateSettings(tier: value),
+                            onChanged:
+                                widget.onSceneChanged ??
+                                (value) =>
+                                    widget.store.updateSettings(tier: value),
                           ),
                         ),
                       if (isCooldown) ...[
@@ -340,6 +361,8 @@ class _FlarePlanDetailPageState extends State<FlarePlanDetailPage> {
         ),
       ),
     );
+    final storage = widget.scrollStorage;
+    return storage == null ? page : PageStorage(bucket: storage, child: page);
   }
 
   Widget _emptyPlan(BuildContext context, {String? message}) {
@@ -830,26 +853,32 @@ class _PlanInfo extends StatelessWidget {
   }
 }
 
-class _PlanTiers extends StatelessWidget {
-  const _PlanTiers({
+class FlarePlanSegments extends StatelessWidget {
+  const FlarePlanSegments({
     super.key,
     required this.selected,
     required this.labels,
     required this.onChanged,
+    this.height = 40,
+    this.duration = _switchTime,
+    this.curve = Curves.easeOutCubic,
   });
   final int selected;
   final List<(int, String)> labels;
   final ValueChanged<int> onChanged;
+  final double height;
+  final Duration duration;
+  final Curve curve;
 
   @override
   Widget build(BuildContext context) {
     final p = FlareColors.palette;
     return SizedBox(
-      height: 40,
+      height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: p.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(height / 2),
           border: Border.all(color: p.hairline),
         ),
         child: Padding(
@@ -862,8 +891,8 @@ class _PlanTiers extends StatelessWidget {
                   AnimatedPositionedDirectional(
                     duration: FlareMotion.reduced(context)
                         ? Duration.zero
-                        : _switchTime,
-                    curve: Curves.easeOutCubic,
+                        : duration,
+                    curve: curve,
                     start:
                         width *
                         labels.indexWhere((tier) => tier.$1 == selected),
@@ -873,7 +902,7 @@ class _PlanTiers extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: p.text,
-                        borderRadius: BorderRadius.circular(17),
+                        borderRadius: BorderRadius.circular(height / 2 - 3),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x40000000),
@@ -944,7 +973,6 @@ class _PlanScenes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    final p = FlareColors.palette;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: FittedBox(
@@ -959,45 +987,65 @@ class _PlanScenes extends StatelessWidget {
               ('B', s.sceneHome),
               ('C', s.sceneGym),
             ])
-              FlarePressable(
-                scale: 1,
+              FlarePlanTag(
+                label: label,
                 selected: selected == value,
-                inMutuallyExclusiveGroup: true,
-                onTap: () {
-                  if (value != selected) {
-                    FlareHaptics.selection();
-                    onChanged(value);
-                  }
-                },
-                child: AnimatedContainer(
-                  duration: FlareMotion.reduced(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 180),
-                  height: 30,
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: value == selected
-                        ? p.accent.withValues(alpha: .1)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: value == selected
-                          ? p.accent.withValues(alpha: .45)
-                          : p.hairline,
-                    ),
-                  ),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: value == selected ? p.accentInk : p.secondary,
-                    ),
-                  ),
-                ),
+                onTap: () => onChanged(value),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class FlarePlanTag extends StatelessWidget {
+  const FlarePlanTag({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.height = 30,
+    this.horizontalPadding = 13,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final double height;
+  final double horizontalPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = FlareColors.palette;
+    return FlarePressable(
+      scale: 1,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      onTap: () {
+        if (selected) return;
+        FlareHaptics.selection();
+        onTap();
+      },
+      child: AnimatedContainer(
+        duration: FlareMotion.of(context, const Duration(milliseconds: 180)),
+        height: height,
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? p.accent.withValues(alpha: .1) : Colors.transparent,
+          borderRadius: BorderRadius.circular(height / 2),
+          border: Border.all(
+            color: selected ? p.accent.withValues(alpha: .45) : p.hairline,
+          ),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 12,
+            color: selected ? p.accentInk : p.secondary,
+          ),
         ),
       ),
     );

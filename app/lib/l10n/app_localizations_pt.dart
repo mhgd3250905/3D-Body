@@ -1259,6 +1259,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get planTierAdvanced => 'Avançado';
 
   @override
+  String get planVariantBeginner => 'Iniciante';
+
+  @override
+  String get planVariantPro => 'Pro';
+
+  @override
   String get planActiveMuscles => 'Músculos trabalhados';
 
   @override
@@ -1411,6 +1417,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get planAllDone => 'Série concluída';
+
+  @override
+  String get pickerSearchHint => 'Pesquisar exercícios';
+
+  @override
+  String pickerResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercícios no total',
+      one: '1 exercício no total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerNoResults => 'Nenhum exercício correspondente';
+
+  @override
+  String pickerPrimaryMuscles(String muscles) {
+    return 'Músculos principais: $muscles';
+  }
 
   @override
   String get pickerTitle => 'Escolher exercícios';

@@ -36,6 +36,9 @@ void main() {
   test('all angle and muscle estimates match guided playback', () {
     final plans = [
       for (final angle in local.flarePlanAngles) ...local.plansForAngle(angle),
+      for (final group in local.groups)
+        for (final tier in [1, 2, 3])
+          local.legacyMusclePlanById('muscle-${group.id}-t$tier')!,
       for (final muscle in local.flarePlanMuscles)
         ...local.plansForMuscle(muscle),
     ];
@@ -61,7 +64,8 @@ void main() {
         checked++;
       }
     }
-    expect(checked, 216);
+    // 72 angle/legacy plans plus 34 v4 plans under all three preferences.
+    expect(checked, (72 + 34) * 3);
     expect(mismatches, isEmpty, reason: '${mismatches.length} of $checked');
   });
 
